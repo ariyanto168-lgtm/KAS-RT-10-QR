@@ -161,8 +161,8 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 <div class="header no-print">
   <img src="./logokasrtqr4.jpg" alt="Logo Kas RT" class="app-logo" onerror="this.style.display='none'">
   <h2 id="judulApp" style="margin:0;">Kas RT Mobile</h2>
-  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.2.7</div>
-  <div id="brandingFooter" style="font-size: 11px; color: #777; font-weight: bold; margin-top: 3px; letter-spacing: 0.5px; cursor: pointer;" onclick="window.location.href=window.location.pathname">Powered By Ari GPM</div>
+  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.2.8</div>
+  <div id="brandingFooter" style="font-size: 11px; color: #777; font-weight: bold; margin-top: 3px; letter-spacing: 0.5px; cursor: pointer;" onclick="klikBrandingPublik()">Powered By Ari GPM</div>
 </div>
 
 <!-- VIEW 1: LOGIN -->
@@ -372,7 +372,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 </div>
 
 <script>
-const MASTER_VERSION = "1.2.7";
+const MASTER_VERSION = "1.2.8";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuLDvZXrAsP7GQ2gCW7cfafcWG0YElS140o2pZmuZl3VeV3QN-UhKAEUWd5pMT7ck5/exec";
 
 if ('serviceWorker' in navigator) {
@@ -469,6 +469,22 @@ function setModePublikUI(aktif) {
   });
 }
 
+function klikBrandingPublik() {
+  if (isPublicMode) {
+    renderLaporan();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  const cleanUrl = window.location.origin + window.location.pathname;
+  if (window.location.href !== cleanUrl && window.history && window.history.replaceState) {
+    window.history.replaceState({}, document.title, cleanUrl);
+  }
+  const loginEl = document.getElementById('viewLogin');
+  if (loginEl && loginEl.style.display !== 'none') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
 function klikNomorVersi() {
   const currentViewEl = document.getElementById('viewLogin');
   const loginVisible = currentViewEl && currentViewEl.style.display !== 'none';
@@ -492,6 +508,7 @@ function kembaliKeLaporanPublik() {
   if (btnBatalPub) btnBatalPub.style.display = 'none';
   setModePublikUI(true);
   gantiView('laporan');
+  sinkronkanPublikKeLaman();
 }
 
 function escapeHTML(str) {
@@ -535,32 +552,53 @@ try {
   globalData = getEmptyData();
 }
 
+function cekApakahLamanPublik() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const hashStr = String(window.location.hash || "").toLowerCase();
+  return urlParams.get('mode') === 'publik' || hashStr.includes('mode=publik') || hashStr.includes('publik');
+}
+
+function sinkronkanPublikKeLaman() {
+  if (!navigator.onLine) return;
+  fetch(buildApiUrl("getAppData"))
+    .then(res => res.json())
+    .then(data => {
+      if (data && typeof data === 'object' && !data.error) {
+        globalData = normalisasiDataServer(data);
+        localStorage.setItem('kas_rt_data', JSON.stringify(globalData));
+        if (isPublicMode) {
+          setModePublikUI(true);
+          const lapEl = document.getElementById('viewLaporan');
+          if (lapEl && lapEl.style.display !== 'none') {
+            renderLaporan();
+          }
+        }
+      }
+    })
+    .catch(() => {});
+}
+
+function inisialisasiLamanPublikSegera() {
+  terapkanMasterVersionLock();
+  setModePublikUI(true);
+  gantiView('laporan');
+  sinkronkanPublikKeLaman();
+}
+
+if (cekApakahLamanPublik()) {
+  setModePublikUI(true);
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   terapkanMasterVersionLock();
 
-  const urlParams = new URLSearchParams(window.location.search);
-  const savedAdminEmail = localStorage.getItem('kas_rt_admin_email');
-  const savedLastView = localStorage.getItem('kas_rt_last_view');
-
-  if (urlParams.get('mode') === 'publik') {
-    setModePublikUI(true);
-
-    if (navigator.onLine) {
-      fetch(buildApiUrl("getAppData"))
-        .then(res => res.json())
-        .then(data => {
-          globalData = normalisasiDataServer(data);
-          localStorage.setItem('kas_rt_data', JSON.stringify(globalData));
-          if (isPublicMode) gantiView('laporan');
-        })
-        .catch(() => {
-          if (isPublicMode) gantiView('laporan');
-        });
-    } else {
-      gantiView('laporan');
-    }
+  if (cekApakahLamanPublik()) {
+    inisialisasiLamanPublikSegera();
     return;
   }
+
+  const savedAdminEmail = localStorage.getItem('kas_rt_admin_email');
+  const savedLastView = localStorage.getItem('kas_rt_last_view');
 
   if (savedAdminEmail) {
     currentUserEmail = savedAdminEmail;
@@ -586,9 +624,19 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+window.addEventListener('hashchange', () => {
+  if (cekApakahLamanPublik()) {
+    inisialisasiLamanPublikSegera();
+  }
+});
+
 // SINKRONISASI SILUMAN SAAT KONEKSI TERSEDIA KEMBALI
 window.addEventListener('online', () => {
-  sinkronkanDataOffline();
+  if (isPublicMode || cekApakahLamanPublik()) {
+    sinkronkanPublikKeLaman();
+  } else {
+    sinkronkanDataOffline();
+  }
 });
 
 // TUTUP POPUP PENCARIAN WARGA JIKA KLIK DI LUAR BOX
@@ -732,6 +780,9 @@ function tutupNotifikasi() { document.getElementById('customModalOverlay').style
 function gantiView(namaView) {
   try {
     terapkanMasterVersionLock();
+    if (isPublicMode) {
+      setModePublikUI(true);
+    }
     const allViews = document.querySelectorAll('.app-view');
     allViews.forEach(v => v.style.display = 'none');
     let targetId = 'view' + namaView.charAt(0).toUpperCase() + namaView.slice(1);
