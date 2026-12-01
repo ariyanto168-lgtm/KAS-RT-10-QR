@@ -167,7 +167,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 <div class="header no-print">
   <img src="./logokasrtqr4.jpg" alt="Logo Kas RT" class="app-logo" onerror="this.style.display='none'">
   <h2 id="judulApp" style="margin:0;">Kas RT Mobile</h2>
-  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.3.0</div>
+  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.3.1</div>
   <div id="brandingFooter" style="font-size: 11px; color: #777; font-weight: bold; margin-top: 3px; letter-spacing: 0.5px; cursor: pointer;" onclick="klikBrandingPublik()">Powered By Ari GPM</div>
 </div>
 
@@ -379,7 +379,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 </div>
 
 <script>
-const MASTER_VERSION = "1.3.0";
+const MASTER_VERSION = "1.3.1";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuLDvZXrAsP7GQ2gCW7cfafcWG0YElS140o2pZmuZl3VeV3QN-UhKAEUWd5pMT7ck5/exec";
 const PWA_INSTALLED_KEY = "kas_rt_pwa_installed";
 
@@ -392,12 +392,15 @@ if ('serviceWorker' in navigator) {
 /* LOGIKA BANNER & TOMBOL INSTALL APLIKASI PWA */
 let deferredPrompt = null;
 
-function isAppAlreadyInstalled() {
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+function isStandalonePWA() {
+  return window.matchMedia('(display-mode: standalone)').matches
     || window.matchMedia('(display-mode: fullscreen)').matches
     || window.matchMedia('(display-mode: minimal-ui)').matches
     || window.navigator.standalone === true;
-  if (isStandalone) {
+}
+
+function isAppAlreadyInstalled() {
+  if (isStandalonePWA()) {
     try { localStorage.setItem(PWA_INSTALLED_KEY, '1'); } catch (e) {}
     return true;
   }
@@ -642,7 +645,13 @@ try {
 function cekApakahLamanPublik() {
   const urlParams = new URLSearchParams(window.location.search);
   const hashStr = String(window.location.hash || "").toLowerCase();
-  return urlParams.get('mode') === 'publik' || hashStr.includes('mode=publik') || hashStr.includes('publik');
+  if (urlParams.get('mode') === 'publik' || hashStr.includes('mode=publik') || hashStr.includes('publik')) {
+    return true;
+  }
+  if (isStandalonePWA() && sessionStorage.getItem('kas_rt_admin_session_active') !== '1') {
+    return true;
+  }
+  return false;
 }
 
 function sinkronkanPublikKeLaman() {
@@ -689,8 +698,9 @@ window.addEventListener('DOMContentLoaded', () => {
   const savedAdminEmail = localStorage.getItem('kas_rt_admin_email');
   const savedLastView = localStorage.getItem('kas_rt_last_view');
 
-  if (savedAdminEmail) {
+  if (savedAdminEmail && !isStandalonePWA()) {
     currentUserEmail = savedAdminEmail;
+    sessionStorage.setItem('kas_rt_admin_session_active', '1');
     document.getElementById('lblAkunAktif').innerText = escapeHTML(savedAdminEmail);
 
     if (!navigator.onLine) {
@@ -709,7 +719,7 @@ window.addEventListener('DOMContentLoaded', () => {
       });
     }
   } else {
-    gantiView('login');
+    inisialisasiLamanPublikSegera();
   }
 });
 
@@ -947,6 +957,7 @@ function prosesLogin() {
     
     if (savedEmail && savedPin && email.toLowerCase() === savedEmail.toLowerCase() && pin === savedPin) {
       currentUserEmail = email;
+      sessionStorage.setItem('kas_rt_admin_session_active', '1');
       openedLoginFromPublic = false;
       setModePublikUI(false);
       document.getElementById('lblAkunAktif').innerText = escapeHTML(email);
@@ -962,6 +973,7 @@ function prosesLogin() {
   callServer("cekLogin", {email: email, pin: pin}, function(res) {
     if(res && res.success) {
       currentUserEmail = email;
+      sessionStorage.setItem('kas_rt_admin_session_active', '1');
       openedLoginFromPublic = false;
       const btnBatalPub = document.getElementById('btnBatalLoginPublik');
       if (btnBatalPub) btnBatalPub.style.display = 'none';
@@ -975,6 +987,7 @@ function prosesLogin() {
 }
 
 function prosesLogout() {
+  sessionStorage.removeItem('kas_rt_admin_session_active');
   localStorage.removeItem('kas_rt_admin_email');
   localStorage.removeItem('kas_rt_admin_pin');
   localStorage.removeItem('kas_rt_last_view');
