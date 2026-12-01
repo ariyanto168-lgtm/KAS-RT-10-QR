@@ -35,6 +35,7 @@ th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align:
 th { background-color: #f5f5f5; color: #333333; }
 .btn-utama { background: #2E7D32; color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-bottom: 15px; transition: 0.2s;}
 .btn-utama:active { transform: scale(0.98); }
+.btn-utama:disabled { opacity: 0.6; cursor: not-allowed; }
 .btn-whatsapp { background: #25D366; color: white; }
 .btn-kembali { background: #546E7A; margin-bottom: 15px; }
 .btn-lihat-semua { background: #1565C0; margin-bottom: 15px; }
@@ -167,7 +168,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 <div class="header no-print">
   <img src="./logokasrtqr4.jpg" alt="Logo Kas RT" class="app-logo" onerror="this.style.display='none'">
   <h2 id="judulApp" style="margin:0;">Kas RT Mobile</h2>
-  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.3.1</div>
+  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.3.2</div>
   <div id="brandingFooter" style="font-size: 11px; color: #777; font-weight: bold; margin-top: 3px; letter-spacing: 0.5px; cursor: pointer;" onclick="klikBrandingPublik()">Powered By Ari GPM</div>
 </div>
 
@@ -179,7 +180,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
   <label>PIN Rahasia</label>
   <input type="password" id="inputLoginPin" placeholder=". ." style="text-align: center; letter-spacing: 5px; font-size: 18px;" autocomplete="off">
   <div style="text-align: right;"><span class="link-lupa" onclick="gantiView('lupaPin')">Lupa PIN?</span></div>
-  <button class="btn-utama" onclick="prosesLogin()">Masuk Ke Sistem</button>
+  <button class="btn-utama" id="btnProsesLogin" onclick="prosesLogin()">Masuk Ke Sistem</button>
   <button type="button" id="btnInstallAppLogin" class="btn-utama" style="display:none; background:#1565C0;" onclick="installPWA()">Install Aplikasi</button>
   <button type="button" class="btn-utama btn-kembali" id="btnBatalLoginPublik" style="display:none; background:#00695C;" onclick="kembaliKeLaporanPublik()">Kembali ke Laporan Publik</button>
 </div>
@@ -188,7 +189,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 <div id="viewLupaPin" class="app-view card auth-container no-print" style="display:none;">
   <h3 style="color: #1565C0;">Pemulihan PIN</h3>
   <input type="email" id="inputLupaEmail" placeholder="Contoh: admin@rt.com" style="margin-bottom: 15px;" autocomplete="off">
-  <button class="btn-utama" style="background: #1565C0;" onclick="kirimOTPLupaPin()">Kirim Kode OTP</button>
+  <button class="btn-utama" id="btnKirimOTP" style="background: #1565C0;" onclick="kirimOTPLupaPin()">Kirim Kode OTP</button>
   <button class="btn-utama btn-kembali" onclick="gantiView('login')">Batal</button>
 </div>
 
@@ -200,7 +201,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
   <input type="text" inputmode="numeric" id="inputOTP" placeholder="...." style="text-align: center; letter-spacing: 5px; font-size: 18px; margin-bottom: 15px;" autocomplete="off">
   <label>Buat PIN Baru (min. 4 karakter)</label>
   <input type="password" id="inputPinBaru" placeholder=". ." style="text-align: center; letter-spacing: 5px; font-size: 18px; margin-bottom: 15px;" autocomplete="off">
-  <button class="btn-utama" style="background: #FF9800;" onclick="verifikasiDanResetPIN()">Simpan PIN Baru</button>
+  <button class="btn-utama" id="btnSimpanPINBaru" style="background: #FF9800;" onclick="verifikasiDanResetPIN()">Simpan PIN Baru</button>
   <button class="btn-utama btn-kembali" onclick="gantiView('login')">Batal</button>
 </div>
 
@@ -232,7 +233,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
       <label>Set Nominal Iuran Bulanan (Rp)</label>
       <div style="display: flex; gap: 8px; margin-bottom: 15px;">
         <input type="number" id="settingNominalIuran">
-        <button class="btn-utama" onclick="simpanSettingIuran()" style="margin-bottom: 0; background: #1565C0; width: auto; padding: 10px 15px;">Simpan</button>
+        <button class="btn-utama" id="btnSimpanIuran" onclick="simpanSettingIuran()" style="margin-bottom: 0; background: #1565C0; width: auto; padding: 10px 15px;">Simpan</button>
       </div>
       <div style="border-top: 1px dashed #ccc; padding-top: 12px; margin-top: 10px;">
         <h4 style="color: #1565C0; margin: 0 0 8px 0; font-size: 13px;">Ganti Email & PIN Pengurus</h4>
@@ -240,7 +241,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
         <input type="email" id="inputGantiEmail" placeholder="adminbaru@rt.com" style="margin-bottom: 8px;">
         <label>PIN Baru</label>
         <input type="password" id="inputGantiPin" placeholder="......" style="margin-bottom: 10px;">
-        <button class="btn-utama" onclick="prosesGantiEmailPIN()" style="background: #673AB7; margin-bottom: 10px; font-size: 13px; padding: 10px;">Update Akun Pengurus</button>
+        <button class="btn-utama" id="btnUpdateAkun" onclick="prosesGantiEmailPIN()" style="background: #673AB7; margin-bottom: 10px; font-size: 13px; padding: 10px;">Update Akun Pengurus</button>
       </div>
       <div style="border-top: 1px dashed #ccc; padding-top: 12px; text-align: center;">
         <button class="btn-utama" style="background: #C62828; margin-bottom: 0; font-size: 13px; padding: 10px;" onclick="konfirmasiResetData()">! HAPUS & RESET SEMUA DATA KAS</button>
@@ -271,7 +272,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
       <input type="hidden" id="selectedNamaWarga" value="">
 
       <label>Uraian Keterangan</label><input type="text" id="trxUraian" required>
-      <label>Nominal (Rp)</label><input type="number" id="trxNominal" required>
+      <label>Nominal (Rp)</label><input type="number" id="trxNominal" min="1" step="any" required>
       <button type="submit" class="btn-utama" style="margin-top: 15px; background: #FF9800;" id="btnSimpanTrx">Simpan Transaksi</button>
       <button type="button" class="btn-utama" style="background: #9e9e9e;" onclick="tutupForm()">Batal</button>
     </form>
@@ -379,9 +380,86 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 </div>
 
 <script>
-const MASTER_VERSION = "1.3.1";
+const MASTER_VERSION = "1.3.2";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuLDvZXrAsP7GQ2gCW7cfafcWG0YElS140o2pZmuZl3VeV3QN-UhKAEUWd5pMT7ck5/exec";
 const PWA_INSTALLED_KEY = "kas_rt_pwa_installed";
+
+/* MODE KEAMANAN: ANTI-DOUBLE INPUT & ANTI-ERROR */
+let isSubmittingTrx = false;
+let trxSubmitLockUntil = 0;
+let lastTrxFingerprint = "";
+let lastTrxFingerprintTime = 0;
+let isModalBusy = false;
+const inflightActions = new Set();
+
+function safeStorageGet(key, fallback = null) {
+  try {
+    const val = localStorage.getItem(key);
+    return val !== null ? val : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function safeStorageSet(key, val) {
+  try {
+    localStorage.setItem(key, val);
+  } catch (e) {}
+}
+
+function safeStorageRemove(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch (e) {}
+}
+
+function setButtonBusy(btnId, busy, busyLabel = "Memproses...") {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  if (!btn.dataset.origText) {
+    btn.dataset.origText = btn.textContent;
+  }
+  btn.disabled = Boolean(busy);
+  btn.textContent = busy ? busyLabel : btn.dataset.origText;
+}
+
+function getOfflineQueueSafe() {
+  try {
+    const raw = JSON.parse(safeStorageGet('kas_rt_offline_queue', '[]'));
+    return Array.isArray(raw) ? raw : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function enqueueOfflineActionSafe(fn, param) {
+  const queue = getOfflineQueueSafe();
+  const payloadId = param && (param.baris || param.id) ? String(param.baris || param.id) : "";
+  if (payloadId) {
+    const filtered = queue.filter(item => {
+      const itemId = item && item.param ? String(item.param.baris || item.param.id || "") : "";
+      return !(item && item.fn === fn && itemId === payloadId);
+    });
+    filtered.push({ fn: fn, param: param, time: Date.now() });
+    safeStorageSet('kas_rt_offline_queue', JSON.stringify(filtered));
+  } else {
+    queue.push({ fn: fn, param: param, time: Date.now() });
+    safeStorageSet('kas_rt_offline_queue', JSON.stringify(queue));
+  }
+}
+
+window.addEventListener('error', (ev) => {
+  sembunyikanLoader();
+  isSubmittingTrx = false;
+  isModalBusy = false;
+  if (ev && ev.message && ev.message.toLowerCase().includes('script error')) return;
+});
+
+window.addEventListener('unhandledrejection', () => {
+  sembunyikanLoader();
+  isSubmittingTrx = false;
+  isModalBusy = false;
+});
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -401,14 +479,12 @@ function isStandalonePWA() {
 
 function isAppAlreadyInstalled() {
   if (isStandalonePWA()) {
-    try { localStorage.setItem(PWA_INSTALLED_KEY, '1'); } catch (e) {}
+    safeStorageSet(PWA_INSTALLED_KEY, '1');
     return true;
   }
-  try {
-    if (localStorage.getItem(PWA_INSTALLED_KEY) === '1') {
-      return true;
-    }
-  } catch (e) {}
+  if (safeStorageGet(PWA_INSTALLED_KEY) === '1') {
+    return true;
+  }
   return false;
 }
 
@@ -466,7 +542,7 @@ async function installPWA() {
     promptEvent.prompt();
     const choiceResult = await promptEvent.userChoice;
     if (choiceResult && choiceResult.outcome === 'accepted') {
-      try { localStorage.setItem(PWA_INSTALLED_KEY, '1'); } catch (e) {}
+      safeStorageSet(PWA_INSTALLED_KEY, '1');
       sembunyikanSemuaKontrolInstallPWA();
       tampilNotifikasi("Aplikasi Kas RT Mobile berhasil diinstal ke HP!");
     } else {
@@ -484,7 +560,7 @@ function tutupBannerPWA() {
 }
 
 window.addEventListener('appinstalled', () => {
-  try { localStorage.setItem(PWA_INSTALLED_KEY, '1'); } catch (e) {}
+  safeStorageSet(PWA_INSTALLED_KEY, '1');
   sessionStorage.removeItem('pwa_banner_dismissed');
   deferredPrompt = null;
   sembunyikanSemuaKontrolInstallPWA();
@@ -496,7 +572,7 @@ if (window.matchMedia) {
   if (mqStandalone && mqStandalone.addEventListener) {
     mqStandalone.addEventListener('change', (ev) => {
       if (ev.matches) {
-        try { localStorage.setItem(PWA_INSTALLED_KEY, '1'); } catch (e) {}
+        safeStorageSet(PWA_INSTALLED_KEY, '1');
         sembunyikanSemuaKontrolInstallPWA();
       }
     });
@@ -506,7 +582,7 @@ if (window.matchMedia) {
 if (navigator.getInstalledRelatedApps) {
   navigator.getInstalledRelatedApps().then((apps) => {
     if (Array.isArray(apps) && apps.length > 0) {
-      try { localStorage.setItem(PWA_INSTALLED_KEY, '1'); } catch (e) {}
+      safeStorageSet(PWA_INSTALLED_KEY, '1');
       sembunyikanSemuaKontrolInstallPWA();
     }
   }).catch(() => {});
@@ -583,7 +659,7 @@ function klikNomorVersi() {
     setModePublikUI(false);
     const btnBatalPub = document.getElementById('btnBatalLoginPublik');
     if (btnBatalPub) btnBatalPub.style.display = openedLoginFromPublic ? 'block' : 'none';
-    const savedEmail = localStorage.getItem('kas_rt_admin_email');
+    const savedEmail = safeStorageGet('kas_rt_admin_email');
     if (savedEmail && !document.getElementById('inputLoginEmail').value) {
       document.getElementById('inputLoginEmail').value = savedEmail;
     }
@@ -612,9 +688,9 @@ function escapeHTML(str) {
 }
 
 function bersihkanCacheLokalData() {
-  localStorage.removeItem('kas_rt_data');
-  localStorage.removeItem('kas_rt_offline_queue');
-  localStorage.removeItem('kas_rt_last_view');
+  safeStorageRemove('kas_rt_data');
+  safeStorageRemove('kas_rt_offline_queue');
+  safeStorageRemove('kas_rt_last_view');
   globalData = getEmptyData();
 }
 
@@ -634,7 +710,7 @@ function normalisasiDataServer(data) {
 }
 
 try {
-  let localCache = localStorage.getItem('kas_rt_data');
+  let localCache = safeStorageGet('kas_rt_data');
   if (localCache) {
     globalData = normalisasiDataServer(JSON.parse(localCache));
   }
@@ -661,7 +737,7 @@ function sinkronkanPublikKeLaman() {
     .then(data => {
       if (data && typeof data === 'object' && !data.error) {
         globalData = normalisasiDataServer(data);
-        localStorage.setItem('kas_rt_data', JSON.stringify(globalData));
+        safeStorageSet('kas_rt_data', JSON.stringify(globalData));
         if (isPublicMode) {
           setModePublikUI(true);
           const lapEl = document.getElementById('viewLaporan');
@@ -695,8 +771,8 @@ window.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  const savedAdminEmail = localStorage.getItem('kas_rt_admin_email');
-  const savedLastView = localStorage.getItem('kas_rt_last_view');
+  const savedAdminEmail = safeStorageGet('kas_rt_admin_email');
+  const savedLastView = safeStorageGet('kas_rt_last_view');
 
   if (savedAdminEmail && !isStandalonePWA()) {
     currentUserEmail = savedAdminEmail;
@@ -709,7 +785,7 @@ window.addEventListener('DOMContentLoaded', () => {
       callServer("getAppData", null, function(data) {
         if (data && typeof data === 'object' && !data.error) {
           globalData = normalisasiDataServer(data);
-          localStorage.setItem('kas_rt_data', JSON.stringify(globalData));
+          safeStorageSet('kas_rt_data', JSON.stringify(globalData));
           if (globalData.setting && globalData.setting.iuran) {
             document.getElementById('settingNominalIuran').value = globalData.setting.iuran;
           }
@@ -797,17 +873,23 @@ function pilihWargaSearch(no, nama) {
 }
 
 function sinkronkanDataOffline() {
-  let queue = JSON.parse(localStorage.getItem('kas_rt_offline_queue') || '[]');
+  let queue = getOfflineQueueSafe();
   if (queue.length === 0 || !navigator.onLine) return;
 
   let item = queue[0];
+  let actionKey = `${item.fn}:${JSON.stringify(item.param || {})}`;
+  if (inflightActions.has(actionKey)) return;
+  inflightActions.add(actionKey);
+
   fetch(buildApiUrl(item.fn, item.param))
     .then(res => res.json())
     .then(data => {
-      queue.shift();
-      localStorage.setItem('kas_rt_offline_queue', JSON.stringify(queue));
+      inflightActions.delete(actionKey);
+      let latestQueue = getOfflineQueueSafe();
+      latestQueue.shift();
+      safeStorageSet('kas_rt_offline_queue', JSON.stringify(latestQueue));
       
-      if (queue.length > 0) {
+      if (latestQueue.length > 0) {
         sinkronkanDataOffline();
       } else {
         fetch(buildApiUrl("getAppData"))
@@ -815,13 +897,15 @@ function sinkronkanDataOffline() {
           .then(d => {
             if(d && typeof d === 'object' && !d.error) {
               globalData = normalisasiDataServer(d);
-              localStorage.setItem('kas_rt_data', JSON.stringify(globalData));
+              safeStorageSet('kas_rt_data', JSON.stringify(globalData));
               renderDashboard();
             }
           }).catch(()=>{});
       }
     })
-    .catch(err => {});
+    .catch(err => {
+      inflightActions.delete(actionKey);
+    });
 }
 
 function tampilkanLoader(teks) {
@@ -831,12 +915,15 @@ function tampilkanLoader(teks) {
 function sembunyikanLoader() { document.getElementById('loaderOverlay').style.display = 'none'; }
 
 function tampilNotifikasi(pesan, judul = "Informasi", config = {}) {
+  isModalBusy = false;
   document.getElementById('modalHeaderTitle').innerText = judul;
   document.getElementById('modalBodyMessage').innerText = pesan;
   
   let inputCont = document.getElementById('modalInputContainer');
   let btnBatal = document.getElementById('modalBtnBatal');
   let btnAksi = document.getElementById('modalBtnAksi');
+  btnAksi.disabled = false;
+  btnBatal.disabled = false;
   
   if(config.isInput) {
     inputCont.style.display = 'block';
@@ -862,10 +949,20 @@ function tampilNotifikasi(pesan, judul = "Informasi", config = {}) {
   btnAksi.style.background = config.btnColor || "#2E7D32";
   
   btnAksi.onclick = function() {
+    if (isModalBusy) return;
     if(config.onConfirm) {
+      isModalBusy = true;
+      btnAksi.disabled = true;
       let v1 = document.getElementById('modalInput1').value;
       let v2 = document.getElementById('modalInput2').value;
-      config.onConfirm(v1, v2);
+      try {
+        config.onConfirm(v1, v2);
+      } finally {
+        setTimeout(() => {
+          isModalBusy = false;
+          if (btnAksi) btnAksi.disabled = false;
+        }, 300);
+      }
     } else {
       tutupNotifikasi();
     }
@@ -874,7 +971,10 @@ function tampilNotifikasi(pesan, judul = "Informasi", config = {}) {
   document.getElementById('customModalOverlay').style.display = 'flex';
 }
 
-function tutupNotifikasi() { document.getElementById('customModalOverlay').style.display = 'none'; }
+function tutupNotifikasi() {
+  isModalBusy = false;
+  document.getElementById('customModalOverlay').style.display = 'none';
+}
 
 function gantiView(namaView) {
   try {
@@ -893,7 +993,7 @@ function gantiView(namaView) {
     else document.getElementById('viewDashboard').style.display = 'block';
 
     if (!isPublicMode) {
-      localStorage.setItem('kas_rt_last_view', namaView);
+      safeStorageSet('kas_rt_last_view', namaView);
     }
 
     if(namaView === 'dashboard') renderDashboard();
@@ -910,37 +1010,43 @@ function gantiView(namaView) {
 }
 
 function callServer(funcName, param, callback, opts = {}) {
+  const actionKey = `${funcName}:${JSON.stringify(param || {})}`;
+  if (inflightActions.has(actionKey)) return;
+
   if (!navigator.onLine && !opts.requireOnline) {
-    let cached = localStorage.getItem('kas_rt_data');
+    let cached = safeStorageGet('kas_rt_data');
     if (cached) {
-      globalData = normalisasiDataServer(JSON.parse(cached));
+      try { globalData = normalisasiDataServer(JSON.parse(cached)); } catch (e) {}
       if(callback) callback(globalData);
     }
     return;
   }
 
+  inflightActions.add(actionKey);
   tampilkanLoader(opts.loaderText || "Menghubungkan Server...");
   fetch(buildApiUrl(funcName, param))
   .then(res => res.json())
   .then(data => { 
+    inflightActions.delete(actionKey);
     sembunyikanLoader(); 
     if(data && typeof data === 'object' && !data.error) {
       if(funcName === "getAppData" || Array.isArray(data.warga)) {
         globalData = normalisasiDataServer(data);
-        localStorage.setItem('kas_rt_data', JSON.stringify(globalData));
+        safeStorageSet('kas_rt_data', JSON.stringify(globalData));
       }
     }
     if(callback) callback(data); 
   })
   .catch(err => { 
+    inflightActions.delete(actionKey);
     sembunyikanLoader();
     if (opts.onError) {
       opts.onError(err);
       return;
     }
-    let cached = localStorage.getItem('kas_rt_data');
+    let cached = safeStorageGet('kas_rt_data');
     if (cached) {
-      globalData = normalisasiDataServer(JSON.parse(cached));
+      try { globalData = normalisasiDataServer(JSON.parse(cached)); } catch (e) {}
       if(callback) callback(globalData);
     }
   });
@@ -950,10 +1056,11 @@ function prosesLogin() {
   let email = document.getElementById('inputLoginEmail').value.trim();
   let pin = document.getElementById('inputLoginPin').value.trim();
   if(!email || !pin) return tampilNotifikasi("Email dan PIN wajib diisi!");
+  if(!email.includes("@")) return tampilNotifikasi("Format email tidak valid!");
 
   if (!navigator.onLine) {
-    let savedEmail = localStorage.getItem('kas_rt_admin_email');
-    let savedPin = localStorage.getItem('kas_rt_admin_pin');
+    let savedEmail = safeStorageGet('kas_rt_admin_email');
+    let savedPin = safeStorageGet('kas_rt_admin_pin');
     
     if (savedEmail && savedPin && email.toLowerCase() === savedEmail.toLowerCase() && pin === savedPin) {
       currentUserEmail = email;
@@ -961,8 +1068,10 @@ function prosesLogin() {
       openedLoginFromPublic = false;
       setModePublikUI(false);
       document.getElementById('lblAkunAktif').innerText = escapeHTML(email);
-      let cached = localStorage.getItem('kas_rt_data');
-      if (cached) globalData = normalisasiDataServer(JSON.parse(cached));
+      let cached = safeStorageGet('kas_rt_data');
+      if (cached) {
+        try { globalData = normalisasiDataServer(JSON.parse(cached)); } catch (e) {}
+      }
       gantiView('dashboard');
     } else {
       tampilNotifikasi("Gagal Login Offline: Email/PIN tidak cocok atau belum pernah login online sebelumnya.");
@@ -970,7 +1079,9 @@ function prosesLogin() {
     return;
   }
 
+  setButtonBusy('btnProsesLogin', true, "Memeriksa...");
   callServer("cekLogin", {email: email, pin: pin}, function(res) {
+    setButtonBusy('btnProsesLogin', false);
     if(res && res.success) {
       currentUserEmail = email;
       sessionStorage.setItem('kas_rt_admin_session_active', '1');
@@ -978,19 +1089,25 @@ function prosesLogin() {
       const btnBatalPub = document.getElementById('btnBatalLoginPublik');
       if (btnBatalPub) btnBatalPub.style.display = 'none';
       setModePublikUI(false);
-      localStorage.setItem('kas_rt_admin_email', email);
-      localStorage.setItem('kas_rt_admin_pin', pin);
+      safeStorageSet('kas_rt_admin_email', email);
+      safeStorageSet('kas_rt_admin_pin', pin);
       document.getElementById('lblAkunAktif').innerText = escapeHTML(email);
       loadAppData();
     } else { tampilNotifikasi(res && res.msg ? res.msg : "Gagal: Email atau PIN salah!"); }
-  }, { requireOnline: true });
+  }, {
+    requireOnline: true,
+    onError: () => {
+      setButtonBusy('btnProsesLogin', false);
+      tampilNotifikasi("Koneksi bermasalah saat login. Coba lagi.");
+    }
+  });
 }
 
 function prosesLogout() {
   sessionStorage.removeItem('kas_rt_admin_session_active');
-  localStorage.removeItem('kas_rt_admin_email');
-  localStorage.removeItem('kas_rt_admin_pin');
-  localStorage.removeItem('kas_rt_last_view');
+  safeStorageRemove('kas_rt_admin_email');
+  safeStorageRemove('kas_rt_admin_pin');
+  safeStorageRemove('kas_rt_last_view');
   location.reload();
 }
 
@@ -998,7 +1115,7 @@ function loadAppData() {
   callServer("getAppData", null, function(data) {
     if(data && typeof data === 'object' && !data.error) {
       globalData = normalisasiDataServer(data);
-      localStorage.setItem('kas_rt_data', JSON.stringify(globalData));
+      safeStorageSet('kas_rt_data', JSON.stringify(globalData));
       if(globalData.setting && globalData.setting.iuran) document.getElementById('settingNominalIuran').value = globalData.setting.iuran;
     }
     gantiView('dashboard');
@@ -1062,17 +1179,31 @@ function toggleSettingIuran() {
   if(p.style.display === 'none') { p.style.display = 'block'; i.innerText = '-'; } else { p.style.display = 'none'; i.innerText = '+'; }
 }
 
-function simpanSettingIuran() { callServer("updateSettingIuran", {nominal: document.getElementById('settingNominalIuran').value}, d => { if(d && !d.error) { globalData = normalisasiDataServer(d); localStorage.setItem('kas_rt_data', JSON.stringify(globalData)); } tampilNotifikasi("Nominal Disimpan!"); }); }
+function simpanSettingIuran() {
+  const nom = Number(document.getElementById('settingNominalIuran').value);
+  if (!nom || nom <= 0) return tampilNotifikasi("Masukkan nominal iuran yang valid (lebih dari 0).");
+  setButtonBusy('btnSimpanIuran', true, "Menyimpan...");
+  callServer("updateSettingIuran", {nominal: nom}, d => {
+    setButtonBusy('btnSimpanIuran', false);
+    if(d && !d.error) { globalData = normalisasiDataServer(d); safeStorageSet('kas_rt_data', JSON.stringify(globalData)); }
+    tampilNotifikasi("Nominal Disimpan!");
+  }, {
+    onError: () => { setButtonBusy('btnSimpanIuran', false); }
+  });
+}
+
 function prosesGantiEmailPIN() {
   let em = document.getElementById('inputGantiEmail').value.trim(); 
   let pn = document.getElementById('inputGantiPin').value.trim();
   if(!em || !em.includes("@")) return tampilNotifikasi("Masukkan email baru yang valid!");
   if(pn.length < 4) return tampilNotifikasi("PIN minimal 4 karakter!");
+  setButtonBusy('btnUpdateAkun', true, "Mengupdate...");
   callServer("gantiEmailDanPINAkun", {oldEmail: currentUserEmail, newEmail: em, newPin: pn}, res => {
+    setButtonBusy('btnUpdateAkun', false);
     if(res && res.success) {
       currentUserEmail = em;
-      localStorage.setItem('kas_rt_admin_email', em);
-      localStorage.setItem('kas_rt_admin_pin', pn);
+      safeStorageSet('kas_rt_admin_email', em);
+      safeStorageSet('kas_rt_admin_pin', pn);
       document.getElementById('lblAkunAktif').innerText = escapeHTML(em);
       document.getElementById('inputGantiEmail').value = "";
       document.getElementById('inputGantiPin').value = "";
@@ -1080,7 +1211,10 @@ function prosesGantiEmailPIN() {
     } else {
       tampilNotifikasi(res && res.msg ? res.msg : "Gagal memperbarui akun pengurus.");
     }
-  }, { requireOnline: true });
+  }, {
+    requireOnline: true,
+    onError: () => { setButtonBusy('btnUpdateAkun', false); tampilNotifikasi("Gagal memperbarui akun. Periksa koneksi."); }
+  });
 }
 
 function konfirmasiResetData() {
@@ -1097,14 +1231,14 @@ function konfirmasiResetData() {
           if (res && typeof res === 'object' && Array.isArray(res.warga)) {
             globalData = normalisasiDataServer(res);
           }
-          localStorage.setItem('kas_rt_data', JSON.stringify(globalData));
+          safeStorageSet('kas_rt_data', JSON.stringify(globalData));
           renderDashboard();
           fetch(buildApiUrl("getAppData"))
             .then(r => r.json())
             .then(fresh => {
               if (fresh && typeof fresh === 'object' && !fresh.error) {
                 globalData = normalisasiDataServer(fresh);
-                localStorage.setItem('kas_rt_data', JSON.stringify(globalData));
+                safeStorageSet('kas_rt_data', JSON.stringify(globalData));
                 renderDashboard();
               }
             }).catch(()=>{});
@@ -1117,6 +1251,8 @@ function konfirmasiResetData() {
 
 function bukaFormTrxBaru() {
   currentEditTrxId = null;
+  isSubmittingTrx = false;
+  setButtonBusy('btnSimpanTrx', false);
   document.getElementById('formSection').style.display = 'block';
   document.getElementById('judulFormTrx').innerText = "Mode Input Transaksi Baru";
   document.getElementById('btnSimpanTrx').innerText = "Simpan Transaksi";
@@ -1132,12 +1268,32 @@ function bukaFormTrxBaru() {
 function tutupForm() { 
   document.getElementById('formSection').style.display = 'none'; 
   currentEditTrxId = null;
+  isSubmittingTrx = false;
+  setButtonBusy('btnSimpanTrx', false);
 }
 
-/* PROSES SIMPAN INSTAN TANPA LOADING / MENGHUBUNGKAN SERVER */
+/* PROSES SIMPAN INSTAN + KEAMANAN ANTI-DOUBLE INPUT & ANTI-ERROR */
 function submitTransaksi(e) {
-  e.preventDefault();
-  
+  if (e && e.preventDefault) e.preventDefault();
+
+  const nowTs = Date.now();
+  if (isSubmittingTrx || nowTs < trxSubmitLockUntil) {
+    return;
+  }
+
+  const tglVal = (document.getElementById('tanggal').value || "").trim();
+  const jenisVal = (document.getElementById('trxJenis').value || "Masuk").trim();
+  const katVal = (document.getElementById('trxKategori').value || "").trim();
+  const uraianVal = (document.getElementById('trxUraian').value || "").trim();
+  const nominalNum = Math.abs(parseFloat(document.getElementById('trxNominal').value));
+
+  if (!tglVal) return tampilNotifikasi("Tanggal transaksi wajib diisi!");
+  if (!katVal) return tampilNotifikasi("Kategori transaksi wajib dipilih!");
+  if (!uraianVal) return tampilNotifikasi("Uraian keterangan wajib diisi!");
+  if (!Number.isFinite(nominalNum) || nominalNum <= 0) {
+    return tampilNotifikasi("Nominal transaksi harus lebih dari Rp 0!");
+  }
+
   let valSearch = document.getElementById('inputWargaSearch').value.trim();
   let noRumah = document.getElementById('selectedNoRumah').value;
   let wNama = document.getElementById('selectedNamaWarga').value;
@@ -1153,56 +1309,68 @@ function submitTransaksi(e) {
     }
   }
 
-  let trxId = currentEditTrxId || new Date().getTime().toString();
-  let trx = {
-    id: trxId,
-    baris: trxId,
-    tanggal: document.getElementById('tanggal').value, 
-    jenis: document.getElementById('trxJenis').value, 
-    kategori: document.getElementById('trxKategori').value,
-    noRumah: noRumah || "", 
-    warga: wNama || "", 
-    uraian: document.getElementById('trxUraian').value, 
-    nominalAsli: Math.abs(parseFloat(document.getElementById('trxNominal').value)) || 0
-  };
-
-  let actionName = currentEditTrxId ? 'updateTransaksi' : 'simpanTransaksi';
-
-  // 1. UPDATE DATA LOKAL SECARA INSTAN
-  if (!globalData.riwayat) globalData.riwayat = [];
-  if (actionName === 'simpanTransaksi') {
-    globalData.riwayat.push(trx);
-  } else {
-    let idx = globalData.riwayat.findIndex(x => (x.baris && x.baris.toString() === trxId.toString()) || (x.id && x.id.toString() === trxId.toString()));
-    if (idx !== -1) globalData.riwayat[idx] = trx;
+  const fingerprint = `${currentEditTrxId ? 'edit' : 'new'}|${tglVal}|${jenisVal}|${katVal}|${noRumah}|${wNama}|${uraianVal}|${nominalNum}`;
+  if (!currentEditTrxId && fingerprint === lastTrxFingerprint && (nowTs - lastTrxFingerprintTime) < 4000) {
+    return tampilNotifikasi("Transaksi serupa baru saja disimpan. Cegah double input otomatis aktif.");
   }
-  localStorage.setItem('kas_rt_data', JSON.stringify(globalData));
 
-  // 2. TUTUP FORM, UPDATE TAMPILAN, & BARIS NOTIFIKASI SECARA INSTAN TANPA LOADING
-  renderDashboard();
-  tutupForm();
-  tampilNotifikasi("Transaksi Berhasil Disimpan!");
+  isSubmittingTrx = true;
+  trxSubmitLockUntil = nowTs + 1200;
+  lastTrxFingerprint = fingerprint;
+  lastTrxFingerprintTime = nowTs;
+  setButtonBusy('btnSimpanTrx', true, "Menyimpan...");
 
-  // 3. SINKRONISASI KE SERVER DI BELAKANG LAYAR (SILENT SYNC)
-  if (navigator.onLine) {
-    fetch(buildApiUrl(actionName, trx))
-      .then(res => res.json())
-      .then(data => {
-        if (data && typeof data === 'object' && !data.error) {
-          globalData = normalisasiDataServer(data);
-          localStorage.setItem('kas_rt_data', JSON.stringify(globalData));
-          renderDashboard();
-        }
-      })
-      .catch(err => {
-        let queue = JSON.parse(localStorage.getItem('kas_rt_offline_queue') || '[]');
-        queue.push({ fn: actionName, param: trx, time: Date.now() });
-        localStorage.setItem('kas_rt_offline_queue', JSON.stringify(queue));
-      });
-  } else {
-    let queue = JSON.parse(localStorage.getItem('kas_rt_offline_queue') || '[]');
-    queue.push({ fn: actionName, param: trx, time: Date.now() });
-    localStorage.setItem('kas_rt_offline_queue', JSON.stringify(queue));
+  try {
+    let trxId = currentEditTrxId || (nowTs + "_" + Math.random().toString(36).slice(2, 6));
+    let trx = {
+      id: trxId,
+      baris: trxId,
+      tanggal: tglVal, 
+      jenis: jenisVal, 
+      kategori: katVal,
+      noRumah: noRumah || "", 
+      warga: wNama || "", 
+      uraian: uraianVal, 
+      nominalAsli: nominalNum
+    };
+
+    let actionName = currentEditTrxId ? 'updateTransaksi' : 'simpanTransaksi';
+
+    if (!Array.isArray(globalData.riwayat)) globalData.riwayat = [];
+    if (actionName === 'simpanTransaksi') {
+      const existsId = globalData.riwayat.some(x => (x.baris && x.baris.toString() === trxId.toString()) || (x.id && x.id.toString() === trxId.toString()));
+      if (!existsId) globalData.riwayat.push(trx);
+    } else {
+      let idx = globalData.riwayat.findIndex(x => (x.baris && x.baris.toString() === trxId.toString()) || (x.id && x.id.toString() === trxId.toString()));
+      if (idx !== -1) globalData.riwayat[idx] = trx;
+    }
+    safeStorageSet('kas_rt_data', JSON.stringify(globalData));
+
+    renderDashboard();
+    tutupForm();
+    tampilNotifikasi("Transaksi Berhasil Disimpan!");
+
+    if (navigator.onLine) {
+      fetch(buildApiUrl(actionName, trx))
+        .then(res => res.json())
+        .then(data => {
+          if (data && typeof data === 'object' && !data.error) {
+            globalData = normalisasiDataServer(data);
+            safeStorageSet('kas_rt_data', JSON.stringify(globalData));
+            renderDashboard();
+          }
+        })
+        .catch(() => {
+          enqueueOfflineActionSafe(actionName, trx);
+        });
+    } else {
+      enqueueOfflineActionSafe(actionName, trx);
+    }
+  } catch (err) {
+    tampilNotifikasi("Terjadi gangguan saat menyimpan transaksi. Silakan coba lagi.");
+  } finally {
+    isSubmittingTrx = false;
+    setButtonBusy('btnSimpanTrx', false);
   }
 }
 
@@ -1312,6 +1480,8 @@ function bukaFormEditTrx(id) {
   if(!r) return;
   
   currentEditTrxId = r.baris || r.id;
+  isSubmittingTrx = false;
+  setButtonBusy('btnSimpanTrx', false);
   
   gantiView('dashboard');
   
@@ -1349,13 +1519,13 @@ function hapusTrx(id) {
       tutupNotifikasi();
       if (globalData.riwayat) {
         globalData.riwayat = globalData.riwayat.filter(x => (x.baris || x.id).toString() !== id.toString());
-        localStorage.setItem('kas_rt_data', JSON.stringify(globalData));
+        safeStorageSet('kas_rt_data', JSON.stringify(globalData));
         renderDashboard();
       }
       if (navigator.onLine) {
         fetch(buildApiUrl("hapusTransaksi", {id: id}))
           .then(res => res.json())
-          .then(d => { if(d && !d.error) { globalData = normalisasiDataServer(d); localStorage.setItem('kas_rt_data', JSON.stringify(globalData)); renderDashboard(); } })
+          .then(d => { if(d && !d.error) { globalData = normalisasiDataServer(d); safeStorageSet('kas_rt_data', JSON.stringify(globalData)); renderDashboard(); } })
           .catch(()=>{});
       }
     }
@@ -1369,7 +1539,7 @@ function bukaModalEditKategori(oldName) {
       if(newName && newName.trim() !== "" && newName !== oldName) {
         tutupNotifikasi();
         callServer("updateNamaKategori", {oldName: oldName, newName: newName.trim()}, d => {
-          if(d && !d.error) { globalData = normalisasiDataServer(d); localStorage.setItem('kas_rt_data', JSON.stringify(globalData)); }
+          if(d && !d.error) { globalData = normalisasiDataServer(d); safeStorageSet('kas_rt_data', JSON.stringify(globalData)); }
           renderLaporan();
           tampilNotifikasi("Nama kategori berhasil diperbarui!");
         });
@@ -1747,8 +1917,8 @@ function bukaModalTambahWarga() {
   tampilNotifikasi("Masukkan data warga baru:", "Tambah Warga Baru", {
     isInput: true, label1: "No Rumah:", label2: "Nama Warga:", showBatal: true, btnText: "Simpan",
     onConfirm: function(no, nm) {
-      if(no && nm) { tutupNotifikasi(); callServer("simpanWargaBaru", {no:no, nama:nm}, d => { if(d && !d.error) { globalData = normalisasiDataServer(d); localStorage.setItem('kas_rt_data', JSON.stringify(globalData)); } renderWarga(); }); }
-      else { tampilNotifikasi("No Rumah dan Nama harus diisi!"); }
+      if(no && nm) { tutupNotifikasi(); callServer("simpanWargaBaru", {no:no, nama:nm}, d => { if(d && !d.error) { globalData = normalisasiDataServer(d); safeStorageSet('kas_rt_data', JSON.stringify(globalData)); } renderWarga(); }); }
+      else { isModalBusy = false; tampilNotifikasi("No Rumah dan Nama harus diisi!"); }
     }
   });
 }
@@ -1757,7 +1927,7 @@ function bukaModalEditWarga(oldNo, oldNama) {
   tampilNotifikasi("Perbarui data warga:", "Edit Data Warga", {
     isInput: true, label1: "Ubah No Rumah:", val1: oldNo, label2: "Ubah Nama Warga:", val2: oldNama, showBatal: true, btnText: "Update Data", btnColor: "#FF9800",
     onConfirm: function(newNo, newNm) {
-      if(newNo && newNm) { tutupNotifikasi(); callServer("updateWarga", {oldNo:oldNo, newNo:newNo, newNama:newNm}, d => { if(d && !d.error) { globalData = normalisasiDataServer(d); localStorage.setItem('kas_rt_data', JSON.stringify(globalData)); } renderWarga(); tampilNotifikasi("Data warga diperbarui!"); }); }
+      if(newNo && newNm) { tutupNotifikasi(); callServer("updateWarga", {oldNo:oldNo, newNo:newNo, newNama:newNm}, d => { if(d && !d.error) { globalData = normalisasiDataServer(d); safeStorageSet('kas_rt_data', JSON.stringify(globalData)); } renderWarga(); tampilNotifikasi("Data warga diperbarui!"); }); }
     }
   });
 }
@@ -1765,7 +1935,7 @@ function bukaModalEditWarga(oldNo, oldNama) {
 function konfirmasiHapusWarga(no) {
   tampilNotifikasi(`Apakah Anda yakin ingin menghapus data warga dengan No Rumah ${no}? Transaksi yang terhubung juga akan terhapus.`, "Hapus Data Warga", {
     isInput: false, showBatal: true, btnText: "Ya, Hapus", btnColor: "#C62828",
-    onConfirm: function() { tutupNotifikasi(); callServer("hapusWarga", {no:no}, d => { if(d && !d.error) { globalData = normalisasiDataServer(d); localStorage.setItem('kas_rt_data', JSON.stringify(globalData)); } renderWarga(); }); }
+    onConfirm: function() { tutupNotifikasi(); callServer("hapusWarga", {no:no}, d => { if(d && !d.error) { globalData = normalisasiDataServer(d); safeStorageSet('kas_rt_data', JSON.stringify(globalData)); } renderWarga(); }); }
   });
 }
 
@@ -1826,7 +1996,9 @@ function kirimOTPLupaPin() {
   let email = document.getElementById('inputLupaEmail').value.trim();
   if (!email || !email.includes("@")) return tampilNotifikasi("Masukkan email pengurus yang valid!");
   resetTargetEmail = email;
+  setButtonBusy('btnKirimOTP', true, "Mengirim...");
   callServer("kirimOTPReal", {email: email}, r => {
+    setButtonBusy('btnKirimOTP', false);
     if(r && r.success) {
       document.getElementById('lblEmailReset').innerText = escapeHTML(resetTargetEmail);
       document.getElementById('inputOTP').value = "";
@@ -1836,7 +2008,11 @@ function kirimOTPLupaPin() {
     } else {
       tampilNotifikasi(r && r.msg ? r.msg : "Gagal mengirim kode OTP.");
     }
-  }, { requireOnline: true, loaderText: "Mengirim Kode OTP..." });
+  }, {
+    requireOnline: true,
+    loaderText: "Mengirim Kode OTP...",
+    onError: () => { setButtonBusy('btnKirimOTP', false); tampilNotifikasi("Gagal mengirim OTP. Coba lagi."); }
+  });
 }
 
 function verifikasiDanResetPIN() {
@@ -1847,15 +2023,17 @@ function verifikasiDanResetPIN() {
   if (!otp) return tampilNotifikasi("Kode OTP wajib diisi!");
   if (!pinBaru || pinBaru.length < 4) return tampilNotifikasi("PIN baru minimal 4 karakter!");
 
+  setButtonBusy('btnSimpanPINBaru', true, "Menyimpan...");
   callServer("verifikasiOTPDanGantiPIN", {
     email: email,
     otp: otp,
     pinBaru: pinBaru,
     newPin: pinBaru
   }, r => {
+    setButtonBusy('btnSimpanPINBaru', false);
     if(r && r.success) {
-      localStorage.setItem('kas_rt_admin_email', email);
-      localStorage.setItem('kas_rt_admin_pin', pinBaru);
+      safeStorageSet('kas_rt_admin_email', email);
+      safeStorageSet('kas_rt_admin_pin', pinBaru);
       document.getElementById('inputLoginEmail').value = email;
       document.getElementById('inputLoginPin').value = "";
       resetTargetEmail = "";
@@ -1864,7 +2042,11 @@ function verifikasiDanResetPIN() {
     } else {
       tampilNotifikasi(r && r.msg ? r.msg : "Gagal mengganti PIN. Periksa kembali kode OTP Anda.");
     }
-  }, { requireOnline: true, loaderText: "Memverifikasi OTP & Menyimpan PIN..." });
+  }, {
+    requireOnline: true,
+    loaderText: "Memverifikasi OTP & Menyimpan PIN...",
+    onError: () => { setButtonBusy('btnSimpanPINBaru', false); tampilNotifikasi("Gagal menyimpan PIN baru. Coba lagi."); }
+  });
 }
 </script>
 </body>
