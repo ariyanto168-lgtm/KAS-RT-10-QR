@@ -1,4 +1,4 @@
-const CACHE_NAME = "kas-rt-qr-v1.2.9";
+const CACHE_NAME = "kas-rt-qr-v1.3.1";
 const urlsToCache = [
   "./",
   "./index.html",
