@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kas RT Mobile</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#2E7D32">
+<link rel="apple-touch-icon" href="./logokasrtqr4.jpg">
+
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+<style>
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 15px; }
+.header { text-align: center; color: #2E7D32; margin-bottom: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.app-logo { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin-bottom: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); border: 2px solid #2E7D32; }
+.header-version { font-size: 11px; color: #666; font-weight: bold; margin-top: 2px; letter-spacing: 1px; }
+.card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 15px; }
+.saldo-box { text-align: center; background: #E3F2FD; border: 1px solid #BBDEFB; }
+h2, h3, h4 { margin: 0 0 10px 0; }
+.saldo-text { font-size: 26px; font-weight: bold; color: #1565C0; margin-top: 5px; }
+.flex-container { display: flex; justify-content: space-between; gap: 10px; }
+.box { flex: 1; text-align: center; padding: 12px; border-radius: 8px; font-size: 14px; }
+.masuk { background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9;}
+.keluar { background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2;}
+.menu-box { flex: 1; text-align: center; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; border: 1px solid; transition: transform 0.1s; }
+.menu-box:active { transform: scale(0.95); }
+.menu-warga { background: #E3F2FD; color: #1565C0; border-color: #BBDEFB; }
+.menu-laporan { background: #E0F2F1; color: #00695C; border-color: #B2DFDB; }
+.trx-item { border-bottom: 1px solid #eee; padding: 12px 0; font-size: 13px; line-height: 1.4; position: relative;}
+.trx-item:last-child { border-bottom: none; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; }
+th { background-color: #f5f5f5; color: #333333; }
+.btn-utama { background: #2E7D32; color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-bottom: 15px; transition: 0.2s;}
+.btn-utama:active { transform: scale(0.98); }
+.btn-whatsapp { background: #25D366; color: white; }
+.btn-kembali { background: #546E7A; margin-bottom: 15px; }
+.btn-lihat-semua { background: #1565C0; margin-bottom: 15px; }
+.btn-aksi-sm { border: none; padding: 6px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; color: white; margin: 2px 2px 2px 0; display: inline-block; text-align: center; min-width: 45px; }
+.btn-edit-sm { background: #FF9800; }
+.btn-qr-sm { background: #673AB7; }
+.btn-del-sm { background: #C62828; }
+label { font-size: 13px; font-weight: bold; color: #555; display: block; margin-top: 10px; margin-bottom: 5px; text-align: left; }
+input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
+.auth-container { max-width: 300px; margin: 40px auto; text-align: center; }
+.link-lupa { font-size: 12px; color: #1565C0; cursor: pointer; text-decoration: underline; display: inline-block; margin-bottom: 15px; font-weight: bold; margin-top: 5px; }
+#loaderOverlay { position: fixed; top:0; left:0; width:100%; height: 100%; background: rgba(255,255,255,0.9); z-index: 9999; display: none; justify-content: center; align-items: center; flex-direction: column; }
+.spinner { border: 4px solid #f3f3f3; border-top: 4px solid #2E7D32; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* BANNER INSTALL APLIKASI PWA */
+.pwa-install-banner { position: fixed; bottom: 14px; left: 14px; right: 14px; max-width: 460px; margin: 0 auto; background: #ffffff; border: 2px solid #2E7D32; border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.22); z-index: 9998; display: flex; align-items: center; justify-content: space-between; gap: 10px; animation: slideUpBanner 0.25s ease-out; }
+@keyframes slideUpBanner { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.pwa-banner-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.pwa-banner-logo { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; border: 1px solid #C8E6C9; flex-shrink: 0; }
+.pwa-banner-text { overflow: hidden; }
+.pwa-banner-title { font-size: 13px; font-weight: bold; color: #2E7D32; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pwa-banner-sub { font-size: 11px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pwa-banner-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.pwa-btn-install { background: #2E7D32; color: white; border: none; padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+.pwa-btn-install:active { transform: scale(0.95); }
+.pwa-btn-close { background: #ECEFF1; color: #546E7A; border: none; width: 26px; height: 26px; border-radius: 50%; font-size: 13px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+/* GRID KATEGORI 2 KOLOM */
+.kat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+.kat-card { border-radius: 8px; padding: 12px 10px; text-align: center; border: 1px solid; cursor: pointer; transition: transform 0.1s; display: flex; flex-direction: column; justify-content: space-between; min-height: 85px; box-sizing: border-box; }
+.kat-card:active { transform: scale(0.97); }
+.kat-detail-box { grid-column: 1 / -1; background: white; padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 12px; margin-top: -2px; margin-bottom: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+
+/* CUSTOM MODAL POP-UP MODERN */
+#customModalOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; display: none; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+.custom-modal-box { background: white; width: 100%; max-width: 340px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); overflow: hidden; animation: scaleIn 0.2s ease-out; }
+@keyframes scaleIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.custom-modal-header { background: #E8F5E9; color: #2E7D32; padding: 15px; font-weight: bold; font-size: 16px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #c8e6c9; }
+.custom-modal-body { padding: 18px; font-size: 14px; color: #333; line-height: 1.5; word-break: break-word; }
+.custom-modal-footer { padding: 12px 18px; background: #f9f9f9; text-align: right; border-top: 1px solid #eee; display: flex; gap: 8px; justify-content: flex-end; }
+.custom-modal-btn { background: #2E7D32; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+.btn-batal-modal { background: #78909C; }
+
+/* PROFIL SCAN */
+.qr-card { text-align: center; padding: 20px; }
+.qr-header { font-size: 16px; color: #555; margin-bottom: 10px; font-weight: bold; }
+.qr-warga-name { font-size: 24px; font-weight: bold; color: #1565C0; margin-bottom: 2px;}
+.qr-warga-no { font-size: 15px; color: #777; margin-bottom: 20px;}
+.qr-iuran-box { background: #E8F5E9; padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 2px dashed #4CAF50; }
+.qr-iuran-box.belum { background: #FFEBEE; border-color: #F44336; }
+.qr-title { font-size: 14px; font-weight: bold; color: #555; margin-bottom: 8px;}
+.qr-status { font-size: 24px; font-weight: bold; margin-bottom: 8px; }
+.lunas-text { color: #2E7D32; }
+.belum-text { color: #C62828; }
+.qr-history-title { font-size: 14px; font-weight: bold; margin-bottom: 10px;}
+.qr-history-list { list-style: none; padding: 0; margin: 0; }
+.qr-history-list li { padding: 8px 0; border-bottom: 1px dashed #ccc; font-size: 14px; display:flex; justify-content:space-between; align-items:center; }
+.qr-history-list li:last-child { border-bottom: none; }
+
+/* PRINT THERMAL 58 MM */
+.cetak-card { width: 52mm; margin: 0 auto 10px auto; padding: 5px 0; text-align: center; border-bottom: 2px dashed #000; box-sizing: border-box; }
+.cetak-card img { width: 34mm; height: 34mm; margin: 5px auto; display: block; border: none; }
+.c-nama { font-size: 13px; font-weight: bold; color: #000; margin-bottom: 1px; }
+.c-no { font-size: 11px; color: #000; font-weight: normal; margin-bottom: 2px; }
+.c-batas { font-size: 10px; font-weight: bold; margin-top: 6px; letter-spacing: -1px; }
+
+@media print {
+  @page { margin: 0; size: 58mm auto; }
+  body { background-color: white !important; margin: 0; padding: 0; color: #000 !important; visibility: hidden; }
+  #viewCetakQR, #viewCetakQR * { visibility: visible; }
+  #viewCetakQR { position: absolute; left: 0; top: 0; width: 58mm; padding: 0 !important; margin: 0 !important; }
+  .no-print { display: none !important; }
+  .cetak-card { width: 52mm; margin: 0 auto; padding: 3mm 0 4mm 0; text-align: center; border-bottom: 2px dashed #000; page-break-after: always; page-break-inside: avoid; }
+  .cetak-card img { width: 34mm; height: 34mm; margin: 2mm auto; display: block; border: none; }
+  .c-nama { font-size: 13px; font-weight: bold; color: #000 !important; margin-bottom: 1px; }
+  .c-no { font-size: 11px; color: #000 !important; font-weight: normal; margin-bottom: 2px; }
+  .c-batas { font-size: 10px; font-weight: bold; margin-top: 4px; letter-spacing: -1px; }
+}
+</style>
+</head>
+<body>
+
+<div id="loaderOverlay">
+  <div class="spinner"></div>
+  <p style="margin-top: 15px; font-weight:bold; color: #2E7D32;" id="loaderText">Menyinkronkan Server...</p>
+</div>
+
+<!-- BANNER INSTALL APLIKASI PWA -->
+<div id="pwaInstallBanner" class="pwa-install-banner no-print" style="display:none;">
+  <div class="pwa-banner-info">
+    <img src="./logokasrtqr4.jpg" alt="Icon" class="pwa-banner-logo" onerror="this.style.display='none'">
+    <div class="pwa-banner-text">
+      <div class="pwa-banner-title">Install Kas RT Mobile</div>
+      <div class="pwa-banner-sub">Akses lebih cepat & bisa offline</div>
+    </div>
+  </div>
+  <div class="pwa-banner-actions">
+    <button type="button" class="pwa-btn-install" onclick="installPWA()">Install</button>
+    <button type="button" class="pwa-btn-close" onclick="tutupBannerPWA()" aria-label="Tutup">✕</button>
+  </div>
+</div>
+
+<!-- MODAL MODERN UNIVERSAL -->
+<div id="customModalOverlay">
+  <div class="custom-modal-box">
+    <div class="custom-modal-header" id="modalHeaderTitle">Informasi</div>
+    <div class="custom-modal-body">
+      <span id="modalBodyMessage"></span>
+      <div id="modalInputContainer" style="display:none; margin-top: 10px;">
+        <label id="modalLabel1" style="font-size:12px; margin-bottom:3px;"></label>
+        <input type="text" id="modalInput1" autocomplete="off" style="margin-bottom:8px; padding:8px;">
+        <label id="modalLabel2" style="font-size:12px; margin-bottom:3px;"></label>
+        <input type="text" id="modalInput2" autocomplete="off" style="padding:8px;">
+      </div>
+    </div>
+    <div class="custom-modal-footer">
+      <button class="custom-modal-btn btn-batal-modal" id="modalBtnBatal" style="display:none;" onclick="tutupNotifikasi()">Batal</button>
+      <button class="custom-modal-btn" id="modalBtnAksi" onclick="tutupNotifikasi()">Mengerti</button>
+    </div>
+  </div>
+</div>
+
+<div class="header no-print">
+  <img src="./logokasrtqr4.jpg" alt="Logo Kas RT" class="app-logo" onerror="this.style.display='none'">
+  <h2 id="judulApp" style="margin:0;">Kas RT Mobile</h2>
+  <div id="headerVersionInfo" class="header-version">Versi 1.2.5</div>
+  <div id="brandingFooter" style="font-size: 11px; color: #777; font-weight: bold; margin-top: 3px; letter-spacing: 0.5px; cursor: pointer;" onclick="window.location.href=window.location.pathname">Powered By Ari GPM</div>
+</div>
+
+<!-- VIEW 1: LOGIN -->
+<div id="viewLogin" class="app-view card auth-container no-print" style="display:block;">
+  <h3 style="color: #555;">Sistem Pengurus RT</h3>
+  <label>Email Pengurus</label>
+  <input type="email" id="inputLoginEmail" placeholder="admin@rt.com" autocomplete="off">
+  <label>PIN Rahasia</label>
+  <input type="password" id="inputLoginPin" placeholder=". ." style="text-align: center; letter-spacing: 5px; font-size: 18px;" autocomplete="off">
+  <div style="text-align: right;"><span class="link-lupa" onclick="gantiView('lupaPin')">Lupa PIN?</span></div>
+  <button class="btn-utama" onclick="prosesLogin()">Masuk Ke Sistem</button>
+</div>
+
+<!-- VIEW 2: LUPA PIN -->
+<div id="viewLupaPin" class="app-view card auth-container no-print" style="display:none;">
+  <h3 style="color: #1565C0;">Pemulihan PIN</h3>
+  <input type="email" id="inputLupaEmail" placeholder="Contoh: admin@rt.com" style="margin-bottom: 15px;" autocomplete="off">
+  <button class="btn-utama" style="background: #1565C0;" onclick="kirimOTPLupaPin()">Kirim Kode OTP</button>
+  <button class="btn-utama btn-kembali" onclick="gantiView('login')">Batal</button>
+</div>
+
+<!-- VIEW 3: VERIFIKASI OTP -->
+<div id="viewVerifikasiOTP" class="app-view card auth-container no-print" style="display:none;">
+  <h3 style="color: #FF9800;">Verifikasi & Reset</h3>
+  <label>Kode OTP dari Email</label>
+  <input type="number" id="inputOTP" placeholder="...." style="text-align: center; letter-spacing: 5px; font-size: 18px; margin-bottom: 15px;" autocomplete="off">
+  <label>Buat PIN Baru</label>
+  <input type="password" id="inputPinBaru" placeholder=". ." style="text-align: center; letter-spacing: 5px; font-size: 18px; margin-bottom: 15px;" autocomplete="off">
+  <button class="btn-utama" style="background: #FF9800;" onclick="verifikasiDanResetPIN()">Simpan PIN Baru</button>
+  <button class="btn-utama btn-kembali" onclick="gantiView('login')">Batal</button>
+</div>
+
+<!-- VIEW 4: DASHBOARD -->
+<div id="viewDashboard" class="app-view no-print" style="display:none;">
+  <div style="background: #E8F5E9; padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 12px; color: #2E7D32; display: flex; justify-content: space-between; align-items: center;">
+    <span>Akun: <b id="lblAkunAktif">-</b></span>
+    <button onclick="prosesLogout()" style="background: #C62828; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer;">Keluar</button>
+  </div>
+  
+  <div class="flex-container card" style="padding: 10px;">
+    <div class="menu-box menu-warga" onclick="gantiView('warga')">Data Warga</div>
+    <div class="menu-box menu-laporan" onclick="gantiView('laporan')">Laporan Publik</div>
+  </div>
+
+  <div class="flex-container" style="margin-bottom: 15px;">
+    <button class="btn-utama" style="background: #673AB7; margin-bottom: 0;" onclick="bukaScanner()">Scan QR Warga</button>
+    <button class="btn-utama" style="background: #FF9800; margin-bottom: 0;" onclick="gantiView('scanManual')">Scan Manual Warga</button>
+  </div>
+
+  <button class="btn-utama" onclick="bukaFormTrxBaru()">+ Input Transaksi Baru</button>
+
+  <div class="card" style="border: 2px dashed #1565C0;">
+    <h3 style="color: #1565C0; font-size: 14px; margin-bottom: 0; cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="toggleSettingIuran()">
+      <span>Pengaturan Sistem & Akun</span>
+      <span id="ikonToggleSetting" style="font-size: 18px; font-weight: bold;">+</span>
+    </h3>
+    <div id="panelSettingIuran" style="display: none; margin-top: 15px; border-top: 1px solid #ddd; padding-top: 10px;">
+      <label>Set Nominal Iuran Bulanan (Rp)</label>
+      <div style="display: flex; gap: 8px; margin-bottom: 15px;">
+        <input type="number" id="settingNominalIuran">
+        <button class="btn-utama" onclick="simpanSettingIuran()" style="margin-bottom: 0; background: #1565C0; width: auto; padding: 10px 15px;">Simpan</button>
+      </div>
+      <div style="border-top: 1px dashed #ccc; padding-top: 12px; margin-top: 10px;">
+        <h4 style="color: #1565C0; margin: 0 0 8px 0; font-size: 13px;">Ganti Email & PIN Pengurus</h4>
+        <label>Email Baru</label>
+        <input type="email" id="inputGantiEmail" placeholder="adminbaru@rt.com" style="margin-bottom: 8px;">
+        <label>PIN Baru</label>
+        <input type="password" id="inputGantiPin" placeholder="......" style="margin-bottom: 10px;">
+        <button class="btn-utama" onclick="prosesGantiEmailPIN()" style="background: #673AB7; margin-bottom: 10px; font-size: 13px; padding: 10px;">Update Akun Pengurus</button>
+      </div>
+      <div style="border-top: 1px dashed #ccc; padding-top: 12px; text-align: center;">
+        <button class="btn-utama" style="background: #C62828; margin-bottom: 0; font-size: 13px; padding: 10px;" onclick="konfirmasiResetData()">! HAPUS & RESET SEMUA DATA KAS</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="formSection" class="card" style="display: none; border: 2px solid #FF9800; background: #FFF3E0;">
+    <h3 id="judulFormTrx" style="color: #E65100;">Mode Input Transaksi</h3>
+    <form id="formTrx" onsubmit="submitTransaksi(event)">
+      <label>Tanggal</label>
+      <input type="date" id="tanggal" required>
+      <div class="flex-container">
+        <div style="flex: 1;"><label>Jenis</label><select id="trxJenis" required><option value="Masuk">Masuk</option><option value="Keluar">Keluar</option></select></div>
+        <div style="flex:1;">
+          <label>Kategori</label>
+          <select id="trxKategori" required></select>
+        </div>
+      </div>
+      
+      <!-- MODE PENCARIAN WARGA / INPUT TEKS BEBAS -->
+      <label>Warga Terkait (Cari / Teks Bebas)</label>
+      <div id="boxSearchWargaContainer" style="position:relative;">
+        <input type="text" id="inputWargaSearch" placeholder="Ketik nama, no rumah, atau teks bebas..." onkeyup="filterInputWargaTrx()" onfocus="filterInputWargaTrx()" autocomplete="off">
+        <div id="dropWargaSearch" style="position:absolute; top:100%; left:0; right:0; background:white; border:1px solid #ccc; border-radius:6px; max-height:180px; overflow-y:auto; z-index:100; display:none; box-shadow:0 4px 10px rgba(0,0,0,0.15);"></div>
+      </div>
+      <input type="hidden" id="selectedNoRumah" value="">
+      <input type="hidden" id="selectedNamaWarga" value="">
+
+      <label>Uraian Keterangan</label><input type="text" id="trxUraian" required>
+      <label>Nominal (Rp)</label><input type="number" id="trxNominal" required>
+      <button type="submit" class="btn-utama" style="margin-top: 15px; background: #FF9800;" id="btnSimpanTrx">Simpan Transaksi</button>
+      <button type="button" class="btn-utama" style="background: #9e9e9e;" onclick="tutupForm()">Batal</button>
+    </form>
+  </div>
+
+  <div class="card saldo-box">
+    <h3 style="color: #555; font-size: 14px;">Total Saldo Kas</h3>
+    <div class="saldo-text" id="saldoAwal">-</div>
+  </div>
+
+  <div class="flex-container card" style="padding: 10px;">
+    <div class="box masuk"><b>Masuk</b><br><span id="totMasuk">-</span></div>
+    <div class="box keluar"><b>Keluar</b><br><span id="totKeluar">-</span></div>
+  </div>
+
+  <button class="btn-utama btn-lihat-semua" onclick="gantiView('rekapLengkap')">Lihat Rekap Keseluruhan</button>
+
+  <div class="card">
+    <h3>Riwayat Terbaru</h3>
+    <div id="listRiwayatPendek"></div>
+  </div>
+</div>
+
+<!-- VIEW 5: DATA WARGA -->
+<div id="viewWarga" class="app-view no-print" style="display:none;">
+  <button class="btn-utama btn-kembali" onclick="gantiView('dashboard')">Kembali ke Dashboard</button>
+  <div class="card">
+    <h3>Manajemen Data Warga</h3>
+    <button class="btn-utama" onclick="bukaModalTambahWarga()">+ Tambah Warga Baru</button>
+    <div id="tabelWargaContainer" style="overflow-x:auto;"></div>
+  </div>
+  <button class="btn-utama" style="background:#00695C;" onclick="gantiView('cetakQR')">Cetak Semua QR Warga</button>
+</div>
+
+<!-- VIEW 6: LAPORAN PUBLIK -->
+<div id="viewLaporan" class="app-view no-print" style="display:none;">
+  <button class="btn-utama btn-kembali id-admin-only" onclick="gantiView('dashboard')">Kembali ke Dashboard</button>
+  <div id="laporanContainer"></div>
+</div>
+
+<!-- VIEW 7: SCAN MANUAL -->
+<div id="viewScanManual" class="app-view no-print" style="display:none;">
+  <button class="btn-utama btn-kembali" onclick="gantiView('dashboard')">Kembali ke Dashboard</button>
+  <div class="card">
+    <h3 style="color: #FF9800; margin-bottom: 5px;">Cari & Pilih Warga</h3>
+    <input type="text" id="inputCariManual" placeholder="Ketik nama atau no rumah..." onkeyup="filterCariManual()" style="font-size: 14px; padding: 10px; margin-bottom: 10px;">
+    <div id="hasilCariManual" style="max-height: 320px; overflow-y: auto; font-size: 13px;"></div>
+  </div>
+</div>
+
+<!-- VIEW 8: REKAP LENGKAP -->
+<div id="viewRekapLengkap" class="app-view no-print" style="display:none;">
+  <button class="btn-utama btn-kembali" onclick="gantiView('dashboard')">Kembali ke Dashboard</button>
+  <div class="card">
+    <h3>Semua Riwayat Transaksi</h3>
+    <div id="listRiwayatLengkap"></div>
+  </div>
+</div>
+
+<!-- VIEW 9: SCANNER QR -->
+<div id="viewScannerQR" class="app-view no-print" style="display:none;">
+  <button class="btn-utama btn-kembali" onclick="tutupScanner()">Batalkan Scan & Kembali</button>
+  <div class="card" style="text-align: center; padding: 15px;">
+    <h3 style="color:#1565C0; margin-bottom: 10px;">Scan QR Warga</h3>
+    <p style="font-size:12px; color:#666;">Arahkan kamera HP ke QR Code cetak, atau pilih foto dari galeri.</p>
+    <div id="reader" style="width: 100%; border-radius: 8px; overflow: hidden; margin-bottom:15px; border: 2px dashed #1565C0;"></div>
+    <input type="file" id="qr-input-file" accept="image/*" style="display:none" onchange="scanFileQRSensitive(this)">
+    <button class="btn-utama" style="background: #673AB7;" onclick="document.getElementById('qr-input-file').click()">Pilih Gambar QR dari Galeri HP</button>
+  </div>
+</div>
+
+<!-- VIEW 10: PROFIL SCAN HASIL -->
+<div id="viewProfilScan" class="app-view no-print" style="display:none;">
+  <button class="btn-utama btn-kembali id-admin-only" onclick="gantiView('dashboard')">Kembali ke Dashboard</button>
+  <button class="btn-utama btn-kembali id-public-only" style="display:none; background:#00695C;" onclick="gantiView('laporan')">Kembali ke Laporan Publik</button>
+  <div class="card qr-card">
+     <div class="qr-header">Profil Kas Warga</div>
+     <img id="profQrImg" src="" style="width: 140px; height: 140px; margin: 10px auto 10px; display: block; border-radius: 8px; border: 2px dashed #4CAF50; padding: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+     
+     <button class="btn-utama id-admin-only" style="background:#1565C0; font-size:12px; padding:8px 12px; margin-bottom:15px; width:auto; display:inline-block;" onclick="cetakQRPerorangan()">🖨️ Cetak QR Warga Ini</button>
+
+     <div class="qr-warga-name" id="profNama">-</div>
+     <div class="qr-warga-no" id="profNo">-</div>
+     <div id="profStatusBox" class="qr-iuran-box">
+        <div class="qr-title">Status Kas Bulan Ini</div>
+        <div class="qr-status" id="profStatus">LUNAS</div>
+     </div>
+     <div style="background:#f9f9f9; padding:10px; border-radius:8px; margin-bottom:15px; text-align:left; border:1px solid #ddd;">
+        <b style="color:#1565C0; font-size:13px;">📌 Daftar Bulan Iuran Terbayar:</b>
+        <div id="profDaftarBulan" style="font-size:12px; margin-top:5px; color:#333;">-</div>
+     </div>
+     <button class="btn-utama id-admin-only" onclick="bayarKasDariProfil()">+ Input Transaksi Kas Warga Ini</button>
+  </div>
+  <div class="card">
+     <div class="qr-history-title">Riwayat Terakhir Warga Ini</div>
+     <ul class="qr-history-list" id="profRiwayat"></ul>
+  </div>
+</div>
+
+<!-- VIEW 11: CETAK QR -->
+<div id="viewCetakQR" class="app-view" style="display:none;">
+  <button class="btn-utama btn-kembali no-print" onclick="gantiView('warga')">Kembali</button>
+  <button class="btn-utama no-print" style="background:#1565C0;" onclick="window.print()">Print Sekarang (Printer Thermal 58mm)</button>
+  <div class="cetak-container" id="cetakQRContainer"></div>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW Fail:', err));
+  });
+}
+
+/* LOGIKA BANNER INSTALL APLIKASI PWA */
+let deferredPrompt = null;
+
+function isStandalonePWA() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!isStandalonePWA() && !sessionStorage.getItem('pwa_banner_dismissed')) {
+    let banner = document.getElementById('pwaInstallBanner');
+    if (banner) banner.style.display = 'flex';
+  }
+});
+
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then((choiceResult) => {
+    if (choiceResult.outcome === 'accepted') {
+      let banner = document.getElementById('pwaInstallBanner');
+      if (banner) banner.style.display = 'none';
+    }
+    deferredPrompt = null;
+  });
+}
+
+function tutupBannerPWA() {
+  let banner = document.getElementById('pwaInstallBanner');
+  if (banner) banner.style.display = 'none';
+  sessionStorage.setItem('pwa_banner_dismissed', '1');
+}
+
+window.addEventListener('appinstalled', () => {
+  let banner = document.getElementById('pwaInstallBanner');
+  if (banner) banner.style.display = 'none';
+  deferredPrompt = null;
+  tampilNotifikasi("Aplikasi Kas RT Mobile berhasil diinstal ke layar utama!");
+});
+
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyr7JlYtzVdUcSA1YHcdOt-qyCpfrnRG3-7WoC12v7pOB7UG7qbpfNKVEtuegebXfOl/exec"; 
+
+let globalData = { warga: [], riwayat: [], setting: { iuran: 50000, kategori: ["Iuran Bulanan", "Sosial", "Kematian", "Kerja Bakti", "Iuran Darurat", "Jimpitan", "Pindah Saldo"] } };
+let currentUserEmail = "";
+let currentProfilNo = "";
+let html5QrCode = null;
+let isPublicMode = false;
+let currentEditTrxId = null;
+let singlePrintNo = null;
+
+function escapeHTML(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+try {
+  let localCache = localStorage.getItem('kas_rt_data');
+  if (localCache) {
+    globalData = JSON.parse(localCache);
+  }
+} catch(e) {}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const savedAdminEmail = localStorage.getItem('kas_rt_admin_email');
+  const savedLastView = localStorage.getItem('kas_rt_last_view');
+
+  if (urlParams.get('mode') === 'publik') {
+    isPublicMode = true;
+    document.querySelectorAll('.id-admin-only').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.id-public-only').forEach(el => el.style.display = 'block');
+    
+    if (globalData && globalData.riwayat && globalData.riwayat.length > 0) {
+      gantiView(savedLastView && savedLastView !== 'login' ? savedLastView : 'laporan');
+    }
+    
+    callServer("getAppData", null, function(data) {
+      if(data) {
+        globalData = data;
+        localStorage.setItem('kas_rt_data', JSON.stringify(data));
+      }
+      gantiView(savedLastView && savedLastView !== 'login' ? savedLastView : 'laporan');
+    });
+  } else if (savedAdminEmail) {
+    currentUserEmail = savedAdminEmail;
+    document.getElementById('lblAkunAktif').innerText = escapeHTML(savedAdminEmail);
+    
+    if (!navigator.onLine) {
+      gantiView(savedLastView && savedLastView !== 'login' ? savedLastView : 'dashboard');
+    } else {
+      callServer("getAppData", null, function(data) {
+        if(data) {
+          globalData = data;
+          localStorage.setItem('kas_rt_data', JSON.stringify(data));
+        }
+        gantiView(savedLastView && savedLastView !== 'login' ? savedLastView : 'dashboard');
+        sinkronkanDataOffline();
+      });
+    }
+  } else {
+    gantiView('login');
+  }
+});
+
+// SINKRONISASI SILUMAN SAAT KONEKSI TERSEDIA KEMBALI
+window.addEventListener('online', () => {
+  sinkronkanDataOffline();
+});
+
+// TUTUP POPUP PENCARIAN WARGA JIKA KLIK DI LUAR BOX
+document.addEventListener('click', function(e) {
+  let container = document.getElementById('boxSearchWargaContainer');
+  if(container && !container.contains(e.target)) {
+    let drop = document.getElementById('dropWargaSearch');
+    if(drop) drop.style.display = 'none';
+  }
+});
+
+function filterInputWargaTrx() {
+  let q = document.getElementById('inputWargaSearch').value.toLowerCase().trim();
+  let drop = document.getElementById('dropWargaSearch');
+  
+  document.getElementById('selectedNoRumah').value = "";
+  document.getElementById('selectedNamaWarga').value = document.getElementById('inputWargaSearch').value.trim();
+
+  let h = `<div style="padding:8px 10px; border-bottom:1px solid #eee; cursor:pointer; color:#888; font-weight:bold; font-size:12px;" onclick="pilihWargaSearch('', '')">-- Bebas / Kas Umum --</div>`;
+  
+  if(globalData.warga && globalData.warga.length > 0) {
+    let matches = globalData.warga.filter(w => w.nama.toLowerCase().includes(q) || w.no.toString().toLowerCase().includes(q));
+    if(matches.length > 0) {
+      matches.forEach(w => {
+        let wNoEsc = escapeHTML(w.no.toString());
+        let wNmEsc = escapeHTML(w.nama);
+        let wNoSafe = w.no.toString().replace(/'/g, "\\'");
+        let wNmSafe = w.nama.replace(/'/g, "\\'");
+        h += `<div style="padding:8px 10px; border-bottom:1px solid #eee; cursor:pointer; font-size:12px;" onclick="pilihWargaSearch('${wNoSafe}', '${wNmSafe}')"><b>${wNoEsc}</b> - ${wNmEsc}</div>`;
+      });
+    } else {
+      h += `<div style="padding:8px 10px; color:#666; font-size:11px; font-style:italic;">Ketik langsung untuk teks bebas...</div>`;
+    }
+  }
+  drop.innerHTML = h;
+  drop.style.display = 'block';
+}
+
+function pilihWargaSearch(no, nama) {
+  let inp = document.getElementById('inputWargaSearch');
+  let hiddenNo = document.getElementById('selectedNoRumah');
+  let hiddenNama = document.getElementById('selectedNamaWarga');
+  let drop = document.getElementById('dropWargaSearch');
+
+  if(no) {
+    inp.value = no + " - " + nama;
+    hiddenNo.value = no;
+    hiddenNama.value = nama;
+  } else if(nama) {
+    inp.value = nama;
+    hiddenNo.value = "";
+    hiddenNama.value = nama;
+  } else {
+    inp.value = "";
+    hiddenNo.value = "";
+    hiddenNama.value = "";
+  }
+  drop.style.display = 'none';
+}
+
+function sinkronkanDataOffline() {
+  let queue = JSON.parse(localStorage.getItem('kas_rt_offline_queue') || '[]');
+  if (queue.length === 0 || !navigator.onLine) return;
+
+  let item = queue[0];
+  let fullUrl = SCRIPT_URL + "?mode=api&fn=" + item.fn + "&data=" + encodeURIComponent(JSON.stringify(item.param));
+  
+  fetch(fullUrl)
+    .then(res => res.json())
+    .then(data => {
+      queue.shift();
+      localStorage.setItem('kas_rt_offline_queue', JSON.stringify(queue));
+      
+      if (queue.length > 0) {
+        sinkronkanDataOffline();
+      } else {
+        fetch(SCRIPT_URL + "?mode=api&fn=getAppData")
+          .then(r => r.json())
+          .then(d => {
+            if(d && typeof d === 'object' && !d.error) {
+              globalData = d;
+              localStorage.setItem('kas_rt_data', JSON.stringify(d));
+              renderDashboard();
+            }
+          }).catch(()=>{});
+      }
+    })
+    .catch(err => {});
+}
+
+function tampilkanLoader(teks) {
+  document.getElementById('loaderText').innerText = teks || "Memproses...";
+  document.getElementById('loaderOverlay').style.display = 'flex';
+}
+function sembunyikanLoader() { document.getElementById('loaderOverlay').style.display = 'none'; }
+
+function tampilNotifikasi(pesan, judul = "Informasi", config = {}) {
+  document.getElementById('modalHeaderTitle').innerText = judul;
+  document.getElementById('modalBodyMessage').innerText = pesan;
+  
+  let inputCont = document.getElementById('modalInputContainer');
+  let btnBatal = document.getElementById('modalBtnBatal');
+  let btnAksi = document.getElementById('modalBtnAksi');
+  
+  if(config.isInput) {
+    inputCont.style.display = 'block';
+    document.getElementById('modalLabel1').innerText = config.label1 || "Input 1:";
+    document.getElementById('modalInput1').value = config.val1 || "";
+    if(config.label2) {
+      document.getElementById('modalLabel2').style.display = 'block';
+      document.getElementById('modalInput2').style.display = 'block';
+      document.getElementById('modalLabel2').innerText = config.label2;
+      document.getElementById('modalInput2').value = config.val2 || "";
+    } else {
+      document.getElementById('modalLabel2').style.display = 'none';
+      document.getElementById('modalInput2').style.display = 'none';
+    }
+  } else {
+    inputCont.style.display = 'none';
+  }
+
+  if(config.showBatal) btnBatal.style.display = 'inline-block';
+  else btnBatal.style.display = 'none';
+
+  btnAksi.innerText = config.btnText || "Mengerti";
+  btnAksi.style.background = config.btnColor || "#2E7D32";
+  
+  btnAksi.onclick = function() {
+    if(config.onConfirm) {
+      let v1 = document.getElementById('modalInput1').value;
+      let v2 = document.getElementById('modalInput2').value;
+      config.onConfirm(v1, v2);
+    } else {
+      tutupNotifikasi();
+    }
+  };
+
+  document.getElementById('customModalOverlay').style.display = 'flex';
+}
+
+function tutupNotifikasi() { document.getElementById('customModalOverlay').style.display = 'none'; }
+
+function gantiView(namaView) {
+  try {
+    const allViews = document.querySelectorAll('.app-view');
+    allViews.forEach(v => v.style.display = 'none');
+    let targetId = 'view' + namaView.charAt(0).toUpperCase() + namaView.slice(1);
+    if(namaView === 'scannerQR') targetId = 'viewScannerQR';
+    
+    let targetEl = document.getElementById(targetId) || document.getElementById(namaView);
+    if (targetEl) targetEl.style.display = 'block';
+    else document.getElementById('viewDashboard').style.display = 'block';
+
+    localStorage.setItem('kas_rt_last_view', namaView);
+
+    if(namaView === 'dashboard') renderDashboard();
+    else if(namaView === 'warga') renderWarga();
+    else if(namaView === 'laporan') renderLaporan();
+    else if(namaView === 'scanManual') renderScanManualList();
+    else if(namaView === 'cetakQR') renderCetakQR(singlePrintNo);
+    else if(namaView === 'rekapLengkap') renderRekapLengkap();
+
+    if(namaView !== 'cetakQR') singlePrintNo = null;
+  } catch(err) {
+    document.getElementById('viewDashboard').style.display = 'block';
+  }
+}
+
+function callServer(funcName, param, callback) {
+  if (!navigator.onLine) {
+    let cached = localStorage.getItem('kas_rt_data');
+    if (cached) {
+      globalData = JSON.parse(cached);
+      if(callback) callback(globalData);
+    }
+    return;
+  }
+
+  tampilkanLoader("Menghubungkan Server...");
+  let fullUrl = SCRIPT_URL + "?mode=api&fn=" + funcName + (param ? "&data=" + encodeURIComponent(JSON.stringify(param)) : "");
+  
+  fetch(fullUrl)
+  .then(res => res.json())
+  .then(data => { 
+    sembunyikanLoader(); 
+    if(data && typeof data === 'object' && !data.error) {
+      if(funcName === "getAppData" || data.warga) {
+        localStorage.setItem('kas_rt_data', JSON.stringify(data));
+      }
+    }
+    if(callback) callback(data); 
+  })
+  .catch(err => { 
+    sembunyikanLoader(); 
+    let cached = localStorage.getItem('kas_rt_data');
+    if (cached) {
+      globalData = JSON.parse(cached);
+      if(callback) callback(globalData);
+    }
+  });
+}
+
+function prosesLogin() {
+  let email = document.getElementById('inputLoginEmail').value.trim();
+  let pin = document.getElementById('inputLoginPin').value.trim();
+  if(!email || !pin) return tampilNotifikasi("Email dan PIN wajib diisi!");
+
+  if (!navigator.onLine) {
+    let savedEmail = localStorage.getItem('kas_rt_admin_email');
+    let savedPin = localStorage.getItem('kas_rt_admin_pin');
+    
+    if (savedEmail && savedPin && email === savedEmail && pin === savedPin) {
+      currentUserEmail = email;
+      document.getElementById('lblAkunAktif').innerText = escapeHTML(email);
+      let cached = localStorage.getItem('kas_rt_data');
+      if (cached) globalData = JSON.parse(cached);
+      gantiView('dashboard');
+    } else {
+      tampilNotifikasi("Gagal Login Offline: Email/PIN tidak cocok atau belum pernah login online sebelumnya.");
+    }
+    return;
+  }
+
+  callServer("cekLogin", {email: email, pin: pin}, function(res) {
+    if(res && res.success) {
+      currentUserEmail = email;
+      localStorage.setItem('kas_rt_admin_email', email);
+      localStorage.setItem('kas_rt_admin_pin', pin);
+      document.getElementById('lblAkunAktif').innerText = escapeHTML(email);
+      loadAppData();
+    } else { tampilNotifikasi("Gagal: Email atau PIN salah!"); }
+  });
+}
+
+function prosesLogout() {
+  localStorage.removeItem('kas_rt_admin_email');
+  localStorage.removeItem('kas_rt_admin_pin');
+  localStorage.removeItem('kas_rt_last_view');
+  location.reload();
+}
+
+function loadAppData() {
+  callServer("getAppData", null, function(data) {
+    if(data) {
+      globalData = data;
+      localStorage.setItem('kas_rt_data', JSON.stringify(data));
+      if(data.setting && data.setting.iuran) document.getElementById('settingNominalIuran').value = data.setting.iuran;
+    }
+    gantiView('dashboard');
+  });
+}
+
+function dapatkanDaftarKategoriUnik() {
+  let kats = (globalData.setting && globalData.setting.kategori) 
+    ? [...globalData.setting.kategori] 
+    : ["Iuran Bulanan", "Sosial", "Kematian", "Kerja Bakti", "Iuran Darurat", "Jimpitan", "Pindah Saldo"];
+    
+  if(globalData.riwayat && Array.isArray(globalData.riwayat)) {
+    globalData.riwayat.forEach(r => {
+      if(r.kategori && !kats.includes(r.kategori)) {
+        kats.push(r.kategori);
+      }
+    });
+  }
+  return kats;
+}
+
+function renderDashboard() {
+  let inTotal = 0, outTotal = 0;
+  if(globalData.riwayat && Array.isArray(globalData.riwayat)) {
+    globalData.riwayat.forEach(r => { if(r.jenis === 'Masuk') inTotal += (r.nominalAsli || 0); else outTotal += (r.nominalAsli || 0); });
+  }
+  document.getElementById('saldoAwal').innerText = "Rp " + (inTotal - outTotal).toLocaleString('id-ID');
+  document.getElementById('totMasuk').innerText = "Rp " + inTotal.toLocaleString('id-ID');
+  document.getElementById('totKeluar').innerText = "Rp " + outTotal.toLocaleString('id-ID');
+
+  let listHtml = "";
+  if(globalData.riwayat && globalData.riwayat.length > 0) {
+    globalData.riwayat.slice(-5).reverse().forEach(r => {
+      let keyId = r.baris || r.id;
+      let btnAdmin = isPublicMode ? "" : `
+        <div style="margin-top:4px; text-align:right;">
+          <button class="btn-aksi-sm btn-edit-sm" onclick="bukaFormEditTrx('${escapeHTML(keyId)}')">Edit</button>
+          <button class="btn-aksi-sm btn-del-sm" onclick="hapusTrx('${escapeHTML(keyId)}')">Hapus</button>
+        </div>`;
+      listHtml += `<div class="trx-item">
+        <b>${escapeHTML(r.tanggal)}</b> - [${escapeHTML(r.kategori)}] ${escapeHTML(r.noRumah)} (${escapeHTML(r.warga)})<br>
+        ${escapeHTML(r.uraian)}: <b>Rp ${(r.nominalAsli||0).toLocaleString('id-ID')}</b>
+        ${btnAdmin}
+      </div>`;
+    });
+  }
+  document.getElementById('listRiwayatPendek').innerHTML = listHtml || "Belum ada riwayat.";
+
+  let selKat = document.getElementById('trxKategori');
+  selKat.innerHTML = "";
+  dapatkanDaftarKategoriUnik().forEach(k => {
+    selKat.innerHTML += `<option value="${escapeHTML(k)}">${escapeHTML(k)}</option>`;
+  });
+}
+
+function toggleSettingIuran() {
+  let p = document.getElementById('panelSettingIuran'); let i = document.getElementById('ikonToggleSetting');
+  if(p.style.display === 'none') { p.style.display = 'block'; i.innerText = '-'; } else { p.style.display = 'none'; i.innerText = '+'; }
+}
+
+function simpanSettingIuran() { callServer("updateSettingIuran", {nominal: document.getElementById('settingNominalIuran').value}, d => { if(d) globalData = d; tampilNotifikasi("Nominal Disimpan!"); }); }
+function prosesGantiEmailPIN() {
+  let em = document.getElementById('inputGantiEmail').value.trim(); 
+  let pn = document.getElementById('inputGantiPin').value.trim();
+  if(pn.length < 4) return tampilNotifikasi("PIN minimal 4 karakter!");
+  callServer("gantiEmailDanPINAkun", {oldEmail: currentUserEmail, newEmail: em, newPin: pn}, res => { if(res && res.success) { currentUserEmail = em; localStorage.setItem('kas_rt_admin_email', em); localStorage.setItem('kas_rt_admin_pin', pn); tampilNotifikasi("Akun diperbarui!"); } });
+}
+
+function konfirmasiResetData() {
+  tampilNotifikasi("Peringatan: Semua data transaksi dan warga akan dihapus. Ketik 'HAPUS' untuk melanjutkan.", "Hapus & Reset Database", {
+    isInput: true, label1: "Ketik HAPUS:", showBatal: true, btnText: "Eksekusi Hapus", btnColor: "#C62828",
+    onConfirm: function(val1) {
+      if(val1 === "HAPUS") {
+        tutupNotifikasi();
+        callServer("resetSemuaData", {pass: "HAPUS"}, d => { if(d) { globalData = d; renderDashboard(); tampilNotifikasi("Data berhasil direset!"); } });
+      } else { tampilNotifikasi("Kata kunci salah. Reset dibatalkan."); }
+    }
+  });
+}
+
+function bukaFormTrxBaru() {
+  currentEditTrxId = null;
+  document.getElementById('formSection').style.display = 'block';
+  document.getElementById('judulFormTrx').innerText = "Mode Input Transaksi Baru";
+  document.getElementById('btnSimpanTrx').innerText = "Simpan Transaksi";
+  document.getElementById('trxNominal').value = (globalData.setting ? globalData.setting.iuran : 50000);
+  document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
+  document.getElementById('trxUraian').value = "";
+  
+  document.getElementById('inputWargaSearch').value = "";
+  document.getElementById('selectedNoRumah').value = "";
+  document.getElementById('selectedNamaWarga').value = "";
+}
+
+function tutupForm() { 
+  document.getElementById('formSection').style.display = 'none'; 
+  currentEditTrxId = null;
+}
+
+/* PROSES SIMPAN INSTAN TANPA LOADING / MENGHUBUNGKAN SERVER */
+function submitTransaksi(e) {
+  e.preventDefault();
+  
+  let valSearch = document.getElementById('inputWargaSearch').value.trim();
+  let noRumah = document.getElementById('selectedNoRumah').value;
+  let wNama = document.getElementById('selectedNamaWarga').value;
+
+  if (!noRumah && valSearch) {
+    if (valSearch.includes(" - ")) {
+      let parts = valSearch.split(" - ");
+      noRumah = parts[0].trim();
+      wNama = parts.slice(1).join(" - ").trim();
+    } else {
+      noRumah = "";
+      wNama = valSearch;
+    }
+  }
+
+  let trxId = currentEditTrxId || new Date().getTime().toString();
+  let trx = {
+    id: trxId,
+    baris: trxId,
+    tanggal: document.getElementById('tanggal').value, 
+    jenis: document.getElementById('trxJenis').value, 
+    kategori: document.getElementById('trxKategori').value,
+    noRumah: noRumah || "", 
+    warga: wNama || "", 
+    uraian: document.getElementById('trxUraian').value, 
+    nominalAsli: parseFloat(document.getElementById('trxNominal').value) || 0
+  };
+
+  let actionName = currentEditTrxId ? 'updateTransaksi' : 'simpanTransaksi';
+
+  // 1. UPDATE DATA LOKAL SECARA INSTAN
+  if (!globalData.riwayat) globalData.riwayat = [];
+  if (actionName === 'simpanTransaksi') {
+    globalData.riwayat.push(trx);
+  } else {
+    let idx = globalData.riwayat.findIndex(x => (x.baris && x.baris.toString() === trxId.toString()) || (x.id && x.id.toString() === trxId.toString()));
+    if (idx !== -1) globalData.riwayat[idx] = trx;
+  }
+  localStorage.setItem('kas_rt_data', JSON.stringify(globalData));
+
+  // 2. TUTUP FORM, UPDATE TAMPILAN, & BARIS NOTIFIKASI SECARA INSTAN TANPA LOADING
+  renderDashboard();
+  tutupForm();
+  tampilNotifikasi("Transaksi Berhasil Disimpan!");
+
+  // 3. SINKRONISASI KE SERVER DI BELAKANG LAYAR (SILENT SYNC)
+  if (navigator.onLine) {
+    let fullUrl = SCRIPT_URL + "?mode=api&fn=" + actionName + "&data=" + encodeURIComponent(JSON.stringify(trx));
+    fetch(fullUrl)
+      .then(res => res.json())
+      .then(data => {
+        if (data && typeof data === 'object' && !data.error) {
+          globalData = data;
+          localStorage.setItem('kas_rt_data', JSON.stringify(data));
+          renderDashboard();
+        }
+      })
+      .catch(err => {
+        let queue = JSON.parse(localStorage.getItem('kas_rt_offline_queue') || '[]');
+        queue.push({ fn: actionName, param: trx, time: Date.now() });
+        localStorage.setItem('kas_rt_offline_queue', JSON.stringify(queue));
+      });
+  } else {
+    let queue = JSON.parse(localStorage.getItem('kas_rt_offline_queue') || '[]');
+    queue.push({ fn: actionName, param: trx, time: Date.now() });
+    localStorage.setItem('kas_rt_offline_queue', JSON.stringify(queue));
+  }
+}
+
+function bukaScanner() {
+  gantiView('scannerQR');
+  try {
+    if(typeof Html5Qrcode !== 'undefined') {
+      if(!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 250 } },
+        (decodedText) => { html5QrCode.stop().then(() => prosesHasilScanQR(decodedText)).catch(() => prosesHasilScanQR(decodedText)); }, () => {}
+      ).catch(() => { document.getElementById('reader').innerHTML = '<p style="color:red; font-size:12px; padding:10px;">Akses kamera ditolak.</p>'; });
+    }
+  } catch(e) {}
+}
+function tutupScanner() { if(html5QrCode && html5QrCode.isScanning) { html5QrCode.stop().then(() => gantiView('dashboard')).catch(() => gantiView('dashboard')); } else { gantiView('dashboard'); } }
+function scanFileQRSensitive(input) {
+  if (input.files && input.files.length > 0) {
+    if(typeof Html5Qrcode !== 'undefined') {
+      if(!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.scanFile(input.files[0], true).then(decodedText => prosesHasilScanQR(decodedText)).catch(() => tampilNotifikasi("QR Code tidak terbaca dari foto ini."));
+    }
+  }
+}
+function prosesHasilScanQR(noRumahRaw) {
+  let noRumah = (noRumahRaw || "").trim(); let w = globalData.warga ? globalData.warga.find(item => item.no.toString() === noRumah) : null;
+  if(w) tampilProfilWarga(w.no); else tampilNotifikasi("Nomor Rumah '" + noRumah + "' tidak ditemukan!");
+}
+
+function dapatkanDaftarBulanIuran(no) {
+  if(!globalData.riwayat) return [];
+  let bulanMap = [];
+  globalData.riwayat.filter(r => r.noRumah.toString() === no.toString() && r.jenis === 'Masuk').forEach(r => {
+      let tgl = new Date(r.tanggal);
+      if(!isNaN(tgl.getTime())) { let blnStr = tgl.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }); if(!bulanMap.includes(blnStr)) bulanMap.push(blnStr); }
+  });
+  return bulanMap;
+}
+
+function tampilProfilWarga(no) {
+  currentProfilNo = no; let w = globalData.warga.find(item => item.no.toString() === no.toString()); if(!w) return;
+  document.getElementById('profNama').innerText = w.nama; 
+  document.getElementById('profNo').innerText = "No Rumah: " + w.no;
+  document.getElementById('profQrImg').src = "https://quickchart.io/qr?text=" + encodeURIComponent(w.no) + "&size=150";
+
+  let listBulan = dapatkanDaftarBulanIuran(no);
+  document.getElementById('profDaftarBulan').innerHTML = listBulan.length > 0 ? listBulan.map(b => `<span style="display:inline-block; background:#E8F5E9; color:#2E7D32; padding:3px 6px; border-radius:4px; margin:2px; font-weight:bold;">✓ ${escapeHTML(b)}</span>`).join(' ') : "<span style='color:#C62828;'>Belum bayar iuran sama sekali.</span>";
+
+  let curMonth = new Date().toISOString().slice(0,7);
+  let isPaid = globalData.riwayat ? globalData.riwayat.some(r => r.noRumah.toString() === no.toString() && r.tanggal.startsWith(curMonth)) : false;
+
+  let box = document.getElementById('profStatusBox'); let statusText = document.getElementById('profStatus');
+  if(isPaid) { box.className = "qr-iuran-box"; statusText.className = "qr-status lunas-text"; statusText.innerText = "SUDAH LUNAS BULAN INI"; } 
+  else { box.className = "qr-iuran-box belum"; statusText.className = "qr-status belum-text"; statusText.innerText = "BELUM BAYAR BULAN INI"; }
+
+  let histHtml = "";
+  if(globalData.riwayat) {
+    globalData.riwayat.filter(r => r.noRumah.toString() === no.toString()).slice(-5).reverse().forEach(r => { 
+      let keyId = r.baris || r.id;
+      let btnAdmin = isPublicMode ? "" : `
+        <div style="margin-top:4px;">
+          <button class="btn-aksi-sm btn-edit-sm" onclick="bukaFormEditTrx('${escapeHTML(keyId)}')">Edit</button>
+          <button class="btn-aksi-sm btn-del-sm" onclick="hapusTrx('${escapeHTML(keyId)}')">Hapus</button>
+        </div>`;
+      histHtml += `<li><span>${escapeHTML(r.tanggal)} - ${escapeHTML(r.kategori)}</span> <b>Rp ${(r.nominalAsli||0).toLocaleString('id-ID')}</b> ${btnAdmin}</li>`; 
+    });
+  }
+  document.getElementById('profRiwayat').innerHTML = histHtml || "<li>Belum ada riwayat transaksi.</li>";
+  gantiView('profilScan');
+}
+
+function cetakQRPerorangan() {
+  singlePrintNo = currentProfilNo;
+  gantiView('cetakQR');
+  setTimeout(() => { window.print(); }, 300);
+}
+
+function bayarKasDariProfil() { 
+  gantiView('dashboard'); 
+  bukaFormTrxBaru(); 
+  let w = globalData.warga ? globalData.warga.find(item => item.no.toString() === currentProfilNo.toString()) : null;
+  if (w) {
+    pilihWargaSearch(w.no, w.nama);
+  } else {
+    pilihWargaSearch(currentProfilNo, "");
+  }
+}
+
+function toggleKategori(id) {
+  let el = document.getElementById(id);
+  if(el.style.display === 'none') el.style.display = 'block';
+  else el.style.display = 'none';
+}
+
+function bukaFormEditTrx(id) {
+  if(!globalData.riwayat) return;
+  let r = globalData.riwayat.find(x => (x.baris && x.baris.toString() === id.toString()) || (x.id && x.id.toString() === id.toString()));
+  if(!r) return;
+  
+  currentEditTrxId = r.baris || r.id;
+  
+  gantiView('dashboard');
+  
+  let formSec = document.getElementById('formSection');
+  formSec.style.display = 'block';
+  document.getElementById('judulFormTrx').innerText = "Edit Transaksi Kas";
+  
+  document.getElementById('tanggal').value = r.tanggal || "";
+  document.getElementById('trxJenis').value = r.jenis || "Masuk";
+  
+  let selKat = document.getElementById('trxKategori');
+  selKat.innerHTML = "";
+  dapatkanDaftarKategoriUnik().forEach(k => {
+    selKat.innerHTML += `<option value="${escapeHTML(k)}">${escapeHTML(k)}</option>`;
+  });
+  document.getElementById('trxKategori').value = r.kategori || "";
+  
+  if (r.noRumah && r.warga) {
+    pilihWargaSearch(r.noRumah, r.warga);
+  } else {
+    pilihWargaSearch("", r.warga || "");
+  }
+
+  document.getElementById('trxUraian').value = r.uraian || "";
+  document.getElementById('trxNominal').value = r.nominalAsli || 0;
+  document.getElementById('btnSimpanTrx').innerText = "Update Transaksi";
+  
+  window.scrollTo({ top: formSec.offsetTop - 15, behavior: 'smooth' });
+}
+
+function hapusTrx(id) {
+  tampilNotifikasi("Apakah Anda yakin ingin menghapus transaksi ini secara permanen?", "Hapus Transaksi", {
+    showBatal: true, btnText: "Ya, Hapus", btnColor: "#C62828",
+    onConfirm: function() {
+      tutupNotifikasi();
+      // HAPUS LOKAL DULU
+      if (globalData.riwayat) {
+        globalData.riwayat = globalData.riwayat.filter(x => (x.baris || x.id).toString() !== id.toString());
+        localStorage.setItem('kas_rt_data', JSON.stringify(globalData));
+        renderDashboard();
+      }
+      if (navigator.onLine) {
+        fetch(SCRIPT_URL + "?mode=api&fn=hapusTransaksi&data=" + encodeURIComponent(JSON.stringify({id: id})))
+          .then(res => res.json())
+          .then(d => { if(d) { globalData = d; localStorage.setItem('kas_rt_data', JSON.stringify(d)); renderDashboard(); } })
+          .catch(()=>{});
+      }
+    }
+  });
+}
+
+function bukaModalEditKategori(oldName) {
+  tampilNotifikasi("Ubah nama kategori '" + oldName + "':", "Edit Nama Kategori", {
+    isInput: true, label1: "Nama Kategori Baru:", val1: oldName, showBatal: true, btnText: "Simpan Nama Baru", btnColor: "#FF9800",
+    onConfirm: function(newName) {
+      if(newName && newName.trim() !== "" && newName !== oldName) {
+        tutupNotifikasi();
+        callServer("updateNamaKategori", {oldName: oldName, newName: newName.trim()}, d => {
+          if(d) globalData = d;
+          renderLaporan();
+          tampilNotifikasi("Nama kategori berhasil diperbarui!");
+        });
+      }
+    }
+  });
+}
+
+function downloadBackupGoogleSheet() {
+  if (!globalData) return tampilNotifikasi("Data database belum dimuat penuh.");
+  
+  let now = new Date();
+  let tglStr = now.toISOString().split('T')[0];
+  
+  let inTot = 0, outTot = 0;
+  let katMasuk = {}, katKeluar = {};
+  if (globalData.riwayat) {
+    globalData.riwayat.forEach(r => {
+      let nom = r.nominalAsli || 0;
+      if (r.jenis === 'Masuk') {
+        inTot += nom;
+        katMasuk[r.kategori] = (katMasuk[r.kategori] || 0) + nom;
+      } else {
+        outTot += nom;
+        katKeluar[r.kategori] = (katKeluar[r.kategori] || 0) + nom;
+      }
+    });
+  }
+  let saldo = inTot - outTot;
+
+  let csvContent = "\uFEFF";
+  
+  csvContent += "=== BACKUP DATABASE KAS RT MOBILE ===\n";
+  csvContent += `Waktu Backup,${now.toLocaleString('id-ID')}\n`;
+  csvContent += `Total Saldo Kas,Rp ${saldo}\n`;
+  csvContent += `Total Kas Masuk,Rp ${inTot}\n`;
+  csvContent += `Total Kas Keluar,Rp ${outTot}\n\n`;
+
+  csvContent += "=== RINGKASAN REKAP PER KATEGORI ===\n";
+  csvContent += "Kategori,Jenis,Total Nominal (Rp)\n";
+  dapatkanDaftarKategoriUnik().forEach(k => {
+    let m = katMasuk[k] || 0;
+    let kNom = katKeluar[k] || 0;
+    if (m > 0) csvContent += `"${k}",Masuk,${m}\n`;
+    if (kNom > 0) csvContent += `"${k}",Keluar,${kNom}\n`;
+    if (m === 0 && kNom === 0) csvContent += `"${k}",-,0\n`;
+  });
+  csvContent += "\n";
+
+  csvContent += "=== DATABASE RIWAYAT TRANSAKSI ===\n";
+  csvContent += "Baris ID,Tanggal,Jenis,Kategori,No Rumah,Nama Warga,Keterangan / Uraian,Nominal (Rp)\n";
+  if (globalData.riwayat && globalData.riwayat.length > 0) {
+    globalData.riwayat.forEach(r => {
+      let ur = (r.uraian || "").replace(/"/g, '""');
+      let wg = (r.warga || "").replace(/"/g, '""');
+      let kat = (r.kategori || "").replace(/"/g, '""');
+      csvContent += `"${r.baris || r.id || ''}","${r.tanggal || ''}","${r.jenis || ''}","${kat}","${r.noRumah || ''}","${wg}","${ur}",${r.nominalAsli || 0}\n`;
+    });
+  } else {
+    csvContent += "Tidak ada data transaksi\n";
+  }
+  csvContent += "\n";
+
+  csvContent += "=== DATABASE DATA WARGA ===\n";
+  csvContent += "No Rumah,Nama Warga,Bulan Terbayar\n";
+  if (globalData.warga && globalData.warga.length > 0) {
+    globalData.warga.forEach(w => {
+      let blnList = dapatkanDaftarBulanIuran(w.no).join("; ");
+      csvContent += `"${w.no}","${(w.nama || "").replace(/"/g, '""')}","${blnList || 'Belum Ada'}"\n`;
+    });
+  } else {
+    csvContent += "Tidak ada data warga\n";
+  }
+
+  let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  let link = document.createElement("a");
+  let url = URL.createObjectURL(blob);
+  link.setAttribute("href", url);
+  link.setAttribute("download", `Backup_Kas_RT_${tglStr}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  
+  tampilNotifikasi("File backup database Kas RT berhasil diunduh! File CSV ini siap langsung dibuka di Google Sheets atau Excel.", "Backup Berhasil");
+}
+
+function filterWargaLaporan() {
+  let q = (document.getElementById('cariWargaLaporan').value || "").toLowerCase().trim();
+  let resDiv = document.getElementById('hasilCariWargaLaporan');
+  if (!q) { resDiv.style.display = 'none'; return; }
+  
+  let h = "";
+  if (globalData.warga) {
+    let filtered = globalData.warga.filter(w => w.nama.toLowerCase().includes(q) || w.no.toString().toLowerCase().includes(q));
+    if (filtered.length > 0) {
+      filtered.forEach(w => {
+        h += `<div style="padding:8px 10px; border-bottom:1px solid #eee; cursor:pointer; font-size:12px; font-weight:bold; color:#1565C0;" onclick="tampilProfilWarga('${escapeHTML(w.no)}')">🏠 No. ${escapeHTML(w.no)} - ${escapeHTML(w.nama)}</div>`;
+      });
+    } else {
+      h = `<div style="padding:8px; color:#888; font-size:11px;">Nama/No Rumah tidak ditemukan.</div>`;
+    }
+  }
+  resDiv.innerHTML = h;
+  resDiv.style.display = 'block';
+}
+
+function renderLaporan() {
+  let inTot = 0, outTot = 0;
+  let katMasuk = {}; let katKeluar = {}; let katRiwayat = {};
+
+  let allKats = dapatkanDaftarKategoriUnik();
+  allKats.forEach(k => { katMasuk[k] = 0; katKeluar[k] = 0; katRiwayat[k] = []; });
+
+  if(globalData.riwayat && Array.isArray(globalData.riwayat)) {
+    globalData.riwayat.forEach(r => {
+      let nom = (r.nominalAsli || 0);
+      if(!katRiwayat[r.kategori]) katRiwayat[r.kategori] = [];
+      katRiwayat[r.kategori].push(r);
+
+      if(r.jenis === 'Masuk') { inTot += nom; katMasuk[r.kategori] = (katMasuk[r.kategori] || 0) + nom; }
+      else { outTot += nom; katKeluar[r.kategori] = (katKeluar[r.kategori] || 0) + nom; }
+    });
+  }
+
+  let saldo = inTot - outTot;
+
+  let h = `<div class="card saldo-box" style="margin-bottom:15px;"><h3 style="color: #555; font-size: 14px;">Total Saldo Kas RT</h3><div class="saldo-text">Rp ${saldo.toLocaleString('id-ID')}</div></div>
+    <div class="flex-container card" style="padding: 10px; margin-bottom:15px;">
+      <div class="box masuk"><b>Total Masuk</b><br><span>Rp ${inTot.toLocaleString('id-ID')}</span></div>
+      <div class="box keluar"><b>Total Keluar</b><br><span>Rp ${outTot.toLocaleString('id-ID')}</span></div>
+    </div>`;
+
+  const colorPalette = [
+    { bg: '#E8F5E9', border: '#C8E6C9', text: '#2E7D32' },
+    { bg: '#E3F2FD', border: '#BBDEFB', text: '#1565C0' },
+    { bg: '#FFF3E0', border: '#FFE0B2', text: '#E65100' },
+    { bg: '#F3E5F5', border: '#E1BEE7', text: '#7B1FA2' },
+    { bg: '#E0F2F1', border: '#B2DFDB', text: '#00695C' },
+    { bg: '#FCE4EC', border: '#F8BBD0', text: '#C2185B' },
+    { bg: '#FFFDE7', border: '#FFF59D', text: '#F57F17' },
+    { bg: '#EFEBE9', border: '#D7CCC8', text: '#4E342E' }
+  ];
+
+  h += `<div class="kat-grid">`;
+
+  allKats.forEach((k, idx) => {
+    let items = katRiwayat[k] || [];
+    let displayTotal = (katMasuk[k] || 0) > 0 ? katMasuk[k] : ((katKeluar[k] || 0) > 0 ? katKeluar[k] : 0);
+    let catId = "det-kat-" + k.replace(/\s+/g, '-');
+    let col = colorPalette[idx % colorPalette.length];
+    let kSafe = k.replace(/'/g, "\\'");
+    let btnEditKat = isPublicMode ? "" : `<button class="btn-aksi-sm btn-edit-sm" onclick="event.stopPropagation(); bukaModalEditKategori('${escapeHTML(kSafe)}')" style="padding:1px 5px; font-size:9px; margin-top:3px;">✏️ Edit</button>`;
+    
+    h += `<div class="kat-card" style="background:${col.bg}; border-color:${col.border}; color:${col.text};" onclick="toggleKategori('${catId}')">
+            <div style="font-weight:bold; font-size:13px; line-height:1.2;">${escapeHTML(k)}</div>
+            <div>${btnEditKat}</div>
+            <div style="font-weight:bold; font-size:14px; margin-top:5px;">Rp ${displayTotal.toLocaleString('id-ID')}</div>
+          </div>
+          <div id="${catId}" class="kat-detail-box" style="display:none;">
+            <div style="font-weight:bold; color:${col.text}; margin-bottom:8px; border-bottom:1px solid #eee; padding-bottom:4px; font-size:13px;">Rincian Transaksi: ${escapeHTML(k)}</div>`;
+
+    if(k.toLowerCase().includes("iuran bulanan") || k.toLowerCase().includes("bulanan")) {
+      h += `<div style="margin-bottom:12px; background:#fff; padding:10px; border-radius:8px; border:1px solid #C8E6C9;">
+              <label style="margin-top:0; color:#2E7D32; font-size:11px;">🔍 Cari Status Bayar Per Warga:</label>
+              <input type="text" id="cariWargaLaporan" placeholder="Ketik nama atau no rumah..." onkeyup="filterWargaLaporan()" style="font-size:12px; padding:8px; margin-top:4px; border:1px solid #4CAF50; border-radius:6px; background:white;">
+              <div id="hasilCariWargaLaporan" style="max-height:160px; overflow-y:auto; margin-top:5px; border-top:1px dashed #ccc; display:none; background:#fafafa; border-radius:4px;"></div>
+            </div>`;
+    }
+
+    if(items.length === 0) {
+      h += `<div style="color:#888;">Belum ada riwayat transaksi.</div>`;
+    } else {
+      items.slice().reverse().forEach(r => { 
+        let color = r.jenis === 'Masuk' ? '#2E7D32' : '#C62828';
+        let keyId = r.baris || r.id;
+        let btnAdmin = isPublicMode ? "" : `
+          <div style="margin-top:6px; text-align:right;">
+            <button class="btn-aksi-sm btn-edit-sm" onclick="bukaFormEditTrx('${escapeHTML(keyId)}')">Edit</button>
+            <button class="btn-aksi-sm btn-del-sm" onclick="hapusTrx('${escapeHTML(keyId)}')">Hapus</button>
+          </div>
+        `;
+        h += `<div style="padding:8px 0; border-bottom:1px dashed #ddd; text-align:left;">
+                <div style="display:flex; justify-content:space-between;">
+                  <span><b>${escapeHTML(r.tanggal)}</b> ${r.warga ? `(${escapeHTML(r.warga)})` : ''}</span>
+                  <span style="color:${color}; font-weight:bold;">Rp ${(r.nominalAsli||0).toLocaleString('id-ID')}</span>
+                </div>
+                ${r.uraian ? `<div style="color:#666; margin-top:3px;">Ket: ${escapeHTML(r.uraian)}</div>` : ''}
+                ${btnAdmin}
+              </div>`; 
+      });
+    }
+    h += `</div>`;
+  });
+
+  h += `</div>`;
+
+  h += `<button class="btn-utama" style="background:#00796B; margin-top:10px;" onclick="downloadBackupGoogleSheet()">📊 Backup Database Kas (Format Google Sheet)</button>`;
+
+  if(!isPublicMode) {
+    h += `<button class="btn-utama btn-whatsapp" onclick="shareLaporanWA()" style="margin-top:10px;">📱 Bagikan Laporan & Link Publik Ke WhatsApp</button>`;
+  }
+
+  document.getElementById('laporanContainer').innerHTML = h;
+}
+
+function shareLaporanWA() {
+  let inTot = 0, outTot = 0;
+  let katMasuk = {}; let katKeluar = {};
+  
+  if(globalData.riwayat) {
+    globalData.riwayat.forEach(r => { 
+      let nom = (r.nominalAsli || 0); 
+      if(r.jenis === 'Masuk') { inTot += nom; katMasuk[r.kategori] = (katMasuk[r.kategori] || 0) + nom; } 
+      else { outTot += nom; katKeluar[r.kategori] = (katKeluar[r.kategori] || 0) + nom; } 
+    });
+  }
+
+  let text = `*📊 LAPORAN KAS RT*\nPer: _${new Date().toLocaleDateString('id-ID')}_\n=================\n💰 *SALDO:* Rp ${(inTot - outTot).toLocaleString('id-ID')}\n📥 *Masuk:* Rp ${inTot.toLocaleString('id-ID')}\n📤 *Keluar:* Rp ${outTot.toLocaleString('id-ID')}\n\n*Rincian Masuk:*\n`;
+  
+  for(let k in katMasuk) { if(katMasuk[k] > 0) text += `• ${k}: Rp ${katMasuk[k].toLocaleString('id-ID')}\n`; }
+  
+  if(Object.keys(katKeluar).length > 0) {
+     text += `\n*Rincian Keluar:*\n`;
+     for(let k in katKeluar) { if(katKeluar[k] > 0) text += `• ${k}: Rp ${katKeluar[k].toLocaleString('id-ID')}\n`; }
+  }
+  
+  let pubUrl = window.location.origin + window.location.pathname + "?mode=publik";
+  text += `\n🔎 *CEK TRANSPARANSI*\n*RINCIAN KAS:*\n${pubUrl}`;
+
+  window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(text), '_blank');
+}
+
+function renderWarga() {
+  let h = `<table><tr><th style="width:40%;">No / Nama</th><th style="width:35%;">Status Iuran</th><th style="width:25%;">Aksi</th></tr>`;
+  if(globalData.warga) {
+    globalData.warga.forEach(w => {
+      let listBulan = dapatkanDaftarBulanIuran(w.no);
+      let statusBayar = listBulan.length > 0 ? `<span style="color:#2E7D32; font-weight:bold;">Lunas s/d ${escapeHTML(listBulan[listBulan.length - 1])}</span>` : `<span style="color:#C62828;">Belum Bayar</span>`;
+      h += `<tr>
+              <td onclick="tampilProfilWarga('${escapeHTML(w.no)}')" style="cursor:pointer; word-wrap:break-word;"><b>${escapeHTML(w.no)}</b><br><span style="color:#555;">${escapeHTML(w.nama)}</span></td>
+              <td onclick="tampilProfilWarga('${escapeHTML(w.no)}')" style="cursor:pointer; font-size:11px;">${statusBayar}</td>
+              <td>
+                <div><button class="btn-aksi-sm btn-qr-sm" onclick="tampilProfilWarga('${escapeHTML(w.no)}')">QR</button></div>
+                <div><button class="btn-aksi-sm btn-edit-sm" onclick="bukaModalEditWarga('${escapeHTML(w.no)}', '${escapeHTML(w.nama)}')">Edit</button></div>
+                <div><button class="btn-aksi-sm btn-del-sm" onclick="konfirmasiHapusWarga('${escapeHTML(w.no)}')">Hapus</button></div>
+              </td>
+            </tr>`;
+    });
+  }
+  document.getElementById('tabelWargaContainer').innerHTML = h + "</table>";
+}
+
+function bukaModalTambahWarga() {
+  tampilNotifikasi("Masukkan data warga baru:", "Tambah Warga Baru", {
+    isInput: true, label1: "No Rumah:", label2: "Nama Warga:", showBatal: true, btnText: "Simpan",
+    onConfirm: function(no, nm) {
+      if(no && nm) { tutupNotifikasi(); callServer("simpanWargaBaru", {no:no, nama:nm}, d => { if(d) globalData = d; renderWarga(); }); }
+      else { tampilNotifikasi("No Rumah dan Nama harus diisi!"); }
+    }
+  });
+}
+
+function bukaModalEditWarga(oldNo, oldNama) {
+  tampilNotifikasi("Perbarui data warga:", "Edit Data Warga", {
+    isInput: true, label1: "Ubah No Rumah:", val1: oldNo, label2: "Ubah Nama Warga:", val2: oldNama, showBatal: true, btnText: "Update Data", btnColor: "#FF9800",
+    onConfirm: function(newNo, newNm) {
+      if(newNo && newNm) { tutupNotifikasi(); callServer("updateWarga", {oldNo:oldNo, newNo:newNo, newNama:newNm}, d => { if(d) globalData = d; renderWarga(); tampilNotifikasi("Data warga diperbarui!"); }); }
+    }
+  });
+}
+
+function konfirmasiHapusWarga(no) {
+  tampilNotifikasi(`Apakah Anda yakin ingin menghapus data warga dengan No Rumah ${no}? Transaksi yang terhubung juga akan terhapus.`, "Hapus Data Warga", {
+    isInput: false, showBatal: true, btnText: "Ya, Hapus", btnColor: "#C62828",
+    onConfirm: function() { tutupNotifikasi(); callServer("hapusWarga", {no:no}, d => { if(d) globalData = d; renderWarga(); }); }
+  });
+}
+
+function renderRekapLengkap() {
+  let h = "";
+  if(globalData.riwayat && globalData.riwayat.length > 0) {
+    globalData.riwayat.slice().reverse().forEach(r => { 
+      let keyId = r.baris || r.id;
+      let btnAdmin = isPublicMode ? "" : `
+        <div style="margin-top:4px; text-align:right;">
+          <button class="btn-aksi-sm btn-edit-sm" onclick="bukaFormEditTrx('${escapeHTML(keyId)}')">Edit</button>
+          <button class="btn-aksi-sm btn-del-sm" onclick="hapusTrx('${escapeHTML(keyId)}')">Hapus</button>
+        </div>`;
+      h += `<div class="trx-item">
+        <b>${escapeHTML(r.tanggal)}</b> - [${escapeHTML(r.kategori)}] ${escapeHTML(r.noRumah)} (${escapeHTML(r.warga)})<br>
+        ${escapeHTML(r.uraian)}: <b>Rp ${(r.nominalAsli||0).toLocaleString('id-ID')}</b>
+        ${btnAdmin}
+      </div>`; 
+    });
+  }
+  document.getElementById('listRiwayatLengkap').innerHTML = h || "Tidak ada data.";
+}
+
+function renderScanManualList() {
+  let h = ""; if(globalData.warga) { globalData.warga.forEach(w => h += `<div style="padding:10px;border-bottom:1px solid #eee; cursor:pointer;" onclick="tampilProfilWarga('${escapeHTML(w.no)}')"><b>${escapeHTML(w.no)}</b> - ${escapeHTML(w.nama)}</div>`); }
+  document.getElementById('hasilCariManual').innerHTML = h;
+}
+function filterCariManual() {
+  let q = document.getElementById('inputCariManual').value.toLowerCase(); let h = "";
+  if(globalData.warga) { globalData.warga.filter(w => w.nama.toLowerCase().includes(q) || w.no.toLowerCase().includes(q)).forEach(w => { h += `<div style="padding:10px;border-bottom:1px solid #eee; cursor:pointer;" onclick="tampilProfilWarga('${escapeHTML(w.no)}')"><b>${escapeHTML(w.no)}</b> - ${escapeHTML(w.nama)}</div>`; }); }
+  document.getElementById('hasilCariManual').innerHTML = h;
+}
+
+function renderCetakQR(targetNo = null) {
+  let h = "";
+  let listWarga = globalData.warga || [];
+  
+  if (targetNo) {
+    listWarga = listWarga.filter(w => w.no.toString() === targetNo.toString());
+  }
+
+  if (listWarga.length > 0) {
+    listWarga.forEach(w => {
+      let qrUrl = "https://quickchart.io/qr?text=" + encodeURIComponent(w.no) + "&size=150";
+      h += `<div class="cetak-card">
+              <div class="c-nama">${escapeHTML(w.nama)}</div>
+              <div class="c-no">No. ${escapeHTML(w.no)}</div>
+              <img src="${qrUrl}" alt="QR">
+              <div style="font-size:9px; margin-top:2px;">Scan untuk Cek Kas</div>
+              <div class="c-batas">- - - - - - - - - - - - - - - - - - -</div>
+            </div>`;
+    });
+  }
+  document.getElementById('cetakQRContainer').innerHTML = h;
+}
+
+function kirimOTPLupaPin() { callServer("kirimOTPReal", {email: document.getElementById('inputLupaEmail').value}, r => { if(r && r.success) gantiView('verifikasiOTP'); else tampilNotifikasi(r ? r.msg : "Gagal"); }); }
+function verifikasiDanResetPIN() { callServer("verifikasiOTPDanGantiPIN", {email:document.getElementById('inputLupaEmail').value, otp:document.getElementById('inputOTP').value, pinBaru:document.getElementById('inputPinBaru').value}, r => { if(r && r.success) { gantiView('login'); tampilNotifikasi("PIN Berhasil direset!"); } else tampilNotifikasi(r ? r.msg : "Gagal"); }); }
+</script>
+</body>
+</html>
