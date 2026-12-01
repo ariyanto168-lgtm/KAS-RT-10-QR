@@ -1,4 +1,4 @@
-const CACHE_NAME = "kas-rt-qr-v1.2.5";
+const CACHE_NAME = "kas-rt-qr-v1.2.6";
 const urlsToCache = [
   "./",
   "./index.html",
@@ -29,6 +29,13 @@ self.addEventListener("activate", event => {
 });
 
 self.addEventListener("fetch", event => {
+  const url = new URL(event.request.url);
+  // Jangan cache panggilan API Google Apps Script agar data kas & laporan publik selalu segar
+  if (url.hostname === "script.google.com") {
+    event.respondWith(fetch(event.request));
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then(response => {
       return response || fetch(event.request).catch(() => caches.match("./index.html"));
