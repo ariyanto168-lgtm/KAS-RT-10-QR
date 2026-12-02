@@ -3,145 +3,323 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#14532d" />
+  <meta name="theme-color" content="#15803d" />
   <title>Kas RT Mobile - Secure Pro</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    :root {
-      --rt-primary: #14532d;
-      --rt-primary-light: #166534;
-      --rt-accent: #f59e0b;
-      --rt-purple: #6d28d9;
-      --rt-bg: #f1f5f9;
+    * {
+      box-sizing: border-box;
     }
     body {
-      background-color: var(--rt-bg);
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      color: #1e293b;
-      padding-bottom: 40px;
+      background-color: #f3f6f4;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #1f2937;
+      margin: 0;
+      padding: 0 12px 36px 12px;
     }
-    .app-shell {
-      max-width: 520px;
+    .app-container {
+      max-width: 480px;
       margin: 0 auto;
-      padding: 12px;
+      background-color: #f7faf8;
+      min-height: 100vh;
+      padding: 0 14px 32px 14px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.03);
     }
-    .brand-badge {
-      background: linear-gradient(135deg, #052e16, #14532d);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      padding: 4px 14px;
-      border-radius: 0 0 14px 14px;
+
+    /* TOP NOTCH BADGE */
+    .top-notch-wrap {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .top-notch-badge {
       display: inline-block;
+      background: linear-gradient(180deg, #063718 0%, #14532d 100%);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      padding: 5px 18px 6px 18px;
+      border-radius: 0 0 18px 18px;
+      box-shadow: 0 2px 6px rgba(20, 83, 45, 0.25);
     }
-    .secure-pill {
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #bbf7d0;
-      font-size: 0.78rem;
+
+    /* HEADER TITLE */
+    .header-area {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .app-main-title {
+      color: #1b7a3d;
+      font-size: 24px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.3px;
+    }
+    .app-sub-ver {
+      color: #64748b;
+      font-size: 13px;
       font-weight: 600;
-      padding: 3px 12px;
-      border-radius: 999px;
+      margin-top: 2px;
+    }
+    .app-powered {
+      color: #94a3b8;
+      font-size: 11.5px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .secure-pro-badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      background-color: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 999px;
     }
-    .account-bar {
-      background: #dcfce7;
+
+    /* ACCOUNT BAR */
+    .account-strip {
+      background-color: #dcfce7;
       border: 1px solid #bbf7d0;
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      margin-bottom: 14px;
     }
-    .card-soft {
-      background: #ffffff;
-      border-radius: 16px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    .account-email-label {
+      color: #14532d;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .card-dashed {
-      background: #ffffff;
-      border-radius: 16px;
-      border: 1.5px dashed #3b82f6;
-      padding: 16px;
+    .btn-keluar-red {
+      background-color: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 14px;
+      flex-shrink: 0;
     }
-    .btn-nav-soft {
-      background: #eff6ff;
+    .btn-keluar-red:active {
+      background-color: #b91c1c;
+    }
+
+    /* NAV CARD (DATA WARGA & LAPORAN PUBLIK) */
+    .nav-card-box {
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    .btn-data-warga {
+      background-color: #eff6ff;
       color: #1d4ed8;
       border: 1px solid #dbeafe;
-      font-weight: 600;
-      border-radius: 12px;
-      padding: 11px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 8px;
+      width: 100%;
     }
-    .btn-nav-mint {
-      background: #ecfdf5;
+    .btn-laporan-publik {
+      background-color: #ecfdf5;
       color: #047857;
       border: 1px solid #d1fae5;
-      font-weight: 600;
-      border-radius: 12px;
-      padding: 11px;
-    }
-    .btn-purple {
-      background: var(--rt-purple);
-      color: #fff;
-      font-weight: 600;
-      border-radius: 12px;
-      padding: 11px;
-      border: none;
-    }
-    .btn-purple:hover { background: #5b21b6; color: #fff; }
-    .btn-amber {
-      background: var(--rt-accent);
-      color: #fff;
-      font-weight: 600;
-      border-radius: 12px;
-      padding: 11px;
-      border: none;
-    }
-    .btn-amber:hover { background: #d97706; color: #fff; }
-    .btn-green-main {
-      background: var(--rt-primary-light);
-      color: #fff;
+      border-radius: 10px;
+      font-size: 14px;
       font-weight: 700;
-      border-radius: 12px;
-      padding: 12px;
-      border: none;
+      padding: 11px 8px;
+      width: 100%;
     }
-    .btn-green-main:hover { background: var(--rt-primary); color: #fff; }
-    .info-callout {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+
+    /* SCAN BUTTONS */
+    .btn-scan-qr {
+      background-color: #6d28d9;
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px 8px;
+      width: 100%;
+      box-shadow: 0 2px 5px rgba(109, 40, 217, 0.25);
+    }
+    .btn-scan-manual {
+      background-color: #f59e0b;
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px 8px;
+      width: 100%;
+      box-shadow: 0 2px 5px rgba(245, 158, 11, 0.25);
+    }
+
+    /* INPUT TRANSAKSI BARU BUTTON */
+    .btn-input-trx {
+      background-color: #15803d;
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 13px;
+      width: 100%;
+      margin-top: 10px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 8px rgba(21, 128, 61, 0.25);
+    }
+    .btn-input-trx:active {
+      background-color: #166534;
+    }
+
+    /* PENGATURAN SISTEM & AKUN (DASHED BLUE BOX) */
+    .settings-dashed-card {
+      background-color: #f4f8ff;
+      border: 1.5px dashed #3b82f6;
+      border-radius: 16px;
+      padding: 16px 14px;
+      margin-bottom: 16px;
+    }
+    .settings-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .settings-title {
+      color: #1d4ed8;
+      font-size: 15.5px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .settings-toggle-sign {
+      color: #1d4ed8;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 0 4px;
+    }
+    .auto-tarif-info {
+      background-color: #ffffff;
+      border: 1px solid #dbeafe;
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: 0.82rem;
+      font-size: 12.5px;
+      line-height: 1.45;
       color: #334155;
+      margin-bottom: 14px;
     }
-    .stat-box {
-      border-radius: 12px;
+    .label-tetap {
+      color: #1d4ed8;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      display: block;
+    }
+    .label-belum-tetap {
+      color: #c2410c;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      display: block;
+    }
+    .input-nominal-box {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f172a;
       padding: 10px 12px;
-      background: #f8fafc;
+      width: 100%;
+    }
+    .input-nominal-box:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .btn-simpan-iuran {
+      background-color: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 12px;
+      width: 100%;
+      margin-top: 12px;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+    .btn-simpan-iuran:disabled {
+      opacity: 0.7;
+    }
+    .settings-divider {
+      border: 0;
+      border-top: 1px solid #dbeafe;
+      margin: 18px 0 14px 0;
+    }
+    .sub-settings-title {
+      color: #1d4ed8;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .label-akun-field {
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      display: block;
+    }
+    .input-akun-box {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      padding: 10px 12px;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    .btn-update-akun {
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px;
+      width: 100%;
+      margin-top: 2px;
+    }
+
+    /* LOGIN CARD */
+    .login-card-box {
+      background-color: #ffffff;
       border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 20px 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
     }
-    .sync-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-    .sync-online { background: #16a34a; }
-    .sync-loading { background: #f59e0b; animation: pulse 1s infinite; }
-    .sync-offline { background: #dc2626; }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
-    }
+
+    /* PRINT 58MM */
     @media print {
       body * { visibility: hidden; }
       #printReceiptArea, #printReceiptArea * { visibility: visible; }
@@ -159,173 +337,130 @@
 </head>
 <body>
 
-<div class="app-shell">
-  <!-- HEADER -->
-  <div class="text-center mb-3">
-    <div class="brand-badge mb-2">KAS RT QR</div>
-    <h3 class="fw-bold mb-0" style="color: var(--rt-primary);">Kas RT Mobile</h3>
-    <div class="text-muted small">Versi 1.5.0 • Powered By Ari GPM</div>
-    <div class="mt-1 d-flex justify-content-center align-items-center gap-2">
-      <span class="secure-pill"><i class="bi bi-shield-check"></i> Secure Pro</span>
-      <span class="secure-pill" id="syncBadge">
-        <span class="sync-dot sync-online" id="syncDot"></span>
-        <span id="syncText">Tersinkron</span>
+<div class="app-container">
+  <!-- BADGE NOTCH ATAS -->
+  <div class="top-notch-wrap">
+    <div class="top-notch-badge">KAS RT QR</div>
+  </div>
+
+  <!-- HEADER UTAMA -->
+  <div class="header-area">
+    <h1 class="app-main-title">Kas RT Mobile</h1>
+    <div class="app-sub-ver">Versi 1.4.5</div>
+    <div class="app-powered">Powered By Ari GPM</div>
+    <div>
+      <span class="secure-pro-badge">
+        <i class="bi bi-shield-fill-check text-success"></i> Secure Pro
       </span>
     </div>
   </div>
 
-  <!-- LOGIN VIEW -->
-  <div id="loginSection" class="card-soft p-4 d-none">
-    <h5 class="fw-bold text-center mb-1">Masuk Pengurus RT</h5>
-    <p class="text-muted small text-center mb-3">Gunakan Email & PIN Pengurus yang terdaftar</p>
-    <div class="mb-3">
-      <label class="form-label small fw-semibold">Email Pengurus</label>
-      <input type="email" id="loginEmail" class="form-control" placeholder="admin@rt.com" />
+  <!-- HALAMAN LOGIN (MUNCUL JIKA BELUM LOGIN) -->
+  <div id="loginSection" class="login-card-box d-none">
+    <h6 class="fw-bold text-center mb-1">Login Pengurus RT</h6>
+    <p class="text-muted small text-center mb-3">Masukkan Email & PIN untuk mengelola kas</p>
+    <div class="mb-2">
+      <label class="label-akun-field">Email Pengurus</label>
+      <input type="email" id="loginEmail" class="input-akun-box" placeholder="laporlaporan@gmail.com" />
     </div>
     <div class="mb-3">
-      <label class="form-label small fw-semibold">PIN Pengurus</label>
-      <input type="password" id="loginPin" class="form-control" inputmode="numeric" placeholder="••••••" />
+      <label class="label-akun-field">PIN Pengurus</label>
+      <input type="password" id="loginPin" class="input-akun-box" inputmode="numeric" placeholder="••••••" />
     </div>
-    <button class="btn btn-green-main w-100 mb-2" onclick="prosesLogin()">
-      <i class="bi bi-box-arrow-in-right me-1"></i> Masuk Aplikasi
-    </button>
+    <button class="btn-input-trx mt-0 mb-2" onclick="prosesLogin()">Masuk Aplikasi</button>
     <div class="text-center">
-      <button class="btn btn-link btn-sm text-decoration-none" data-bs-toggle="modal" data-bs-target="#modalLupaPin">
+      <button type="button" class="btn btn-link btn-sm text-decoration-none" data-bs-toggle="modal" data-bs-target="#modalLupaPin">
         Lupa PIN? Reset via OTP Email
       </button>
     </div>
   </div>
 
-  <!-- MAIN APP VIEW -->
+  <!-- HALAMAN UTAMA APLIKASI -->
   <div id="mainAppSection" class="d-none">
-    <!-- ACCOUNT BAR -->
-    <div class="account-bar mb-3">
-      <div class="small fw-semibold text-success-emphasis text-truncate">
+    <!-- BAR AKUN & KELUAR -->
+    <div class="account-strip">
+      <div class="account-email-label">
         Akun: <span id="activeAccountEmail">-</span>
       </div>
-      <div class="d-flex gap-1">
-        <button class="btn btn-sm btn-outline-success" title="Sinkronkan Ulang" onclick="fetchAndSyncAppData(true)">
-          <i class="bi bi-arrow-repeat"></i>
-        </button>
-        <button class="btn btn-sm btn-danger fw-semibold px-3" onclick="konfirmasiKeluar()">Keluar</button>
-      </div>
+      <button type="button" class="btn-keluar-red" onclick="konfirmasiKeluar()">Keluar</button>
     </div>
 
-    <!-- RINGKASAN SALDO KAS -->
-    <div class="card-soft p-3 mb-3">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <span class="small fw-bold text-uppercase text-muted">Ringkasan Kas RT</span>
-        <span class="badge bg-success-subtle text-success border border-success-subtle" id="totalWargaBadge">0 Warga</span>
-      </div>
-      <h4 class="fw-bold mb-2 text-success" id="saldoTotalText">Rp 0</h4>
+    <!-- KARTU DATA WARGA & LAPORAN PUBLIK -->
+    <div class="nav-card-box">
       <div class="row g-2">
         <div class="col-6">
-          <div class="stat-box">
-            <div class="small text-muted">Total Masuk</div>
-            <div class="fw-bold text-primary small" id="totalMasukText">Rp 0</div>
-          </div>
+          <button type="button" class="btn-data-warga" onclick="bukaModalDataWarga()">Data Warga</button>
         </div>
         <div class="col-6">
-          <div class="stat-box">
-            <div class="small text-muted">Total Keluar</div>
-            <div class="fw-bold text-danger small" id="totalKeluarText">Rp 0</div>
-          </div>
+          <button type="button" class="btn-laporan-publik" onclick="bukaModalLaporan()">Laporan Publik</button>
         </div>
       </div>
     </div>
 
-    <!-- TOMBOL NAVIGASI UTAMA -->
-    <div class="card-soft p-2 mb-3">
-      <div class="row g-2">
-        <div class="col-6">
-          <button class="btn btn-nav-soft w-100" onclick="bukaModalDataWarga()">
-            <i class="bi bi-people-fill me-1"></i> Data Warga
-          </button>
-        </div>
-        <div class="col-6">
-          <button class="btn btn-nav-mint w-100" onclick="bukaModalLaporan()">
-            <i class="bi bi-journal-text me-1"></i> Laporan Publik
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- SCAN QR & SCAN MANUAL -->
-    <div class="row g-2 mb-2">
+    <!-- TOMBOL SCAN QR & SCAN MANUAL -->
+    <div class="row g-2">
       <div class="col-6">
-        <button class="btn btn-purple w-100" onclick="bukaModalScanQR()">
-          <i class="bi bi-qr-code-scan me-1"></i> Scan QR Warga
-        </button>
+        <button type="button" class="btn-scan-qr" onclick="bukaModalScanQR()">Scan QR Warga</button>
       </div>
       <div class="col-6">
-        <button class="btn btn-amber w-100" onclick="bukaModalScanManual()">
-          <i class="bi bi-lightning-charge-fill me-1"></i> Scan Manual Warga
-        </button>
+        <button type="button" class="btn-scan-manual" onclick="bukaModalScanManual()">Scan Manual Warga</button>
       </div>
     </div>
 
-    <!-- INPUT TRANSAKSI BARU -->
-    <button class="btn btn-green-main w-100 mb-3" onclick="bukaModalTransaksi()">
-      + Input Transaksi Baru
-    </button>
+    <!-- TOMBOL INPUT TRANSAKSI BARU -->
+    <button type="button" class="btn-input-trx" onclick="bukaModalTransaksi()">+ Input Transaksi Baru</button>
 
-    <!-- PENGATURAN SISTEM & AKUN -->
-    <div class="card-dashed mb-3">
-      <div class="d-flex justify-content-between align-items-center mb-2" style="cursor:pointer;" onclick="togglePengaturanPanel()">
-        <h6 class="fw-bold text-primary mb-0">Pengaturan Sistem & Akun</h6>
-        <span class="fw-bold text-primary" id="toggleSettingIcon">-</span>
+    <!-- KOTAK PENGATURAN SISTEM & AKUN (PERSIS MODEL LAMA) -->
+    <div class="settings-dashed-card">
+      <div class="settings-header" onclick="togglePengaturanPanel()">
+        <h2 class="settings-title">Pengaturan Sistem &amp; Akun</h2>
+        <span class="settings-toggle-sign" id="toggleSettingIcon">-</span>
       </div>
 
       <div id="pengaturanBody">
-        <div class="info-callout mb-3">
+        <div class="auto-tarif-info">
           ⚡ <strong>Auto Tarif Kelompok:</strong> Nominal di bawah ini otomatis dipakai saat klik <strong>Auto / Lunasi Cepat</strong> sesuai status warga (Tetap vs Belum Tetap).
         </div>
 
-        <div class="row g-2 mb-3">
+        <div class="row g-2">
           <div class="col-6">
-            <label class="form-label small fw-bold text-primary mb-1">Iuran Warga Tetap (Rp)</label>
-            <input type="number" id="inputIuranTetap" class="form-control fw-semibold" min="1000" step="500" />
+            <label class="label-tetap" for="inputIuranTetap">Iuran Warga Tetap (Rp)</label>
+            <input type="number" id="inputIuranTetap" class="input-nominal-box" min="500" step="500" />
           </div>
           <div class="col-6">
-            <label class="form-label small fw-bold text-warning-emphasis mb-1">Iuran Belum Tetap (Rp)</label>
-            <input type="number" id="inputIuranBelumTetap" class="form-control fw-semibold" min="1000" step="500" />
+            <label class="label-belum-tetap" for="inputIuranBelumTetap">Iuran Belum Tetap (Rp)</label>
+            <input type="number" id="inputIuranBelumTetap" class="input-nominal-box" min="500" step="500" />
           </div>
         </div>
 
-        <button class="btn btn-primary w-100 fw-semibold mb-4" id="btnSimpanIuran" onclick="simpanNominalIuranKeGAS()">
+        <button type="button" class="btn-simpan-iuran" id="btnSimpanIuran" onclick="simpanNominalIuranKeGAS()">
           Simpan Nominal Iuran
         </button>
 
-        <hr class="my-3" />
+        <hr class="settings-divider" />
 
-        <h6 class="fw-bold text-primary mb-2">Ganti Email & PIN Pengurus</h6>
-        <div class="mb-2">
-          <label class="form-label small fw-semibold mb-1">Email Baru</label>
-          <input type="email" id="inputEmailBaru" class="form-control" placeholder="adminbaru@rt.com" />
+        <div class="sub-settings-title">Ganti Email &amp; PIN Pengurus</div>
+        <div>
+          <label class="label-akun-field" for="inputEmailBaru">Email Baru</label>
+          <input type="email" id="inputEmailBaru" class="input-akun-box" placeholder="adminbaru@rt.com" />
         </div>
-        <div class="mb-3">
-          <label class="form-label small fw-semibold mb-1">PIN Baru</label>
-          <input type="password" id="inputPinBaru" class="form-control" inputmode="numeric" placeholder="Minimal 4 digit" />
+        <div>
+          <label class="label-akun-field" for="inputPinBaru">PIN Baru</label>
+          <input type="password" id="inputPinBaru" class="input-akun-box" inputmode="numeric" placeholder="Minimal 4 digit" />
         </div>
-        <button class="btn btn-outline-primary w-100 fw-semibold mb-3" onclick="simpanAkunBaruKeGAS()">
-          Update Email & PIN Pengurus
+        <button type="button" class="btn-update-akun" onclick="simpanAkunBaruKeGAS()">
+          Simpan Email &amp; PIN Baru
         </button>
 
-        <div class="pt-2 border-top text-end">
-          <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalResetData">
-            <i class="bi bi-trash3 me-1"></i> Reset Semua Data Kas
+        <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center">
+          <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 text-primary" onclick="fetchAndSyncAppData(true)">
+            <i class="bi bi-arrow-repeat"></i> Sinkron Server
+          </button>
+          <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 text-danger" data-bs-toggle="modal" data-bs-target="#modalResetData">
+            Reset Data Kas
           </button>
         </div>
       </div>
-    </div>
-
-    <!-- 5 TRANSAKSI TERAKHIR -->
-    <div class="card-soft p-3">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="fw-bold mb-0">Transaksi Terakhir</h6>
-        <button class="btn btn-sm btn-link text-decoration-none p-0" onclick="bukaModalLaporan()">Lihat Semua</button>
-      </div>
-      <div id="recentTrxList" class="small"></div>
     </div>
   </div>
 </div>
@@ -335,19 +470,19 @@
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content rounded-4">
       <div class="modal-header">
-        <h6 class="modal-title fw-bold">Data Warga & Kartu QR</h6>
+        <h6 class="modal-title fw-bold">Data Warga &amp; Kartu QR</h6>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
         <div class="p-2 bg-light rounded-3 border mb-3">
-          <div class="small fw-bold mb-2" id="formWargaTitle">Tambah / Edit Warga</div>
+          <div class="small fw-bold mb-2">Tambah / Edit Warga</div>
           <input type="hidden" id="editOldNoWarga" />
           <div class="row g-2 mb-2">
             <div class="col-4">
               <input type="text" id="wargaNoInput" class="form-control form-control-sm" placeholder="No/Blok" />
             </div>
             <div class="col-8">
-              <input type="text" id="wargaNamaInput" class="form-control form-control-sm" placeholder="Nama Kepala Keluarga" />
+              <input type="text" id="wargaNamaInput" class="form-control form-control-sm" placeholder="Nama Warga" />
             </div>
           </div>
           <div class="row g-2">
@@ -358,7 +493,7 @@
               </select>
             </div>
             <div class="col-5">
-              <button class="btn btn-sm btn-success w-100 fw-semibold" onclick="simpanWargaKeGAS()">Simpan Warga</button>
+              <button type="button" class="btn btn-sm btn-success w-100 fw-semibold" onclick="simpanWargaKeGAS()">Simpan Warga</button>
             </div>
           </div>
         </div>
@@ -376,7 +511,7 @@
       <h6 class="fw-bold mb-1" id="qrNamaWarga">-</h6>
       <div class="small text-muted mb-2" id="qrInfoWarga">-</div>
       <div id="qrCanvasBox" class="d-flex justify-content-center my-2"></div>
-      <button class="btn btn-sm btn-secondary mt-2" data-bs-dismiss="modal">Tutup</button>
+      <button type="button" class="btn btn-sm btn-secondary mt-2" data-bs-dismiss="modal">Tutup</button>
     </div>
   </div>
 </div>
@@ -391,7 +526,7 @@
       </div>
       <div class="modal-body text-center">
         <div id="readerQR" style="width:100%;"></div>
-        <div class="small text-muted mt-2">Arahkan kamera ke QR Code kartu warga untuk pelunasan cepat otomatis sesuai kelompok.</div>
+        <div class="small text-muted mt-2">Arahkan kamera ke QR Code warga untuk pelunasan otomatis sesuai kelompok.</div>
       </div>
     </div>
   </div>
@@ -407,7 +542,7 @@
       </div>
       <div class="modal-body">
         <div class="mb-2">
-          <label class="form-label small fw-semibold">Bulan / Keterangan Iuran</label>
+          <label class="form-label small fw-semibold">Keterangan / Bulan Iuran</label>
           <input type="text" id="manualKeteranganInput" class="form-control form-control-sm" />
         </div>
         <input type="text" id="cariManualInput" class="form-control form-control-sm mb-2" placeholder="Ketik nama atau nomor rumah..." oninput="renderDaftarManualWarga()" />
@@ -422,7 +557,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content rounded-4">
       <div class="modal-header">
-        <h6 class="modal-title fw-bold">Input Transaksi Kas</h6>
+        <h6 class="modal-title fw-bold">Input Transaksi Baru</h6>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
@@ -448,14 +583,14 @@
           <select id="trxWargaSelect" class="form-select form-select-sm" onchange="isiOtomatisDariWarga()"></select>
         </div>
         <div class="mb-2">
-          <label class="form-label small fw-semibold">Uraian Transaksi</label>
-          <input type="text" id="trxUraian" class="form-control form-control-sm" placeholder="Contoh: Iuran Bulan Desember" />
+          <label class="form-label small fw-semibold">Uraian</label>
+          <input type="text" id="trxUraian" class="form-control form-control-sm" placeholder="Contoh: Iuran Bulanan" />
         </div>
         <div class="mb-3">
           <label class="form-label small fw-semibold">Nominal (Rp)</label>
           <input type="number" id="trxNominal" class="form-control form-control-sm" min="100" />
         </div>
-        <button class="btn btn-green-main w-100" onclick="simpanTransaksiKeGAS()">Simpan Transaksi</button>
+        <button type="button" class="btn btn-success w-100 fw-bold" onclick="simpanTransaksiKeGAS()">Simpan Transaksi</button>
       </div>
     </div>
   </div>
@@ -466,18 +601,23 @@
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content rounded-4">
       <div class="modal-header">
-        <h6 class="modal-title fw-bold">Laporan Kas RT & Struk</h6>
+        <h6 class="modal-title fw-bold">Laporan Publik Kas RT</h6>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
+        <div class="p-2 bg-success-subtle border border-success-subtle rounded-3 mb-2 small">
+          <div class="d-flex justify-content-between"><span>Total Masuk:</span><strong id="lapTotalMasuk" class="text-success">Rp 0</strong></div>
+          <div class="d-flex justify-content-between"><span>Total Keluar:</span><strong id="lapTotalKeluar" class="text-danger">Rp 0</strong></div>
+          <div class="d-flex justify-content-between border-top pt-1 mt-1"><span>Saldo Kas RT:</span><strong id="lapSaldoAkhir" class="text-dark">Rp 0</strong></div>
+        </div>
         <div class="d-flex justify-content-between align-items-center mb-2">
           <select id="filterJenisLaporan" class="form-select form-select-sm w-auto" onchange="renderLaporanLengkap()">
-            <option value="ALL">Semua Transaksi</option>
+            <option value="ALL">Semua</option>
             <option value="Masuk">Kas Masuk</option>
             <option value="Keluar">Kas Keluar</option>
           </select>
-          <button class="btn btn-sm btn-outline-success" onclick="salinRingkasanWA()">
-            <i class="bi bi-whatsapp me-1"></i> Salin Laporan WA
+          <button type="button" class="btn btn-sm btn-outline-success" onclick="salinRingkasanWA()">
+            <i class="bi bi-whatsapp me-1"></i> Salin WA
           </button>
         </div>
         <div id="laporanLengkapContainer"></div>
@@ -494,14 +634,14 @@
       <div class="mb-2">
         <input type="email" id="otpEmailInput" class="form-control form-control-sm" placeholder="Masukkan email pengurus" />
       </div>
-      <button class="btn btn-sm btn-outline-primary w-100 mb-3" onclick="kirimOTPKeEmail()">Kirim Kode OTP</button>
+      <button type="button" class="btn btn-sm btn-outline-primary w-100 mb-3" onclick="kirimOTPKeEmail()">Kirim Kode OTP</button>
       <div class="mb-2">
         <input type="text" id="otpKodeInput" class="form-control form-control-sm" placeholder="6 digit kode OTP" />
       </div>
       <div class="mb-3">
         <input type="password" id="otpPinBaruInput" class="form-control form-control-sm" placeholder="PIN Baru (min 4 digit)" />
       </div>
-      <button class="btn btn-sm btn-success w-100" onclick="verifikasiOTPReset()">Verifikasi & Simpan PIN Baru</button>
+      <button type="button" class="btn btn-sm btn-success w-100" onclick="verifikasiOTPReset()">Verifikasi &amp; Simpan PIN Baru</button>
     </div>
   </div>
 </div>
@@ -511,10 +651,10 @@
   <div class="modal-dialog modal-dialog-centered modal-sm">
     <div class="modal-content rounded-4 p-3 text-center">
       <h6 class="fw-bold mb-1">Keluar dari Aplikasi?</h6>
-      <p class="small text-muted mb-3">Pengaturan nominal iuran tetap tersimpan aman di server.</p>
+      <p class="small text-muted mb-3">Nominal iuran tetap tersimpan aman di server.</p>
       <div class="d-flex gap-2">
-        <button class="btn btn-sm btn-light border w-50" data-bs-dismiss="modal">Batal</button>
-        <button class="btn btn-sm btn-danger w-50" onclick="prosesLogout()">Ya, Keluar</button>
+        <button type="button" class="btn btn-sm btn-light border w-50" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-sm btn-danger w-50" onclick="prosesLogout()">Ya, Keluar</button>
       </div>
     </div>
   </div>
@@ -524,11 +664,11 @@
 <div class="modal fade" id="modalResetData" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered modal-sm">
     <div class="modal-content rounded-4 p-3">
-      <h6 class="fw-bold text-danger mb-1">Reset Data Warga & Riwayat</h6>
-      <p class="small text-muted mb-2">Ketik <strong>HAPUS</strong> pada kedua kolom untuk konfirmasi.</p>
+      <h6 class="fw-bold text-danger mb-1">Reset Data Warga &amp; Riwayat</h6>
+      <p class="small text-muted mb-2">Ketik <strong>HAPUS</strong> pada kedua kolom.</p>
       <input type="text" id="resetPass1" class="form-control form-control-sm mb-2" placeholder="Ketik HAPUS" />
       <input type="text" id="resetPass2" class="form-control form-control-sm mb-3" placeholder="Konfirmasi HAPUS" />
-      <button class="btn btn-sm btn-danger w-100" onclick="prosesResetSemuaData()">Hapus Permanen</button>
+      <button type="button" class="btn btn-sm btn-danger w-100" onclick="prosesResetSemuaData()">Hapus Permanen</button>
     </div>
   </div>
 </div>
@@ -536,7 +676,7 @@
 <!-- AREA CETAK THERMAL 58MM -->
 <div id="printReceiptArea" class="d-none"></div>
 
-<!-- TOAST CONTAINER -->
+<!-- TOAST NOTIFIKASI -->
 <div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3" style="z-index:1090;">
   <div id="appToast" class="toast align-items-center text-bg-dark border-0 rounded-3" role="alert">
     <div class="d-flex">
@@ -549,9 +689,9 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   // =========================================================================
-  // KONFIGURASI URL WEB APP GOOGLE APPS SCRIPT ANDA
+  // GANTI URL INI DENGAN URL DEPLOYMENT WEB APP GOOGLE APPS SCRIPT ANDA
   // =========================================================================
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuLDvZXrAsP7GQ2gCW7cfafcWG0YElS140o2pZmuZl3VeV3QN-UhKAEUWd5pMT7ck5/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuLDvZXrAsP7GQ2gCW7cfafcWG0YElS140o2pZmuZl3VeV3QN-UhKAEUWd5pMT7ck5/exec ";
 
   const STORAGE_KEYS = {
     SESSION_EMAIL: "kasrt_session_email",
@@ -583,15 +723,7 @@
     const msgEl = document.getElementById("appToastMsg");
     toastEl.className = `toast align-items-center text-bg-${type} border-0 rounded-3`;
     msgEl.textContent = msg;
-    bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2800 }).show();
-  }
-
-  function setSyncStatus(status, label) {
-    const dot = document.getElementById("syncDot");
-    const txt = document.getElementById("syncText");
-    if (!dot || !txt) return;
-    dot.className = "sync-dot " + (status === "loading" ? "sync-loading" : (status === "offline" ? "sync-offline" : "sync-online"));
-    txt.textContent = label;
+    bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2600 }).show();
   }
 
   function normalizeKelompok(val) {
@@ -600,7 +732,7 @@
   }
 
   // =========================================================================
-  // SINKRONISASI STATE, CACHE, & UI (SERVER ALWAYS WINS)
+  // SINKRONISASI SETTING & DATA (SERVER SELALU MENANG ATAS CACHE / DEFAULT)
   // =========================================================================
   function applySettingToStateAndInputs(settingObj) {
     if (!settingObj || typeof settingObj !== "object") return;
@@ -645,7 +777,6 @@
     if (data.setting && typeof data.setting === "object") {
       applySettingToStateAndInputs(data.setting);
     }
-    renderDashboard();
     return true;
   }
 
@@ -656,13 +787,17 @@
       const cSetting = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTING) || "null");
       if (Array.isArray(cWarga)) appState.warga = cWarga;
       if (Array.isArray(cRiwayat)) appState.riwayat = cRiwayat;
-      if (cSetting && typeof cSetting === "object") applySettingToStateAndInputs(cSetting);
-    } catch (e) {}
-    renderDashboard();
+      if (cSetting && typeof cSetting === "object") {
+        applySettingToStateAndInputs(cSetting);
+      } else {
+        applySettingToStateAndInputs(appState.setting);
+      }
+    } catch (e) {
+      applySettingToStateAndInputs(appState.setting);
+    }
   }
 
   async function callGAS(fnName, payloadObj = {}) {
-    setSyncStatus("loading", "Menyinkronkan...");
     const bodyData = Object.assign({ fn: fnName, email: appState.email || "" }, payloadObj);
     const res = await fetch(SCRIPT_URL, {
       method: "POST",
@@ -670,32 +805,26 @@
       body: JSON.stringify(bodyData),
       cache: "no-store"
     });
-    const json = await res.json();
-    setSyncStatus("online", "Tersinkron");
-    return json;
+    return await res.json();
   }
 
   async function fetchAndSyncAppData(manualTrigger = false) {
     if (!appState.email) return;
     try {
-      setSyncStatus("loading", "Memuat data...");
       const url = `${SCRIPT_URL}?fn=getAppData&email=${encodeURIComponent(appState.email)}&_t=${Date.now()}`;
       const res = await fetch(url, { method: "GET", cache: "no-store" });
       const data = await res.json();
       if (data && data.success !== false) {
         applyServerResponse(data);
-        setSyncStatus("online", "Tersinkron");
-        if (manualTrigger) showToast("Data berhasil disinkronkan dari server.", "success");
-      } else {
-        setSyncStatus("offline", "Gagal muat");
+        if (manualTrigger) showToast("Data tersinkron dengan Google Sheets.", "success");
       }
     } catch (err) {
-      setSyncStatus("offline", "Mode Offline");
+      if (manualTrigger) showToast("Mode offline: memakai data tersimpan lokal.", "warning");
     }
   }
 
   // =========================================================================
-  // SIMPAN NOMINAL IURAN (TETAP & BELUM TETAP) -> PRIORITAS SERVER
+  // SIMPAN NOMINAL IURAN (TETAP & BELUM TETAP) -> PERMANEN DI SERVER
   // =========================================================================
   async function simpanNominalIuranKeGAS() {
     const valTetap = Number(document.getElementById("inputIuranTetap").value);
@@ -708,7 +837,7 @@
 
     const btn = document.getElementById("btnSimpanIuran");
     btn.disabled = true;
-    btn.textContent = "Menyimpan ke Server...";
+    btn.textContent = "Menyimpan...";
 
     try {
       const res = await callGAS("updateSettingIuran", {
@@ -719,9 +848,9 @@
 
       if (res && res.success !== false) {
         applyServerResponse(res);
-        showToast("Nominal Iuran Tetap & Belum Tetap tersimpan permanen!", "success");
+        showToast("Nominal Iuran Tetap & Belum Tetap tersimpan!", "success");
       } else {
-        showToast(res.error || res.msg || "Gagal menyimpan nominal iuran.", "danger");
+        showToast((res && (res.error || res.msg)) || "Gagal menyimpan nominal iuran.", "danger");
       }
     } catch (err) {
       showToast("Gagal terhubung ke server: " + err.message, "danger");
@@ -732,7 +861,7 @@
   }
 
   // =========================================================================
-  // LOGIN, LOGOUT, & AKUN PENGURUS
+  // LOGIN, KELUAR, & AKUN PENGURUS
   // =========================================================================
   async function prosesLogin() {
     const email = document.getElementById("loginEmail").value.trim().toLowerCase();
@@ -750,9 +879,9 @@
         if (res.setting) {
           applyServerResponse(res);
         } else {
-          await fetchAndSyncAppData();
+          await fetchAndSyncAppData(false);
         }
-        showToast("Selamat datang kembali!", "success");
+        showToast("Login berhasil.", "success");
       } else {
         showToast((res && res.msg) || "Email atau PIN salah.", "danger");
       }
@@ -792,7 +921,7 @@
         document.getElementById("activeAccountEmail").textContent = newEmail;
         document.getElementById("inputEmailBaru").value = "";
         document.getElementById("inputPinBaru").value = "";
-        showToast("Email & PIN pengurus berhasil diperbarui.", "success");
+        showToast("Email & PIN pengurus diperbarui.", "success");
       } else {
         showToast((res && res.msg) || "Gagal memperbarui akun.", "danger");
       }
@@ -808,7 +937,7 @@
       return;
     }
     const res = await callGAS("kirimOTPReal", { email });
-    showToast((res && res.msg) || "Proses kirim OTP selesai.", res && res.success ? "success" : "danger");
+    showToast((res && res.msg) || "OTP diproses.", res && res.success ? "success" : "danger");
   }
 
   async function verifikasiOTPReset() {
@@ -823,7 +952,7 @@
   }
 
   // =========================================================================
-  // MANAJEMEN DATA WARGA & QR CODE
+  // DATA WARGA & QR CODE
   // =========================================================================
   function bukaModalDataWarga() {
     document.getElementById("editOldNoWarga").value = "";
@@ -911,9 +1040,9 @@
             ${badge}
           </div>
           <div class="btn-group btn-group-sm">
-            <button class="btn btn-outline-dark" onclick="lihatQRWarga('${w.no}')"><i class="bi bi-qr-code"></i></button>
-            <button class="btn btn-outline-primary" onclick="editWargaForm('${w.no}')"><i class="bi bi-pencil"></i></button>
-            <button class="btn btn-outline-danger" onclick="hapusWargaDariGAS('${w.no}')"><i class="bi bi-trash"></i></button>
+            <button type="button" class="btn btn-outline-dark" onclick="lihatQRWarga('${w.no}')"><i class="bi bi-qr-code"></i></button>
+            <button type="button" class="btn btn-outline-primary" onclick="editWargaForm('${w.no}')"><i class="bi bi-pencil"></i></button>
+            <button type="button" class="btn btn-outline-danger" onclick="hapusWargaDariGAS('${w.no}')"><i class="bi bi-trash"></i></button>
           </div>
         </div>
       `;
@@ -936,7 +1065,7 @@
   async function lunasiCepatWarga(noWarga, customKet = "") {
     const w = appState.warga.find(x => x.no.toLowerCase() === String(noWarga || "").trim().toLowerCase());
     if (!w) {
-      showToast("Data warga tidak ditemukan untuk kode: " + noWarga, "danger");
+      showToast("Warga tidak ditemukan: " + noWarga, "danger");
       return;
     }
     const nominal = getTarifOtomatisWarga(w);
@@ -983,7 +1112,7 @@
             <div class="fw-bold small">${w.no} • ${w.nama}</div>
             <div class="text-muted" style="font-size:0.75rem;">${statusLabel} • Auto: <strong>${formatRupiah(tarif)}</strong></div>
           </div>
-          <button class="btn btn-sm btn-success fw-semibold" onclick="lunasiCepatWarga('${w.no}', document.getElementById('manualKeteranganInput').value)">
+          <button type="button" class="btn btn-sm btn-success fw-semibold" onclick="lunasiCepatWarga('${w.no}', document.getElementById('manualKeteranganInput').value)">
             Lunasi Cepat
           </button>
         </div>
@@ -1018,7 +1147,7 @@
   }
 
   // =========================================================================
-  // TRANSAKSI MANUAL, LAPORAN, & STRUK THERMAL 58MM
+  // TRANSAKSI MANUAL, LAPORAN PUBLIK, & CETAK THERMAL 58MM
   // =========================================================================
   function bukaModalTransaksi() {
     document.getElementById("trxTanggal").value = new Date().toISOString().slice(0, 10);
@@ -1076,7 +1205,7 @@
     if (res && res.success !== false) {
       applyServerResponse(res);
       bootstrap.Modal.getOrCreateInstance(document.getElementById("modalTransaksi")).hide();
-      showToast("Transaksi berhasil dicatat.", "success");
+      showToast("Transaksi berhasil disimpan.", "success");
     }
   }
 
@@ -1118,6 +1247,15 @@
   }
 
   function renderLaporanLengkap() {
+    let masuk = 0, keluar = 0;
+    appState.riwayat.forEach(t => {
+      if (t.jenis === "Masuk") masuk += Number(t.nominalAsli) || 0;
+      else keluar += Number(t.nominalAsli) || 0;
+    });
+    document.getElementById("lapTotalMasuk").textContent = formatRupiah(masuk);
+    document.getElementById("lapTotalKeluar").textContent = formatRupiah(keluar);
+    document.getElementById("lapSaldoAkhir").textContent = formatRupiah(masuk - keluar);
+
     const filter = document.getElementById("filterJenisLaporan").value;
     const box = document.getElementById("laporanLengkapContainer");
     const list = appState.riwayat
@@ -1142,8 +1280,8 @@
             </div>
           </div>
           <div class="btn-group btn-group-sm">
-            <button class="btn btn-outline-secondary" title="Cetak Struk 58mm" onclick="cetakStrukThermal('${t.id}')"><i class="bi bi-printer"></i></button>
-            <button class="btn btn-outline-danger" title="Hapus" onclick="hapusTransaksiDariGAS('${t.id}')"><i class="bi bi-trash"></i></button>
+            <button type="button" class="btn btn-outline-secondary" title="Cetak Struk 58mm" onclick="cetakStrukThermal('${t.id}')"><i class="bi bi-printer"></i></button>
+            <button type="button" class="btn btn-outline-danger" title="Hapus" onclick="hapusTransaksiDariGAS('${t.id}')"><i class="bi bi-trash"></i></button>
           </div>
         </div>
       `;
@@ -1157,7 +1295,7 @@
       else keluar += Number(t.nominalAsli) || 0;
     });
     const teks = `*LAPORAN KAS RT*\nTotal Warga: ${appState.warga.length}\nTotal Masuk: ${formatRupiah(masuk)}\nTotal Keluar: ${formatRupiah(keluar)}\n*Saldo Akhir: ${formatRupiah(masuk - keluar)}*`;
-    navigator.clipboard.writeText(teks).then(() => showToast("Ringkasan laporan disalin untuk WhatsApp!", "success"));
+    navigator.clipboard.writeText(teks).then(() => showToast("Ringkasan disalin ke clipboard!", "success"));
   }
 
   async function prosesResetSemuaData() {
@@ -1167,54 +1305,20 @@
     if (res && res.success !== false) {
       applyServerResponse(res);
       bootstrap.Modal.getOrCreateInstance(document.getElementById("modalResetData")).hide();
-      showToast("Semua data warga dan transaksi berhasil direset.", "success");
+      showToast("Data warga dan transaksi direset.", "success");
     } else {
       showToast((res && res.msg) || "Konfirmasi harus diketik HAPUS.", "danger");
     }
   }
 
   // =========================================================================
-  // RENDER DASHBOARD & INIT APLIKASI
+  // PANEL TOGGLE & INISIALISASI HALAMAN
   // =========================================================================
   function togglePengaturanPanel() {
     const body = document.getElementById("pengaturanBody");
     const icon = document.getElementById("toggleSettingIcon");
     const hidden = body.classList.toggle("d-none");
     icon.textContent = hidden ? "+" : "-";
-  }
-
-  function renderDashboard() {
-    let masuk = 0, keluar = 0;
-    appState.riwayat.forEach(t => {
-      if (t.jenis === "Masuk") masuk += Number(t.nominalAsli) || 0;
-      else keluar += Number(t.nominalAsli) || 0;
-    });
-
-    document.getElementById("totalWargaBadge").textContent = `${appState.warga.length} Warga`;
-    document.getElementById("totalMasukText").textContent = formatRupiah(masuk);
-    document.getElementById("totalKeluarText").textContent = formatRupiah(keluar);
-    document.getElementById("saldoTotalText").textContent = formatRupiah(masuk - keluar);
-
-    const recentBox = document.getElementById("recentTrxList");
-    const latest = appState.riwayat.slice(-5).reverse();
-    if (latest.length === 0) {
-      recentBox.innerHTML = `<div class="text-muted text-center py-2">Belum ada transaksi tercatat.</div>`;
-    } else {
-      recentBox.innerHTML = latest.map(t => {
-        const isMasuk = t.jenis === "Masuk";
-        return `
-          <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
-            <div>
-              <div class="fw-semibold">${t.warga ? `${t.noRumah} • ${t.warga}` : t.uraian}</div>
-              <div class="text-muted" style="font-size:0.74rem;">${t.tanggal} • ${t.uraian}</div>
-            </div>
-            <div class="fw-bold ${isMasuk ? "text-success" : "text-danger"}">
-              ${isMasuk ? "+" : "-"} ${formatRupiah(t.nominalAsli)}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
   }
 
   function showAuthenticatedUI() {
@@ -1232,7 +1336,7 @@
 
     appState.email = savedEmail;
     showAuthenticatedUI();
-    // 1. Tampilkan cache lokal sementara agar layar instan
+    // 1. Tampilkan nilai cache lokal dulu agar tidak kosong saat muat
     hydrateFromCacheFirst();
     // 2. Ambil data terbaru dari Google Apps Script dan jadikan prioritas utama
     await fetchAndSyncAppData(false);
