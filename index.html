@@ -663,8 +663,10 @@ const WARGA_KELOMPOK_MAP_KEY = "kas_rt_warga_kelompok_map";
 const ACCOUNT_DATA_PREFIX = "kas_rt_data_account_";
 const SECURITY_ATTEMPT_KEY = "kas_rt_secure_pro_attempts";
 const TARIF_CUSTOM_KEY = "kas_rt_tarif_iuran_custom";
+const ACTIVE_VIEW_LOCK_KEY = "kas_rt_active_view_lock";
+const ACTIVE_PROFIL_NO_KEY = "kas_rt_active_profil_no";
 
-/* MODE KEAMANAN: ANTI-DOUBLE INPUT, SECURE PRO & ANTI-ERROR */
+/* MODE KEAMANAN: ANTI-DOUBLE INPUT, ANTI-REFRESH VIEW SHIFT, SECURE PRO & ANTI-ERROR */
 let isSubmittingTrx = false;
 let trxSubmitLockUntil = 0;
 let lastTrxFingerprint = "";
@@ -675,6 +677,8 @@ const quickPayLockedKeys = new Set();
 let activeWargaKelompok = "tetap";
 let lastAutoRestoredEmail = "";
 let publikActiveTab = "kategori";
+let currentActiveViewName = "";
+let viewLockTimestamp = 0;
 
 /* PENGATURAN TAMPILAN DINAMIS WARGA */
 const WARGA_PREVIEW_LIMIT = 6;
@@ -725,6 +729,80 @@ function safeStorageRemove(key) {
   } catch (e) {}
 }
 
+/* SISTEM ANTI-REFRESH & KUNCI TAMPILAN AKTIF */
+function simpanKunciTampilanAktif(namaView) {
+  const cleanView = String(namaView || "").trim();
+  if (!cleanView || cleanView === "scannerQR") return;
+  currentActiveViewName = cleanView;
+  viewLockTimestamp = Date.now();
+  safeStorageSet("kas_rt_last_view", cleanView);
+  try {
+    sessionStorage.setItem(ACTIVE_VIEW_LOCK_KEY, cleanView);
+    if (currentProfilNo) {
+      sessionStorage.setItem(ACTIVE_PROFIL_NO_KEY, String(currentProfilNo));
+    }
+  } catch (e) {}
+}
+
+function ambilKunciTampilanAktif() {
+  try {
+    const sessView = sessionStorage.getItem(ACTIVE_VIEW_LOCK_KEY);
+    if (sessView) return sessView;
+  } catch (e) {}
+  const locView = safeStorageGet("kas_rt_last_view");
+  return locView || "";
+}
+
+function punyaPerubahanBelumTersimpan() {
+  const formEl = document.getElementById("formSection");
+  const formOpen = formEl && formEl.style.display !== "none";
+  const uraianVal = document.getElementById("trxUraian") ? document.getElementById("trxUraian").value.trim() : "";
+  const modalEl = document.getElementById("customModalOverlay");
+  const modalOpen = modalEl && modalEl.style.display !== "none";
+  return Boolean(isSubmittingTrx || (formOpen && uraianVal.length > 0) || (modalOpen && isModalBusy));
+}
+
+function checkpointSebelumRefresh() {
+  try {
+    if (currentActiveViewName) {
+      simpanKunciTampilanAktif(currentActiveViewName);
+    }
+    if (currentProfilNo) {
+      sessionStorage.setItem(ACTIVE_PROFIL_NO_KEY, String(currentProfilNo));
+    }
+    if (globalData && (Array.isArray(globalData.warga) || Array.isArray(globalData.riwayat))) {
+      simpanSnapshotAkunEmail(currentUserEmail || safeStorageGet("kas_rt_admin_email"), globalData);
+    }
+  } catch (e) {}
+}
+
+window.addEventListener("beforeunload", (e) => {
+  checkpointSebelumRefresh();
+  if (punyaPerubahanBelumTersimpan()) {
+    e.preventDefault();
+    e.returnValue = "Ada proses/input yang sedang berjalan. Yakin ingin me-refresh halaman?";
+    return e.returnValue;
+  }
+});
+
+window.addEventListener("pagehide", () => {
+  checkpointSebelumRefresh();
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    checkpointSebelumRefresh();
+    return;
+  }
+  const lockedView = currentActiveViewName || ambilKunciTampilanAktif();
+  if (!lockedView) return;
+  const targetId = "view" + lockedView.charAt(0).toUpperCase() + lockedView.slice(1);
+  const targetEl = document.getElementById(targetId);
+  if (targetEl && targetEl.style.display === "none") {
+    gantiView(lockedView);
+  }
+});
+
 function getSavedTarifCustom() {
   try {
     const raw = safeStorageGet(TARIF_CUSTOM_KEY);
@@ -771,7 +849,7 @@ function perbaruiBadgeSecurePro() {
   const info = cekKeamananOriginHalaman();
   const isAlert = !info.isSecureContext || info.isIframe;
   badge.classList.toggle('alert', isAlert);
-  badge.textContent = isAlert ? "🛡️ Secure Pro Alert" : "🛡️ Secure Pro";
+  badge.textContent = isAlert ? "🛡️ Secure Pro Alert" : "🛡️ Secure Pro & Anti-Refresh";
 }
 
 function infoSecurePro() {
@@ -779,7 +857,7 @@ function infoSecurePro() {
   const statusOrigin = info.isIframe
     ? "Terdeteksi di dalam iframe (kurang optimal)."
     : (info.isSecureContext ? "Origin aman & terverifikasi." : "Koneksi lokal / non-HTTPS.");
-  tampilNotifikasi(`Status: ${statusOrigin}\nHost: ${info.hostLabel}\nProteksi anti-double submit & notive pengaman aktif.`, "🛡️ Secure Pro");
+  tampilNotifikasi(`Status: ${statusOrigin}\nHost: ${info.hostLabel}\nProteksi anti-refresh, kunci tampilan & anti-double submit aktif.`, "🛡️ Secure Pro");
 }
 
 function getAttemptState() {
@@ -907,8 +985,7 @@ function autoPulihkanDariEmailTerdaftar(overrideEmail = null, silent = false) {
         if (!silent) {
           setRestoreStatusBanner(`Database ${email} berhasil dipulihkan (${globalData.warga.length} warga, ${globalData.riwayat.length} transaksi).`, true);
         }
-        const dashEl = document.getElementById('viewDashboard');
-        if (dashEl && dashEl.style.display !== 'none') {
+        if (currentActiveViewName === 'dashboard') {
           renderDashboard();
         }
       }
@@ -1277,6 +1354,10 @@ function bersihkanCacheLokalData() {
   safeStorageRemove('kas_rt_offline_queue');
   safeStorageRemove('kas_rt_last_view');
   safeStorageRemove(WARGA_KELOMPOK_MAP_KEY);
+  try {
+    sessionStorage.removeItem(ACTIVE_VIEW_LOCK_KEY);
+    sessionStorage.removeItem(ACTIVE_PROFIL_NO_KEY);
+  } catch (e) {}
   const accKey = getAccountStorageKey(currentUserEmail || safeStorageGet('kas_rt_admin_email'));
   if (accKey) safeStorageRemove(accKey);
   globalData = getEmptyData();
@@ -1364,6 +1445,11 @@ function cekApakahLamanPublik() {
   if (urlParams.get('mode') === 'publik' || hashStr.includes('mode=publik') || hashStr.includes('publik')) {
     return true;
   }
+  const savedAdminEmail = safeStorageGet('kas_rt_admin_email');
+  const lockedView = ambilKunciTampilanAktif();
+  if (savedAdminEmail && lockedView && lockedView !== 'login' && lockedView !== 'laporan') {
+    return false;
+  }
   if (isStandalonePWA() && sessionStorage.getItem('kas_rt_admin_session_active') !== '1') {
     return true;
   }
@@ -1378,12 +1464,9 @@ function sinkronkanPublikKeLaman() {
       if (data && typeof data === 'object' && !data.error) {
         globalData = normalisasiDataServer(data);
         simpanSnapshotAkunEmail(safeStorageGet('kas_rt_admin_email'), globalData);
-        if (isPublicMode) {
+        if (isPublicMode && currentActiveViewName === 'laporan') {
           setModePublikUI(true);
-          const lapEl = document.getElementById('viewLaporan');
-          if (lapEl && lapEl.style.display !== 'none') {
-            renderLaporan();
-          }
+          renderLaporan();
         }
       }
     })
@@ -1394,6 +1477,16 @@ function inisialisasiLamanPublikSegera() {
   terapkanMasterVersionLock();
   perbaruiTampilanInstallPWA();
   setModePublikUI(true);
+  const lockedView = ambilKunciTampilanAktif();
+  if (lockedView === 'profilScan') {
+    let savedNo = "";
+    try { savedNo = sessionStorage.getItem(ACTIVE_PROFIL_NO_KEY) || ""; } catch (e) {}
+    if (savedNo && Array.isArray(globalData.warga) && globalData.warga.some(w => String(w.no) === String(savedNo))) {
+      tampilProfilWarga(savedNo);
+      sinkronkanPublikKeLaman();
+      return;
+    }
+  }
   gantiView('laporan');
   sinkronkanPublikKeLaman();
 }
@@ -1407,15 +1500,20 @@ window.addEventListener('DOMContentLoaded', () => {
   perbaruiTampilanInstallPWA();
   sinkronkanInputSettingIuran();
 
+  const lockedView = ambilKunciTampilanAktif();
+  if (lockedView) {
+    currentActiveViewName = lockedView;
+  }
+
   if (cekApakahLamanPublik()) {
     inisialisasiLamanPublikSegera();
     return;
   }
 
   const savedAdminEmail = safeStorageGet('kas_rt_admin_email');
-  const savedLastView = safeStorageGet('kas_rt_last_view');
+  const savedLastView = ambilKunciTampilanAktif();
 
-  if (savedAdminEmail && !isStandalonePWA()) {
+  if (savedAdminEmail && (!isStandalonePWA() || (savedLastView && savedLastView !== 'login'))) {
     currentUserEmail = savedAdminEmail;
     sessionStorage.setItem('kas_rt_admin_session_active', '1');
     document.getElementById('lblAkunAktif').innerText = escapeHTML(savedAdminEmail);
@@ -1423,18 +1521,35 @@ window.addEventListener('DOMContentLoaded', () => {
     if (snap) globalData = snap;
     sinkronkanInputSettingIuran();
 
-    if (!navigator.onLine) {
-      gantiView(savedLastView && savedLastView !== 'login' ? savedLastView : 'dashboard');
+    const targetStartView = savedLastView && savedLastView !== 'login' ? savedLastView : 'dashboard';
+    if (targetStartView === 'profilScan') {
+      let savedNo = "";
+      try { savedNo = sessionStorage.getItem(ACTIVE_PROFIL_NO_KEY) || ""; } catch (e) {}
+      if (savedNo && Array.isArray(globalData.warga) && globalData.warga.some(w => String(w.no) === String(savedNo))) {
+        tampilProfilWarga(savedNo);
+      } else {
+        gantiView('dashboard');
+      }
     } else {
-      callServer("getAppData", { email: savedAdminEmail }, function(data) {
-        if (data && typeof data === 'object' && !data.error) {
-          globalData = normalisasiDataServer(data);
-          simpanSnapshotAkunEmail(savedAdminEmail, globalData);
-          sinkronkanInputSettingIuran();
-        }
-        gantiView(savedLastView && savedLastView !== 'login' ? savedLastView : 'dashboard');
-        sinkronkanDataOffline();
-      });
+      gantiView(targetStartView);
+    }
+
+    if (navigator.onLine) {
+      fetch(buildApiUrl("getAppData", { email: savedAdminEmail }))
+        .then(res => res.json())
+        .then(data => {
+          if (data && typeof data === 'object' && !data.error) {
+            globalData = normalisasiDataServer(data);
+            simpanSnapshotAkunEmail(savedAdminEmail, globalData);
+            sinkronkanInputSettingIuran();
+            if (currentActiveViewName === 'dashboard') renderDashboard();
+            else if (currentActiveViewName === 'warga') renderWarga();
+            else if (currentActiveViewName === 'laporan') renderLaporan();
+            else if (currentActiveViewName === 'rekapLengkap') renderRekapLengkap();
+          }
+          sinkronkanDataOffline();
+        })
+        .catch(() => {});
     }
   } else {
     inisialisasiLamanPublikSegera();
@@ -1550,7 +1665,7 @@ function sinkronkanDataOffline() {
               globalData = normalisasiDataServer(d);
               simpanSnapshotAkunEmail(activeEmail, globalData);
               sinkronkanInputSettingIuran();
-              renderDashboard();
+              if (currentActiveViewName === 'dashboard') renderDashboard();
             }
           }).catch(()=>{});
       }
@@ -1673,9 +1788,7 @@ function gantiView(namaView) {
     if (targetEl) targetEl.style.display = 'block';
     else document.getElementById('viewDashboard').style.display = 'block';
 
-    if (!isPublicMode) {
-      safeStorageSet('kas_rt_last_view', namaView);
-    }
+    simpanKunciTampilanAktif(namaView);
 
     if(namaView === 'dashboard') renderDashboard();
     else if(namaView === 'warga') renderWarga();
@@ -1704,12 +1817,14 @@ function callServer(funcName, param, callback, opts = {}) {
   }
 
   inflightActions.add(actionKey);
-  tampilkanLoader(opts.loaderText || "Menghubungkan Server...");
+  if (!opts.silent) {
+    tampilkanLoader(opts.loaderText || "Menghubungkan Server...");
+  }
   fetch(buildApiUrl(funcName, param))
   .then(res => res.json())
   .then(data => { 
     inflightActions.delete(actionKey);
-    sembunyikanLoader(); 
+    if (!opts.silent) sembunyikanLoader(); 
     if(data && typeof data === 'object' && !data.error) {
       if(funcName === "getAppData" || Array.isArray(data.warga)) {
         globalData = normalisasiDataServer(data);
@@ -1721,7 +1836,7 @@ function callServer(funcName, param, callback, opts = {}) {
   })
   .catch(err => { 
     inflightActions.delete(actionKey);
-    sembunyikanLoader();
+    if (!opts.silent) sembunyikanLoader();
     if (opts.onError) {
       opts.onError(err);
       return;
@@ -1810,6 +1925,8 @@ function prosesLogin() {
 
 function prosesLogout() {
   sessionStorage.removeItem('kas_rt_admin_session_active');
+  sessionStorage.removeItem(ACTIVE_VIEW_LOCK_KEY);
+  sessionStorage.removeItem(ACTIVE_PROFIL_NO_KEY);
   safeStorageRemove('kas_rt_admin_email');
   safeStorageRemove('kas_rt_admin_pin');
   safeStorageRemove('kas_rt_last_view');
@@ -2079,9 +2196,8 @@ function catatTransaksiKeSistem(trxPayload, actionName = 'simpanTransaksi') {
           globalData = normalisasiDataServer(data);
           simpanSnapshotAkunEmail(currentUserEmail, globalData);
           sinkronkanInputSettingIuran();
-          renderDashboard();
-          const profView = document.getElementById('viewProfilScan');
-          if (profView && profView.style.display !== 'none' && currentProfilNo) {
+          if (currentActiveViewName === 'dashboard') renderDashboard();
+          if (currentActiveViewName === 'profilScan' && currentProfilNo) {
             tampilProfilWarga(currentProfilNo);
           }
         }
@@ -2403,7 +2519,7 @@ function eksekusiPelunasanBulanLangsung(w, targetMonth, nomVal, ketText) {
       nominalAsli: nomVal
     };
     catatTransaksiKeSistem(trx, 'simpanTransaksi');
-    renderDashboard();
+    if (currentActiveViewName === 'dashboard') renderDashboard();
     tampilProfilWarga(w.no);
     tampilNotifikasi(
       `Bulan ${targetMonth.label} untuk ${w.nama} (No. ${w.no}) kini berstatus LUNAS (Rp ${nomVal.toLocaleString('id-ID')}) dan tercatat pada kategori Iuran Bulanan.`,
@@ -2538,7 +2654,7 @@ function lunasiSemuaBulanTunggakan() {
           catatTransaksiKeSistem(trx, 'simpanTransaksi');
         });
 
-        renderDashboard();
+        if (currentActiveViewName === 'dashboard') renderDashboard();
         tampilProfilWarga(w.no);
         tampilNotifikasi(`Berhasil melunasi ${unpaidList.length} bulan (${daftarNamaBulan}) untuk ${w.nama}!`, "✅ Lunas Semua Tercatat");
       }
@@ -2547,7 +2663,9 @@ function lunasiSemuaBulanTunggakan() {
 }
 
 function tampilProfilWarga(no) {
-  currentProfilNo = no; let w = globalData.warga.find(item => item.no.toString() === no.toString()); if(!w) return;
+  currentProfilNo = no;
+  try { sessionStorage.setItem(ACTIVE_PROFIL_NO_KEY, String(no)); } catch (e) {}
+  let w = globalData.warga.find(item => item.no.toString() === no.toString()); if(!w) return;
   document.getElementById('profNama').innerText = w.nama; 
   document.getElementById('profNo').innerText = "No Rumah: " + w.no;
   const klpBadgeWrap = document.getElementById('profKelompokBadgeWrap');
@@ -2716,12 +2834,14 @@ function hapusTrx(id) {
       if (globalData.riwayat) {
         globalData.riwayat = globalData.riwayat.filter(x => (x.baris || x.id).toString() !== id.toString());
         simpanSnapshotAkunEmail(currentUserEmail, globalData);
-        renderDashboard();
+        if (currentActiveViewName === 'dashboard') renderDashboard();
+        if (currentActiveViewName === 'rekapLengkap') renderRekapLengkap();
+        if (currentActiveViewName === 'profilScan' && currentProfilNo) tampilProfilWarga(currentProfilNo);
       }
       if (navigator.onLine) {
         fetch(buildApiUrl("hapusTransaksi", {id: id}))
           .then(res => res.json())
-          .then(d => { if(d && !d.error) { globalData = normalisasiDataServer(d); simpanSnapshotAkunEmail(currentUserEmail, globalData); renderDashboard(); } })
+          .then(d => { if(d && !d.error) { globalData = normalisasiDataServer(d); simpanSnapshotAkunEmail(currentUserEmail, globalData); if (currentActiveViewName === 'dashboard') renderDashboard(); } })
           .catch(()=>{});
       }
     }
@@ -3297,7 +3417,7 @@ function bukaModalTambahWarga() {
             globalData = normalisasiDataServer(d);
             simpanKelompokLokalKeGlobalData(no.trim(), nm.trim(), chosenKlp);
           }
-          renderWarga();
+          if (currentActiveViewName === 'warga') renderWarga();
         });
       }
       else { isModalBusy = false; tampilNotifikasi("No Rumah dan Nama harus diisi!"); }
@@ -3334,7 +3454,7 @@ function bukaModalEditWarga(oldNo, oldNama) {
             globalData = normalisasiDataServer(d);
             simpanKelompokLokalKeGlobalData(newNo.trim(), newNm.trim(), chosenKlp);
           }
-          renderWarga();
+          if (currentActiveViewName === 'warga') renderWarga();
           tampilNotifikasi("Data warga diperbarui!");
         });
       }
@@ -3354,7 +3474,7 @@ function konfirmasiHapusWarga(no) {
       safeStorageSet(WARGA_KELOMPOK_MAP_KEY, JSON.stringify(map));
       callServer("hapusWarga", {no:no}, d => {
         if(d && !d.error) { globalData = normalisasiDataServer(d); simpanSnapshotAkunEmail(currentUserEmail, globalData); }
-        renderWarga();
+        if (currentActiveViewName === 'warga') renderWarga();
       });
     }
   });
