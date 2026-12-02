@@ -358,7 +358,7 @@
   <!-- HALAMAN LOGIN (MUNCUL JIKA BELUM LOGIN) -->
   <div id="loginSection" class="login-card-box d-none">
     <h6 class="fw-bold text-center mb-1">Login Pengurus RT</h6>
-    <p class="text-muted small text-center mb-3">Masukkan Email & PIN untuk mengelola kas</p>
+    <p class="text-muted small text-center mb-3">Masukkan Email &amp; PIN untuk mengelola kas</p>
     <div class="mb-2">
       <label class="label-akun-field">Email Pengurus</label>
       <input type="email" id="loginEmail" class="input-akun-box" placeholder="laporlaporan@gmail.com" />
@@ -410,7 +410,7 @@
     <!-- TOMBOL INPUT TRANSAKSI BARU -->
     <button type="button" class="btn-input-trx" onclick="bukaModalTransaksi()">+ Input Transaksi Baru</button>
 
-    <!-- KOTAK PENGATURAN SISTEM & AKUN (PERSIS MODEL LAMA) -->
+    <!-- KOTAK PENGATURAN SISTEM & AKUN -->
     <div class="settings-dashed-card">
       <div class="settings-header" onclick="togglePengaturanPanel()">
         <h2 class="settings-title">Pengaturan Sistem &amp; Akun</h2>
@@ -688,10 +688,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-  // =========================================================================
-  // GANTI URL INI DENGAN URL DEPLOYMENT WEB APP GOOGLE APPS SCRIPT ANDA
-  // =========================================================================
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuLDvZXrAsP7GQ2gCW7cfafcWG0YElS140o2pZmuZl3VeV3QN-UhKAEUWd5pMT7ck5/exec ";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuLDvZXrAsP7GQ2gCW7cfafcWG0YElS140o2pZmuZl3VeV3QN-UhKAEUWd5pMT7ck5/exec";
 
   const STORAGE_KEYS = {
     SESSION_EMAIL: "kasrt_session_email",
@@ -731,9 +728,6 @@
     return ["tidak_tetap", "tidaktetap", "belum_tetap", "belumtetap", "kontrak"].includes(s) ? "tidak_tetap" : "tetap";
   }
 
-  // =========================================================================
-  // SINKRONISASI SETTING & DATA (SERVER SELALU MENANG ATAS CACHE / DEFAULT)
-  // =========================================================================
   function applySettingToStateAndInputs(settingObj) {
     if (!settingObj || typeof settingObj !== "object") return;
     const rawTetap = Number(settingObj.iuranTetap !== undefined ? settingObj.iuranTetap : settingObj.iuran);
@@ -823,9 +817,6 @@
     }
   }
 
-  // =========================================================================
-  // SIMPAN NOMINAL IURAN (TETAP & BELUM TETAP) -> PERMANEN DI SERVER
-  // =========================================================================
   async function simpanNominalIuranKeGAS() {
     const valTetap = Number(document.getElementById("inputIuranTetap").value);
     const valBelumTetap = Number(document.getElementById("inputIuranBelumTetap").value);
@@ -860,9 +851,6 @@
     }
   }
 
-  // =========================================================================
-  // LOGIN, KELUAR, & AKUN PENGURUS
-  // =========================================================================
   async function prosesLogin() {
     const email = document.getElementById("loginEmail").value.trim().toLowerCase();
     const pin = document.getElementById("loginPin").value.trim();
@@ -951,9 +939,6 @@
     }
   }
 
-  // =========================================================================
-  // DATA WARGA & QR CODE
-  // =========================================================================
   function bukaModalDataWarga() {
     document.getElementById("editOldNoWarga").value = "";
     document.getElementById("wargaNoInput").value = "";
@@ -1049,9 +1034,6 @@
     }).join("");
   }
 
-  // =========================================================================
-  // AUTO TARIF KELOMPOK (SCAN QR & SCAN MANUAL LUNASI CEPAT)
-  // =========================================================================
   function getTarifOtomatisWarga(wargaObj) {
     return normalizeKelompok(wargaObj.kelompok) === "tidak_tetap"
       ? Number(appState.setting.iuranTidakTetap)
@@ -1146,9 +1128,6 @@
     }
   }
 
-  // =========================================================================
-  // TRANSAKSI MANUAL, LAPORAN PUBLIK, & CETAK THERMAL 58MM
-  // =========================================================================
   function bukaModalTransaksi() {
     document.getElementById("trxTanggal").value = new Date().toISOString().slice(0, 10);
     document.getElementById("trxJenis").value = "Masuk";
@@ -1311,9 +1290,6 @@
     }
   }
 
-  // =========================================================================
-  // PANEL TOGGLE & INISIALISASI HALAMAN
-  // =========================================================================
   function togglePengaturanPanel() {
     const body = document.getElementById("pengaturanBody");
     const icon = document.getElementById("toggleSettingIcon");
@@ -1336,9 +1312,7 @@
 
     appState.email = savedEmail;
     showAuthenticatedUI();
-    // 1. Tampilkan nilai cache lokal dulu agar tidak kosong saat muat
     hydrateFromCacheFirst();
-    // 2. Ambil data terbaru dari Google Apps Script dan jadikan prioritas utama
     await fetchAndSyncAppData(false);
   });
 </script>
