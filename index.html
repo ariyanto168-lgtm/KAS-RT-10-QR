@@ -182,11 +182,64 @@
       padding: 13px;
       width: 100%;
       margin-top: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       box-shadow: 0 3px 8px rgba(21, 128, 61, 0.25);
     }
     .btn-input-trx:active {
       background-color: #166534;
+    }
+
+    /* GRID KATEGORI */
+    .kategori-card-box {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    .kategori-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .kategori-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0;
+    }
+    .kategori-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .kategori-tile {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .kategori-tile:hover {
+      background-color: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .kategori-tile-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kategori-tile-sub {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
     }
 
     /* PENGATURAN SISTEM & AKUN (DASHED BLUE BOX) */
@@ -355,7 +408,7 @@
     </div>
   </div>
 
-  <!-- HALAMAN LOGIN (MUNCUL JIKA BELUM LOGIN) -->
+  <!-- HALAMAN LOGIN -->
   <div id="loginSection" class="login-card-box d-none">
     <h6 class="fw-bold text-center mb-1">Login Pengurus RT</h6>
     <p class="text-muted small text-center mb-3">Masukkan Email &amp; PIN untuk mengelola kas</p>
@@ -410,6 +463,17 @@
     <!-- TOMBOL INPUT TRANSAKSI BARU -->
     <button type="button" class="btn-input-trx" onclick="bukaModalTransaksi()">+ Input Transaksi Baru</button>
 
+    <!-- GRID KATEGORI KAS -->
+    <div class="kategori-card-box">
+      <div class="kategori-header-row">
+        <h2 class="kategori-title"><i class="bi bi-grid-fill text-success me-1"></i> Kategori Kas RT</h2>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:11.5px;" onclick="bukaModalKelolaKategori()">
+          <i class="bi bi-pencil-square"></i> Ubah Nama
+        </button>
+      </div>
+      <div id="kategoriGridContainer" class="kategori-grid"></div>
+    </div>
+
     <!-- KOTAK PENGATURAN SISTEM & AKUN -->
     <div class="settings-dashed-card">
       <div class="settings-header" onclick="togglePengaturanPanel()">
@@ -460,6 +524,27 @@
             Reset Data Kas
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KELOLA / UBAH NAMA KATEGORI -->
+<div class="modal fade" id="modalKelolaKategori" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 p-3">
+      <h6 class="fw-bold mb-2">Ubah Nama Kategori Kas</h6>
+      <div class="mb-2">
+        <label class="form-label small fw-semibold">Pilih Kategori Lama</label>
+        <select id="kategoriLamaSelect" class="form-select form-select-sm"></select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Nama Kategori Baru</label>
+        <input type="text" id="kategoriBaruInput" class="form-control form-control-sm" placeholder="Contoh: Kas Sosial RT" />
+      </div>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-light border w-50" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-sm btn-primary w-50 fw-semibold" onclick="simpanNamaKategoriKeGAS()">Simpan Kategori</button>
       </div>
     </div>
   </div>
@@ -601,7 +686,7 @@
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content rounded-4">
       <div class="modal-header">
-        <h6 class="modal-title fw-bold">Laporan Publik Kas RT</h6>
+        <h6 class="modal-title fw-bold" id="judulModalLaporan">Laporan Publik Kas RT</h6>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
@@ -610,12 +695,21 @@
           <div class="d-flex justify-content-between"><span>Total Keluar:</span><strong id="lapTotalKeluar" class="text-danger">Rp 0</strong></div>
           <div class="d-flex justify-content-between border-top pt-1 mt-1"><span>Saldo Kas RT:</span><strong id="lapSaldoAkhir" class="text-dark">Rp 0</strong></div>
         </div>
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <select id="filterJenisLaporan" class="form-select form-select-sm w-auto" onchange="renderLaporanLengkap()">
-            <option value="ALL">Semua</option>
-            <option value="Masuk">Kas Masuk</option>
-            <option value="Keluar">Kas Keluar</option>
-          </select>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <select id="filterJenisLaporan" class="form-select form-select-sm" onchange="renderLaporanLengkap()">
+              <option value="ALL">Semua Jenis</option>
+              <option value="Masuk">Kas Masuk</option>
+              <option value="Keluar">Kas Keluar</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <select id="filterKategoriLaporan" class="form-select form-select-sm" onchange="renderLaporanLengkap()">
+              <option value="ALL">Semua Kategori</option>
+            </select>
+          </div>
+        </div>
+        <div class="d-flex justify-content-end mb-2">
           <button type="button" class="btn btn-sm btn-outline-success" onclick="salinRingkasanWA()">
             <i class="bi bi-whatsapp me-1"></i> Salin WA
           </button>
@@ -749,6 +843,8 @@
     if (elTetap) elTetap.value = appState.setting.iuranTetap;
     if (elBelumTetap) elBelumTetap.value = appState.setting.iuranTidakTetap;
 
+    renderGridKategori();
+
     try {
       localStorage.setItem(STORAGE_KEYS.SETTING, JSON.stringify(appState.setting));
     } catch (e) {}
@@ -771,6 +867,7 @@
     if (data.setting && typeof data.setting === "object") {
       applySettingToStateAndInputs(data.setting);
     }
+    renderGridKategori();
     return true;
   }
 
@@ -789,6 +886,7 @@
     } catch (e) {
       applySettingToStateAndInputs(appState.setting);
     }
+    renderGridKategori();
   }
 
   async function callGAS(fnName, payloadObj = {}) {
@@ -817,6 +915,68 @@
     }
   }
 
+  // =========================================================================
+  // GRID KATEGORI & FILTER PER KATEGORI
+  // =========================================================================
+  function renderGridKategori() {
+    const grid = document.getElementById("kategoriGridContainer");
+    if (!grid) return;
+
+    const daftarKat = Array.isArray(appState.setting.kategori) ? appState.setting.kategori : [];
+    grid.innerHTML = daftarKat.map(kat => {
+      let saldoKat = 0;
+      let jmlTrx = 0;
+      appState.riwayat.forEach(t => {
+        if (String(t.kategori || "").toLowerCase() === String(kat).toLowerCase()) {
+          jmlTrx++;
+          const nom = Number(t.nominalAsli) || 0;
+          if (t.jenis === "Masuk") saldoKat += nom;
+          else saldoKat -= nom;
+        }
+      });
+
+      const safeKat = String(kat).replace(/'/g, "\\'");
+      return `
+        <div class="kategori-tile" onclick="bukaLaporanKategori('${safeKat}')">
+          <div class="kategori-tile-name">${kat}</div>
+          <div class="kategori-tile-sub">${jmlTrx} trx • ${formatRupiah(saldoKat)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function bukaLaporanKategori(namaKategori) {
+    bukaModalLaporan(namaKategori);
+  }
+
+  function bukaModalKelolaKategori() {
+    const sel = document.getElementById("kategoriLamaSelect");
+    sel.innerHTML = appState.setting.kategori.map(k => `<option value="${k}">${k}</option>`).join("");
+    document.getElementById("kategoriBaruInput").value = sel.value || "";
+    sel.onchange = () => {
+      document.getElementById("kategoriBaruInput").value = sel.value;
+    };
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("modalKelolaKategori")).show();
+  }
+
+  async function simpanNamaKategoriKeGAS() {
+    const oldName = document.getElementById("kategoriLamaSelect").value;
+    const newName = document.getElementById("kategoriBaruInput").value.trim();
+    if (!oldName || !newName) {
+      showToast("Nama kategori tidak boleh kosong.", "warning");
+      return;
+    }
+    const res = await callGAS("updateNamaKategori", { oldName, newName });
+    if (res && res.success !== false) {
+      applyServerResponse(res);
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalKelolaKategori")).hide();
+      showToast("Nama kategori diperbarui.", "success");
+    }
+  }
+
+  // =========================================================================
+  // SIMPAN NOMINAL IURAN (TETAP & BELUM TETAP) -> PERMANEN DI SERVER
+  // =========================================================================
   async function simpanNominalIuranKeGAS() {
     const valTetap = Number(document.getElementById("inputIuranTetap").value);
     const valBelumTetap = Number(document.getElementById("inputIuranBelumTetap").value);
@@ -851,6 +1011,9 @@
     }
   }
 
+  // =========================================================================
+  // LOGIN, KELUAR, & AKUN PENGURUS
+  // =========================================================================
   async function prosesLogin() {
     const email = document.getElementById("loginEmail").value.trim().toLowerCase();
     const pin = document.getElementById("loginPin").value.trim();
@@ -939,6 +1102,9 @@
     }
   }
 
+  // =========================================================================
+  // DATA WARGA & QR CODE
+  // =========================================================================
   function bukaModalDataWarga() {
     document.getElementById("editOldNoWarga").value = "";
     document.getElementById("wargaNoInput").value = "";
@@ -1220,28 +1386,42 @@
     area.classList.add("d-none");
   }
 
-  function bukaModalLaporan() {
+  function bukaModalLaporan(kategoriAwal = "ALL") {
+    const katSel = document.getElementById("filterKategoriLaporan");
+    katSel.innerHTML = `<option value="ALL">Semua Kategori</option>` +
+      appState.setting.kategori.map(k => `<option value="${k}">${k}</option>`).join("");
+    katSel.value = kategoriAwal || "ALL";
+    document.getElementById("filterJenisLaporan").value = "ALL";
+    document.getElementById("judulModalLaporan").textContent =
+      (kategoriAwal && kategoriAwal !== "ALL") ? `Laporan: ${kategoriAwal}` : "Laporan Publik Kas RT";
     renderLaporanLengkap();
     bootstrap.Modal.getOrCreateInstance(document.getElementById("modalLaporan")).show();
   }
 
   function renderLaporanLengkap() {
+    const filterJenis = document.getElementById("filterJenisLaporan").value;
+    const filterKat = document.getElementById("filterKategoriLaporan").value;
+
     let masuk = 0, keluar = 0;
-    appState.riwayat.forEach(t => {
+    const list = appState.riwayat
+      .filter(t => {
+        const matchJenis = filterJenis === "ALL" || t.jenis === filterJenis;
+        const matchKat = filterKat === "ALL" || String(t.kategori || "").toLowerCase() === String(filterKat).toLowerCase();
+        return matchJenis && matchKat;
+      })
+      .slice()
+      .reverse();
+
+    list.forEach(t => {
       if (t.jenis === "Masuk") masuk += Number(t.nominalAsli) || 0;
       else keluar += Number(t.nominalAsli) || 0;
     });
+
     document.getElementById("lapTotalMasuk").textContent = formatRupiah(masuk);
     document.getElementById("lapTotalKeluar").textContent = formatRupiah(keluar);
     document.getElementById("lapSaldoAkhir").textContent = formatRupiah(masuk - keluar);
 
-    const filter = document.getElementById("filterJenisLaporan").value;
     const box = document.getElementById("laporanLengkapContainer");
-    const list = appState.riwayat
-      .filter(t => filter === "ALL" || t.jenis === filter)
-      .slice()
-      .reverse();
-
     if (list.length === 0) {
       box.innerHTML = `<div class="text-center text-muted small py-3">Belum ada riwayat transaksi.</div>`;
       return;
