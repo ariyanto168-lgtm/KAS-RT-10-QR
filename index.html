@@ -102,24 +102,131 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 .qr-history-list li { padding: 8px 0; border-bottom: 1px dashed #ccc; font-size: 14px; display:flex; justify-content:space-between; align-items:center; }
 .qr-history-list li:last-child { border-bottom: none; }
 
-/* PRINT THERMAL 58 MM */
-.cetak-card { width: 52mm; margin: 0 auto 10px auto; padding: 5px 0; text-align: center; border-bottom: 2px dashed #000; box-sizing: border-box; }
-.cetak-card img { width: 34mm; height: 34mm; margin: 5px auto; display: block; border: none; }
-.c-nama { font-size: 13px; font-weight: bold; color: #000; margin-bottom: 1px; }
-.c-no { font-size: 11px; color: #000; font-weight: normal; margin-bottom: 2px; }
-.c-batas { font-size: 10px; font-weight: bold; margin-top: 6px; letter-spacing: -1px; }
+/* KONTROL & LAYOUT CETAK QR DINAMIS (THERMAL 58MM, A4, PDF, HEMAT) */
+.qr-control-card { background: #ffffff; padding: 14px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 14px; border: 1px solid #CFD8DC; }
+.qr-mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.qr-tab-btn { padding: 8px 6px; border: 1px solid #B0BEC5; background: #F5F7F8; color: #37474F; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+.qr-tab-btn.active { background: #2E7D32; color: #ffffff; border-color: #2E7D32; }
+.qr-range-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.qr-preset-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.qr-chip-btn { border: 1px solid #90CAF9; background: #E3F2FD; color: #1565C0; padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: bold; cursor: pointer; }
+.qr-chip-btn:active { transform: scale(0.96); }
+.qr-summary-bar { background: #F1F8E9; border: 1px solid #C5E1A5; color: #2E7D32; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+.cetak-container { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; box-sizing: border-box; }
+.cetak-card { background: #ffffff; border: 1px dashed #607D8B; border-radius: 6px; padding: 8px 6px; text-align: center; box-sizing: border-box; break-inside: avoid; page-break-inside: avoid; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+.cetak-card img { width: 92px; height: 92px; margin: 4px auto; display: block; object-fit: contain; }
+.c-nama { font-size: 12px; font-weight: bold; color: #000; line-height: 1.25; word-break: break-word; }
+.c-no { font-size: 11px; color: #222; font-weight: bold; margin-top: 1px; }
+.c-sub { font-size: 9px; color: #555; margin-top: 2px; }
+.c-batas { display: none; }
+
+/* Mode Thermal 58mm */
+.cetak-container.layout-thermal { display: flex; flex-direction: column; align-items: center; gap: 0; width: 58mm; max-width: 100%; margin: 0 auto; }
+.cetak-container.layout-thermal .cetak-card { width: 52mm; max-width: 100%; border: none; border-bottom: 1.5px dashed #000; border-radius: 0; padding: 5px 0 6px 0; }
+.cetak-container.layout-thermal .cetak-card img { width: 34mm; height: 34mm; margin: 4px auto; }
+.cetak-container.layout-thermal .c-nama { font-size: 12px; }
+.cetak-container.layout-thermal .c-no { font-size: 10.5px; }
+.cetak-container.layout-thermal .c-batas { display: block; font-size: 9px; font-weight: bold; margin-top: 4px; letter-spacing: -0.5px; }
+
+/* Mode A4 / PDF Grid (3-4 kolom rapi & hemat) */
+.cetak-container.layout-a4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cetak-container.layout-a4 .cetak-card { border: 1px solid #CFD8DC; padding: 6px 4px; }
+.cetak-container.layout-a4 .cetak-card img { width: 78px; height: 78px; margin: 3px auto; }
+
+/* Mode Kompak / Hemat (banyak per baris) */
+.cetak-container.layout-hemat { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 5px; }
+.cetak-container.layout-hemat .cetak-card { padding: 5px 4px; border: 1px solid #CFD8DC; }
+.cetak-container.layout-hemat .cetak-card img { width: 68px; height: 68px; margin: 2px auto; }
+.cetak-container.layout-hemat .c-nama { font-size: 10.5px; }
+.cetak-container.layout-hemat .c-no { font-size: 9.5px; }
 
 @media print {
-  @page { margin: 0; size: 58mm auto; }
-  body { background-color: white !important; margin: 0; padding: 0; color: #000 !important; visibility: hidden; }
+  body { background-color: #ffffff !important; margin: 0 !important; padding: 0 !important; color: #000 !important; visibility: hidden; }
   #viewCetakQR, #viewCetakQR * { visibility: visible; }
-  #viewCetakQR { position: absolute; left: 0; top: 0; width: 58mm; padding: 0 !important; margin: 0 !important; }
+  #viewCetakQR { position: static !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
   .no-print { display: none !important; }
-  .cetak-card { width: 52mm; margin: 0 auto; padding: 3mm 0 4mm 0; text-align: center; border-bottom: 2px dashed #000; page-break-after: always; page-break-inside: avoid; }
-  .cetak-card img { width: 34mm; height: 34mm; margin: 2mm auto; display: block; border: none; }
-  .c-nama { font-size: 13px; font-weight: bold; color: #000 !important; margin-bottom: 1px; }
-  .c-no { font-size: 11px; color: #000 !important; font-weight: normal; margin-bottom: 2px; }
-  .c-batas { font-size: 10px; font-weight: bold; margin-top: 4px; letter-spacing: -1px; }
+
+  body.print-layout-thermal .cetak-container,
+  .cetak-container.layout-thermal {
+    display: block !important;
+    width: 58mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.print-layout-thermal .cetak-card,
+  .cetak-container.layout-thermal .cetak-card {
+    width: 52mm !important;
+    margin: 0 auto !important;
+    padding: 2mm 0 3mm 0 !important;
+    border: none !important;
+    border-bottom: 1.5px dashed #000 !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  body.print-layout-thermal .cetak-card:last-child,
+  .cetak-container.layout-thermal .cetak-card:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+  body.print-layout-thermal .cetak-card img,
+  .cetak-container.layout-thermal .cetak-card img {
+    width: 34mm !important;
+    height: 34mm !important;
+    margin: 2mm auto !important;
+  }
+
+  body.print-layout-a4 .cetak-container,
+  .cetak-container.layout-a4 {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 3mm !important;
+    width: 100% !important;
+    padding: 2mm !important;
+  }
+  body.print-layout-a4 .cetak-card,
+  .cetak-container.layout-a4 .cetak-card {
+    border: 1px solid #90A4AE !important;
+    border-radius: 4px !important;
+    padding: 2.5mm 2mm !important;
+    page-break-after: auto !important;
+    break-after: auto !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  body.print-layout-a4 .cetak-card img,
+  .cetak-container.layout-a4 .cetak-card img {
+    width: 24mm !important;
+    height: 24mm !important;
+    margin: 1.5mm auto !important;
+  }
+
+  body.print-layout-hemat .cetak-container,
+  .cetak-container.layout-hemat {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 2mm !important;
+    width: 100% !important;
+    padding: 2mm !important;
+  }
+  body.print-layout-hemat .cetak-card,
+  .cetak-container.layout-hemat .cetak-card {
+    border: 1px solid #B0BEC5 !important;
+    border-radius: 3px !important;
+    padding: 2mm 1.5mm !important;
+    page-break-after: auto !important;
+    break-after: auto !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  body.print-layout-hemat .cetak-card img,
+  .cetak-container.layout-hemat .cetak-card img {
+    width: 20mm !important;
+    height: 20mm !important;
+    margin: 1mm auto !important;
+  }
 }
 </style>
 </head>
@@ -168,7 +275,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 <div class="header no-print">
   <img src="./logokasrtqr4.jpg" alt="Logo Kas RT" class="app-logo" onerror="this.style.display='none'">
   <h2 id="judulApp" style="margin:0;">Kas RT Mobile</h2>
-  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.3.2</div>
+  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.3.3</div>
   <div id="brandingFooter" style="font-size: 11px; color: #777; font-weight: bold; margin-top: 3px; letter-spacing: 0.5px; cursor: pointer;" onclick="klikBrandingPublik()">Powered By Ari GPM</div>
 </div>
 
@@ -304,7 +411,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
     <button class="btn-utama" onclick="bukaModalTambahWarga()">+ Tambah Warga Baru</button>
     <div id="tabelWargaContainer" style="overflow-x:auto;"></div>
   </div>
-  <button class="btn-utama" style="background:#00695C;" onclick="gantiView('cetakQR')">Cetak Semua QR Warga</button>
+  <button class="btn-utama" style="background:#00695C;" onclick="gantiView('cetakQR')">Cetak QR Warga (Dinamis / Semua)</button>
 </div>
 
 <!-- VIEW 6: LAPORAN PUBLIK -->
@@ -372,15 +479,60 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
   </div>
 </div>
 
-<!-- VIEW 11: CETAK QR -->
+<!-- VIEW 11: CETAK QR DINAMIS -->
 <div id="viewCetakQR" class="app-view" style="display:none;">
-  <button class="btn-utama btn-kembali no-print" onclick="gantiView('warga')">Kembali</button>
-  <button class="btn-utama no-print" style="background:#1565C0;" onclick="window.print()">Print Sekarang (Printer Thermal 58mm)</button>
-  <div class="cetak-container" id="cetakQRContainer"></div>
+  <button class="btn-utama btn-kembali no-print" onclick="keluarDariCetakQR()">Kembali</button>
+
+  <div class="qr-control-card no-print">
+    <h3 style="color:#2E7D32; font-size:15px; margin-bottom:8px;">🖨️ Cetak QR Dinamis (PDF / A4 / Thermal 58mm)</h3>
+
+    <div class="qr-mode-tabs">
+      <button type="button" id="qrTabSemua" class="qr-tab-btn active" onclick="setQrFilterMode('semua')">Semua Warga</button>
+      <button type="button" id="qrTabPersonil" class="qr-tab-btn" onclick="setQrFilterMode('personil')">Personil (1)</button>
+      <button type="button" id="qrTabRentang" class="qr-tab-btn" onclick="setQrFilterMode('rentang')">Rentang</button>
+    </div>
+
+    <div id="qrPanelPersonil" style="display:none;">
+      <label style="margin-top:4px;">Pilih Warga (Personil)</label>
+      <select id="qrSelectPersonil" onchange="renderCetakQR()">
+        <option value="">-- Pilih Warga --</option>
+      </select>
+    </div>
+
+    <div id="qrPanelRentang" style="display:none;">
+      <div class="qr-range-grid">
+        <div>
+          <label style="margin-top:4px;">Dari (No / Urutan)</label>
+          <input type="text" id="qrRangeDari" placeholder="Contoh: 1 atau 01" onkeyup="renderCetakQR()">
+        </div>
+        <div>
+          <label style="margin-top:4px;">Sampai (No / Urutan)</label>
+          <input type="text" id="qrRangeSampai" placeholder="Contoh: 10 atau 15" onkeyup="renderCetakQR()">
+        </div>
+      </div>
+      <div id="qrPresetChips" class="qr-preset-chips"></div>
+    </div>
+
+    <label style="margin-top:10px;">Format Kertas / Tata Letak</label>
+    <select id="qrLayoutSelect" onchange="terapkanLayoutCetakQR()">
+      <option value="auto">Otomatis (Rapi & Hemat)</option>
+      <option value="a4">A4 / PDF Grid (4 Kolom Hemat Kertas)</option>
+      <option value="hemat">Kompak / Super Hemat (Banyak per Baris)</option>
+      <option value="thermal">Thermal 58mm (Struk / Label)</option>
+    </select>
+
+    <div class="qr-summary-bar">
+      <span id="qrCountInfo">0 QR dipilih</span>
+      <span id="qrLayoutBadge" style="font-size:11px; color:#1565C0;">Mode: Otomatis</span>
+    </div>
+  </div>
+
+  <button type="button" class="btn-utama no-print" style="background:#1565C0; margin-bottom:12px;" onclick="eksekusiPrintQR()">Cetak / Simpan PDF Sekarang</button>
+  <div class="cetak-container layout-auto" id="cetakQRContainer"></div>
 </div>
 
 <script>
-const MASTER_VERSION = "1.3.2";
+const MASTER_VERSION = "1.3.3";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuLDvZXrAsP7GQ2gCW7cfafcWG0YElS140o2pZmuZl3VeV3QN-UhKAEUWd5pMT7ck5/exec";
 const PWA_INSTALLED_KEY = "kas_rt_pwa_installed";
 
@@ -608,6 +760,8 @@ let isPublicMode = false;
 let openedLoginFromPublic = false;
 let currentEditTrxId = null;
 let singlePrintNo = null;
+let qrFilterMode = "semua";
+let qrReturnView = "warga";
 
 function terapkanMasterVersionLock() {
   const verEl = document.getElementById('headerVersionInfo');
@@ -1000,7 +1154,7 @@ function gantiView(namaView) {
     else if(namaView === 'warga') renderWarga();
     else if(namaView === 'laporan') renderLaporan();
     else if(namaView === 'scanManual') renderScanManualList();
-    else if(namaView === 'cetakQR') renderCetakQR(singlePrintNo);
+    else if(namaView === 'cetakQR') initCetakQRView(singlePrintNo);
     else if(namaView === 'rekapLengkap') renderRekapLengkap();
 
     if(namaView !== 'cetakQR') singlePrintNo = null;
@@ -1453,8 +1607,16 @@ function tampilProfilWarga(no) {
 
 function cetakQRPerorangan() {
   singlePrintNo = currentProfilNo;
+  qrReturnView = 'profilScan';
   gantiView('cetakQR');
-  setTimeout(() => { window.print(); }, 300);
+  setTimeout(() => { eksekusiPrintQR(); }, 250);
+}
+
+function keluarDariCetakQR() {
+  document.body.classList.remove('print-layout-thermal', 'print-layout-a4', 'print-layout-hemat');
+  const dest = qrReturnView || 'warga';
+  qrReturnView = 'warga';
+  gantiView(dest);
 }
 
 function bayarKasDariProfil() { 
@@ -1969,14 +2131,178 @@ function filterCariManual() {
   document.getElementById('hasilCariManual').innerHTML = h;
 }
 
-function renderCetakQR(targetNo = null) {
-  let h = "";
-  let listWarga = globalData.warga || [];
-  
-  if (targetNo) {
-    listWarga = listWarga.filter(w => w.no.toString() === targetNo.toString());
+/* CETAK QR DINAMIS: PERSONIL / RENTANG / SEMUA + THERMAL 58MM / A4 / PDF / HEMAT */
+function initCetakQRView(presetTargetNo = null) {
+  const listWarga = Array.isArray(globalData.warga) ? globalData.warga : [];
+  const selPersonil = document.getElementById('qrSelectPersonil');
+  if (selPersonil) {
+    let opts = `<option value="">-- Pilih Warga --</option>`;
+    listWarga.forEach((w, i) => {
+      opts += `<option value="${escapeHTML(String(w.no))}">#${i + 1} | No. ${escapeHTML(String(w.no))} - ${escapeHTML(w.nama)}</option>`;
+    });
+    selPersonil.innerHTML = opts;
   }
 
+  renderPresetRentangChips(listWarga.length);
+
+  if (presetTargetNo) {
+    setQrFilterMode('personil', false);
+    if (selPersonil) selPersonil.value = String(presetTargetNo);
+  } else if (qrFilterMode === 'personil' && selPersonil && !selPersonil.value && listWarga.length > 0) {
+    selPersonil.value = String(listWarga[0].no);
+  }
+
+  terapkanLayoutCetakQR();
+  renderCetakQR();
+}
+
+function renderPresetRentangChips(totalWarga) {
+  const chipsEl = document.getElementById('qrPresetChips');
+  if (!chipsEl) return;
+  if (!totalWarga || totalWarga <= 0) {
+    chipsEl.innerHTML = "";
+    return;
+  }
+  const step = 10;
+  let html = "";
+  for (let start = 1; start <= totalWarga; start += step) {
+    const end = Math.min(totalWarga, start + step - 1);
+    html += `<button type="button" class="qr-chip-btn" onclick="terapkanPresetUrutan(${start}, ${end})">Urutan ${start}-${end}</button>`;
+  }
+  chipsEl.innerHTML = html;
+}
+
+function terapkanPresetUrutan(startIdx, endIdx) {
+  const inpDari = document.getElementById('qrRangeDari');
+  const inpSampai = document.getElementById('qrRangeSampai');
+  if (inpDari) inpDari.value = "#" + startIdx;
+  if (inpSampai) inpSampai.value = "#" + endIdx;
+  renderCetakQR();
+}
+
+function setQrFilterMode(mode, shouldRender = true) {
+  qrFilterMode = mode || "semua";
+  const tabSemua = document.getElementById('qrTabSemua');
+  const tabPersonil = document.getElementById('qrTabPersonil');
+  const tabRentang = document.getElementById('qrTabRentang');
+  if (tabSemua) tabSemua.classList.toggle('active', qrFilterMode === 'semua');
+  if (tabPersonil) tabPersonil.classList.toggle('active', qrFilterMode === 'personil');
+  if (tabRentang) tabRentang.classList.toggle('active', qrFilterMode === 'rentang');
+
+  const pPersonil = document.getElementById('qrPanelPersonil');
+  const pRentang = document.getElementById('qrPanelRentang');
+  if (pPersonil) pPersonil.style.display = qrFilterMode === 'personil' ? 'block' : 'none';
+  if (pRentang) pRentang.style.display = qrFilterMode === 'rentang' ? 'block' : 'none';
+
+  if (shouldRender) renderCetakQR();
+}
+
+function dapatkanLayoutAktifQR(jumlahItem) {
+  const selLayout = document.getElementById('qrLayoutSelect');
+  const chosen = selLayout ? selLayout.value : 'auto';
+  if (chosen !== 'auto') return chosen;
+  if (jumlahItem <= 1) return 'thermal';
+  if (jumlahItem >= 12) return 'hemat';
+  return 'a4';
+}
+
+function terapkanLayoutCetakQR() {
+  const container = document.getElementById('cetakQRContainer');
+  const badge = document.getElementById('qrLayoutBadge');
+  if (!container) return;
+
+  const listWarga = getFilteredQrWargaList();
+  const effectiveLayout = dapatkanLayoutAktifQR(listWarga.length);
+
+  container.classList.remove('layout-auto', 'layout-thermal', 'layout-a4', 'layout-hemat');
+  container.classList.add('layout-' + effectiveLayout);
+
+  document.body.classList.remove('print-layout-thermal', 'print-layout-a4', 'print-layout-hemat');
+  document.body.classList.add('print-layout-' + effectiveLayout);
+
+  const labelMap = {
+    thermal: "Thermal 58mm",
+    a4: "A4 / PDF Grid",
+    hemat: "Kompak / Hemat"
+  };
+  const chosenRaw = document.getElementById('qrLayoutSelect') ? document.getElementById('qrLayoutSelect').value : 'auto';
+  if (badge) {
+    badge.textContent = chosenRaw === 'auto'
+      ? `Otomatis (${labelMap[effectiveLayout] || 'A4 / PDF Grid'})`
+      : (labelMap[effectiveLayout] || effectiveLayout);
+  }
+}
+
+function matchRentangWarga(w, index1Based, totalCount, rawDari, rawSampai) {
+  const dari = (rawDari || "").trim();
+  const sampai = (rawSampai || "").trim();
+  if (!dari && !sampai) return true;
+
+  const isIndexDari = dari.startsWith("#");
+  const isIndexSampai = sampai.startsWith("#");
+
+  if (isIndexDari || isIndexSampai) {
+    const startNum = dari ? parseInt(dari.replace(/[^0-9]/g, ""), 10) : 1;
+    const endNum = sampai ? parseInt(sampai.replace(/[^0-9]/g, ""), 10) : totalCount;
+    const minI = Number.isFinite(startNum) && startNum > 0 ? startNum : 1;
+    const maxI = Number.isFinite(endNum) && endNum > 0 ? endNum : totalCount;
+    return index1Based >= Math.min(minI, maxI) && index1Based <= Math.max(minI, maxI);
+  }
+
+  const noStr = String(w.no || "").trim();
+  const noNum = parseInt(noStr.replace(/[^0-9]/g, ""), 10);
+  const dariNum = dari ? parseInt(dari.replace(/[^0-9]/g, ""), 10) : NaN;
+  const sampaiNum = sampai ? parseInt(sampai.replace(/[^0-9]/g, ""), 10) : NaN;
+
+  if (Number.isFinite(noNum) && (Number.isFinite(dariNum) || Number.isFinite(sampaiNum))) {
+    const lo = Number.isFinite(dariNum) ? dariNum : -Infinity;
+    const hi = Number.isFinite(sampaiNum) ? sampaiNum : Infinity;
+    return noNum >= Math.min(lo, hi) && noNum <= Math.max(lo, hi);
+  }
+
+  const noLower = noStr.toLowerCase();
+  const dLower = dari.toLowerCase();
+  const sLower = sampai.toLowerCase();
+  if (dLower && sLower) return noLower >= dLower && noLower <= sLower;
+  if (dLower) return noLower.includes(dLower) || noLower >= dLower;
+  if (sLower) return noLower.includes(sLower) || noLower <= sLower;
+  return true;
+}
+
+function getFilteredQrWargaList() {
+  const listWarga = Array.isArray(globalData.warga) ? globalData.warga : [];
+  if (qrFilterMode === 'personil') {
+    const sel = document.getElementById('qrSelectPersonil');
+    const targetVal = sel ? sel.value : "";
+    if (!targetVal) return [];
+    return listWarga.filter(w => String(w.no) === String(targetVal));
+  }
+  if (qrFilterMode === 'rentang') {
+    const dari = document.getElementById('qrRangeDari') ? document.getElementById('qrRangeDari').value : "";
+    const sampai = document.getElementById('qrRangeSampai') ? document.getElementById('qrRangeSampai').value : "";
+    return listWarga.filter((w, idx) => matchRentangWarga(w, idx + 1, listWarga.length, dari, sampai));
+  }
+  return listWarga;
+}
+
+function eksekusiPrintQR() {
+  const list = getFilteredQrWargaList();
+  if (!list || list.length === 0) {
+    return tampilNotifikasi("Pilih warga atau atur rentang QR terlebih dahulu sebelum mencetak.");
+  }
+  terapkanLayoutCetakQR();
+  window.print();
+}
+
+function renderCetakQR() {
+  const listWarga = getFilteredQrWargaList();
+  const countInfo = document.getElementById('qrCountInfo');
+  if (countInfo) {
+    countInfo.textContent = `${listWarga.length} QR dipilih`;
+  }
+  terapkanLayoutCetakQR();
+
+  let h = "";
   if (listWarga.length > 0) {
     listWarga.forEach(w => {
       let qrUrl = "https://quickchart.io/qr?text=" + encodeURIComponent(w.no) + "&size=150";
@@ -1984,10 +2310,12 @@ function renderCetakQR(targetNo = null) {
               <div class="c-nama">${escapeHTML(w.nama)}</div>
               <div class="c-no">No. ${escapeHTML(w.no)}</div>
               <img src="${qrUrl}" alt="QR">
-              <div style="font-size:9px; margin-top:2px;">Scan untuk Cek Kas</div>
+              <div class="c-sub">Scan Cek Kas</div>
               <div class="c-batas">- - - - - - - - - - - - - - - - - - -</div>
             </div>`;
     });
+  } else {
+    h = `<div style="grid-column:1/-1; text-align:center; padding:18px; color:#777; font-size:12px; background:#fff; border-radius:8px;">Tidak ada warga sesuai filter/rentang yang dipilih.</div>`;
   }
   document.getElementById('cetakQRContainer').innerHTML = h;
 }
