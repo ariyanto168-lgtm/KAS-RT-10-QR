@@ -11,17 +11,17 @@
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
 <style>
-body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 15px; }
-.header { text-align: center; color: #2E7D32; margin-bottom: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.app-logo { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin-bottom: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); border: 2px solid #2E7D32; }
-.header-version { font-size: 11px; color: #666; font-weight: bold; margin-top: 2px; letter-spacing: 1px; cursor: pointer; user-select: none; padding: 2px 8px; border-radius: 999px; transition: background-color 0.15s, color 0.15s; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 12px; }
+.header { text-align: center; color: #2E7D32; margin-bottom: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.app-logo { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; margin-bottom: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); border: 2px solid #2E7D32; }
+.header-version { font-size: 11px; color: #666; font-weight: bold; margin-top: 1px; letter-spacing: 1px; cursor: pointer; user-select: none; padding: 2px 8px; border-radius: 999px; transition: background-color 0.15s, color 0.15s; }
 .header-version:active { background-color: #E8F5E9; color: #2E7D32; }
-.card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 15px; }
-.saldo-box { text-align: center; background: #E3F2FD; border: 1px solid #BBDEFB; }
-h2, h3, h4 { margin: 0 0 10px 0; }
-.saldo-text { font-size: 26px; font-weight: bold; color: #1565C0; margin-top: 5px; }
-.flex-container { display: flex; justify-content: space-between; gap: 10px; }
-.box { flex: 1; text-align: center; padding: 12px; border-radius: 8px; font-size: 14px; }
+.card { background: white; padding: 14px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 12px; }
+.saldo-box { text-align: center; background: #E3F2FD; border: 1px solid #BBDEFB; padding: 11px 12px; margin-bottom: 10px; }
+h2, h3, h4 { margin: 0 0 8px 0; }
+.saldo-text { font-size: 23px; font-weight: bold; color: #1565C0; margin-top: 2px; }
+.flex-container { display: flex; justify-content: space-between; gap: 8px; }
+.box { flex: 1; text-align: center; padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.35; }
 .masuk { background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9;}
 .keluar { background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2;}
 .menu-box { flex: 1; text-align: center; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; border: 1px solid; transition: transform 0.1s; }
@@ -33,26 +33,36 @@ h2, h3, h4 { margin: 0 0 10px 0; }
 table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
 th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; }
 th { background-color: #f5f5f5; color: #333333; }
-.btn-utama { background: #2E7D32; color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-bottom: 15px; transition: 0.2s;}
+.btn-utama { background: #2E7D32; color: white; border: none; padding: 11px; width: 100%; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; margin-bottom: 12px; transition: 0.2s;}
 .btn-utama:active { transform: scale(0.98); }
 .btn-utama:disabled { opacity: 0.6; cursor: not-allowed; }
 .btn-whatsapp { background: #25D366; color: white; }
-.btn-kembali { background: #546E7A; margin-bottom: 15px; }
-.btn-lihat-semua { background: #1565C0; margin-bottom: 15px; }
+.btn-kembali { background: #546E7A; margin-bottom: 12px; }
+.btn-lihat-semua { background: #1565C0; margin-bottom: 12px; }
 .btn-aksi-sm { border: none; padding: 6px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; color: white; margin: 2px 2px 2px 0; display: inline-block; text-align: center; min-width: 45px; }
 .btn-edit-sm { background: #FF9800; }
 .btn-qr-sm { background: #673AB7; }
 .btn-del-sm { background: #C62828; }
 label { font-size: 13px; font-weight: bold; color: #555; display: block; margin-top: 10px; margin-bottom: 5px; text-align: left; }
 input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
-.auth-container { max-width: 300px; margin: 40px auto; text-align: center; }
+.auth-container { max-width: 310px; margin: 30px auto; text-align: center; }
 .link-lupa { font-size: 12px; color: #1565C0; cursor: pointer; text-decoration: underline; display: inline-block; margin-bottom: 15px; font-weight: bold; margin-top: 5px; }
 .restore-status-pill { font-size: 11px; color: #1565C0; background: #E3F2FD; border: 1px solid #BBDEFB; border-radius: 6px; padding: 6px 8px; margin-bottom: 10px; display: none; text-align: left; }
+
+/* SECURE PRO ANTI-PHISHING */
+.antiphishing-box { background: #F4FBF6; border: 1px solid #A5D6A7; border-left: 4px solid #2E7D32; border-radius: 8px; padding: 8px 10px; margin-top: 8px; margin-bottom: 10px; text-align: left; font-size: 11px; color: #1B5E20; }
+.antiphishing-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: bold; }
+.antiphishing-phrase { display: inline-block; background: #2E7D32; color: #ffffff; padding: 2px 7px; border-radius: 999px; font-size: 10px; letter-spacing: 0.5px; margin-top: 4px; font-weight: bold; }
+.antiphishing-meta { font-size: 10px; color: #37474F; margin-top: 4px; line-height: 1.3; word-break: break-all; }
+.antiphishing-alert { background: #FFEBEE; border-color: #EF9A9A; border-left-color: #C62828; color: #B71C1C; }
+.antiphishing-alert .antiphishing-phrase { background: #C62828; }
+.security-strip { background: #E8F5E9; border: 1px solid #C8E6C9; padding: 7px 10px; border-radius: 8px; margin-bottom: 10px; font-size: 11px; color: #1B5E20; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+
 #loaderOverlay { position: fixed; top:0; left:0; width:100%; height: 100%; background: rgba(255,255,255,0.9); z-index: 9999; display: none; justify-content: center; align-items: center; flex-direction: column; }
 .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #2E7D32; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-/* KELOMPOK WARGA TETAP & TIDAK TETAP */
+/* KELOMPOK WARGA TETAP & BELUM TETAP */
 .warga-group-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
 .warga-group-btn { padding: 9px 8px; border: 1px solid #90CAF9; background: #F5F9FF; color: #1565C0; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.15s; }
 .warga-group-btn.active { background: #1565C0; color: #ffffff; border-color: #1565C0; }
@@ -90,15 +100,20 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 .pwa-btn-install:active { transform: scale(0.95); }
 .pwa-btn-close { background: #ECEFF1; color: #546E7A; border: none; width: 26px; height: 26px; border-radius: 50%; font-size: 13px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
-/* GRID KATEGORI 2 KOLOM */
-.kat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
-.kat-card { border-radius: 8px; padding: 12px 10px; text-align: center; border: 1px solid; cursor: pointer; transition: transform 0.1s; display: flex; flex-direction: column; justify-content: space-between; min-height: 92px; box-sizing: border-box; }
+/* GRID KATEGORI 2 KOLOM KOMPAK */
+.kat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+.kat-card { border-radius: 8px; padding: 8px 9px; text-align: center; border: 1px solid; cursor: pointer; transition: transform 0.1s; display: flex; flex-direction: column; justify-content: center; min-height: 62px; box-sizing: border-box; }
 .kat-card:active { transform: scale(0.97); }
-.kat-detail-box { grid-column: 1 / -1; background: white; padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 12px; margin-top: -2px; margin-bottom: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+.kat-detail-box { grid-column: 1 / -1; background: white; padding: 10px 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 12px; margin-top: 0; margin-bottom: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+
+/* SWITCH DINAMIS LAMAN PUBLIK */
+.publik-view-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #E0E7EC; padding: 4px; border-radius: 9px; margin-bottom: 10px; }
+.publik-tab-btn { border: none; background: transparent; color: #455A64; padding: 7px 8px; border-radius: 7px; font-size: 12px; font-weight: bold; cursor: pointer; transition: all 0.15s; }
+.publik-tab-btn.active { background: #2E7D32; color: #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,0.14); }
 
 /* DAFTAR WARGA PUBLIK */
-.warga-publik-card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 15px; border: 1px solid #BBDEFB; }
-.warga-publik-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 8px; border-bottom: 1px solid #eee; cursor: pointer; border-radius: 6px; transition: background-color 0.12s; }
+.warga-publik-card { background: white; padding: 12px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 10px; border: 1px solid #BBDEFB; }
+.warga-publik-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 6px; border-bottom: 1px solid #eee; cursor: pointer; border-radius: 6px; transition: background-color 0.12s; }
 .warga-publik-row:last-child { border-bottom: none; }
 .warga-publik-row:active { background-color: #E3F2FD; }
 
@@ -318,7 +333,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
           <label id="modalLabel3" style="font-size:12px; margin-bottom:3px;"></label>
           <select id="modalSelect3" style="padding:8px;">
             <option value="tetap">Warga Tetap</option>
-            <option value="tidak_tetap">Warga Tidak Tetap</option>
+            <option value="tidak_tetap">Warga Belum Tetap</option>
           </select>
         </div>
       </div>
@@ -332,16 +347,24 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 
 <div class="header no-print">
   <img src="./logokasrtqr4.jpg" alt="Logo Kas RT" class="app-logo" onerror="this.style.display='none'">
-  <h2 id="judulApp" style="margin:0;">Kas RT Mobile</h2>
-  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.3.8</div>
-  <div id="brandingFooter" style="font-size: 11px; color: #777; font-weight: bold; margin-top: 3px; letter-spacing: 0.5px; cursor: pointer;" onclick="klikBrandingPublik()">Powered By Ari GPM</div>
+  <h2 id="judulApp" style="margin:0; font-size:19px;">Kas RT Mobile</h2>
+  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.4.0</div>
+  <div id="brandingFooter" style="font-size: 10px; color: #777; font-weight: bold; margin-top: 1px; letter-spacing: 0.5px; cursor: pointer;" onclick="klikBrandingPublik()">Powered By Ari GPM</div>
 </div>
 
 <!-- VIEW 1: LOGIN -->
 <div id="viewLogin" class="app-view card auth-container no-print" style="display:block;">
   <h3 style="color: #555;">Sistem Pengurus RT</h3>
+  <div id="antiPhishingLoginBox" class="antiphishing-box">
+    <div class="antiphishing-top">
+      <span>🛡️ Secure Pro Anti-Phishing</span>
+      <span id="antiPhishingOriginBadge" style="font-size:10px; color:#2E7D32;">ORIGIN VERIFIED</span>
+    </div>
+    <div id="antiPhishingPhraseBadge" class="antiphishing-phrase">Kode Keamanan: Menunggu Email</div>
+    <div id="antiPhishingMetaText" class="antiphishing-meta">Pastikan kode anti-phishing & domain sesuai akun resmi RT sebelum memasukkan PIN.</div>
+  </div>
   <label>Email Terdaftar</label>
-  <input type="email" id="inputLoginEmail" placeholder="admin@rt.com" autocomplete="off" onchange="autoPulihkanDariEmailTerdaftar()" onblur="autoPulihkanDariEmailTerdaftar()">
+  <input type="email" id="inputLoginEmail" placeholder="admin@rt.com" autocomplete="off" oninput="perbaruiAntiPhishingLogin()" onchange="autoPulihkanDariEmailTerdaftar()" onblur="autoPulihkanDariEmailTerdaftar()">
   <div id="restoreEmailStatus" class="restore-status-pill"></div>
   <label>PIN Rahasia</label>
   <input type="password" id="inputLoginPin" placeholder=". ." style="text-align: center; letter-spacing: 5px; font-size: 18px;" autocomplete="off">
@@ -354,7 +377,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 <!-- VIEW 2: LUPA PIN -->
 <div id="viewLupaPin" class="app-view card auth-container no-print" style="display:none;">
   <h3 style="color: #1565C0;">Pemulihan PIN & Data</h3>
-  <input type="email" id="inputLupaEmail" placeholder="Contoh: admin@rt.com" style="margin-bottom: 15px;" autocomplete="off" onchange="autoPulihkanDariEmailTerdaftar(this.value)">
+  <input type="email" id="inputLupaEmail" placeholder="Contoh: admin@rt.com" style="margin-bottom: 15px;" autocomplete="off" oninput="perbaruiAntiPhishingLogin(this.value)" onchange="autoPulihkanDariEmailTerdaftar(this.value)">
   <button class="btn-utama" id="btnKirimOTP" style="background: #1565C0;" onclick="kirimOTPLupaPin()">Kirim Kode OTP</button>
   <button class="btn-utama btn-kembali" onclick="gantiView('login')">Batal</button>
 </div>
@@ -373,9 +396,13 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 
 <!-- VIEW 4: DASHBOARD -->
 <div id="viewDashboard" class="app-view no-print" style="display:none;">
-  <div style="background: #E8F5E9; padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 12px; color: #2E7D32; display: flex; justify-content: space-between; align-items: center;">
+  <div style="background: #E8F5E9; padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 12px; color: #2E7D32; display: flex; justify-content: space-between; align-items: center;">
     <span>Akun: <b id="lblAkunAktif">-</b></span>
     <button onclick="prosesLogout()" style="background: #C62828; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer;">Keluar</button>
+  </div>
+  <div class="security-strip">
+    <span>🛡️ Anti-Phishing: <b id="lblDashAntiPhishing">-</b></span>
+    <span id="lblDashOriginStatus" style="font-size:10px; font-weight:bold; color:#1565C0;">SECURE PRO ACTIVE</span>
   </div>
   
   <div class="flex-container card" style="padding: 10px;">
@@ -468,7 +495,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
     <h3>Manajemen Data Warga</h3>
     <div class="warga-group-tabs">
       <button type="button" id="tabWargaTetap" class="warga-group-btn active" onclick="pilihKelompokWargaView('tetap')">Warga Tetap (<span id="countWargaTetap">0</span>)</button>
-      <button type="button" id="tabWargaTidakTetap" class="warga-group-btn tidak-tetap" onclick="pilihKelompokWargaView('tidak_tetap')">Warga Tidak Tetap (<span id="countWargaTidakTetap">0</span>)</button>
+      <button type="button" id="tabWargaTidakTetap" class="warga-group-btn tidak-tetap" onclick="pilihKelompokWargaView('tidak_tetap')">Warga Belum Tetap (<span id="countWargaTidakTetap">0</span>)</button>
     </div>
     <button class="btn-utama" id="btnTambahWargaAktif" onclick="bukaModalTambahWarga()">+ Tambah Warga Tetap</button>
     <div id="tabelWargaContainer" style="overflow-x:auto;"></div>
@@ -601,13 +628,14 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 </div>
 
 <script>
-const MASTER_VERSION = "1.3.8";
+const MASTER_VERSION = "1.4.0";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuLDvZXrAsP7GQ2gCW7cfafcWG0YElS140o2pZmuZl3VeV3QN-UhKAEUWd5pMT7ck5/exec";
 const PWA_INSTALLED_KEY = "kas_rt_pwa_installed";
 const WARGA_KELOMPOK_MAP_KEY = "kas_rt_warga_kelompok_map";
 const ACCOUNT_DATA_PREFIX = "kas_rt_data_account_";
+const SECURITY_ATTEMPT_KEY = "kas_rt_secure_pro_attempts";
 
-/* MODE KEAMANAN: ANTI-DOUBLE INPUT & ANTI-ERROR */
+/* MODE KEAMANAN: ANTI-DOUBLE INPUT, ANTI-PHISHING & ANTI-ERROR */
 let isSubmittingTrx = false;
 let trxSubmitLockUntil = 0;
 let lastTrxFingerprint = "";
@@ -616,6 +644,7 @@ let isModalBusy = false;
 const inflightActions = new Set();
 let activeWargaKelompok = "tetap";
 let lastAutoRestoredEmail = "";
+let publikActiveTab = "kategori";
 
 function safeStorageGet(key, fallback = null) {
   try {
@@ -636,6 +665,110 @@ function safeStorageRemove(key) {
   try {
     localStorage.removeItem(key);
   } catch (e) {}
+}
+
+/* SECURE PRO ANTI-PHISHING ENGINE */
+function cekKeamananOriginHalaman() {
+  const proto = String(window.location.protocol || "").toLowerCase();
+  const host = String(window.location.hostname || "").toLowerCase();
+  const isSecureContext = Boolean(window.isSecureContext) || proto === "https:" || host === "localhost" || host === "127.0.0.1";
+  const isIframe = window.self !== window.top;
+  return {
+    isSecureContext: isSecureContext,
+    isIframe: isIframe,
+    hostLabel: host || proto || "local-app"
+  };
+}
+
+function hitungKodeAntiPhishing(email) {
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  const originInfo = cekKeamananOriginHalaman();
+  const seed = `${cleanEmail}|${originInfo.hostLabel}|${MASTER_VERSION}|KAS_RT_SECURE_PRO`;
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < seed.length; i++) {
+    const ch = seed.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 = ((h2 << 5) + h2 + ch + i) >>> 0;
+  }
+  const kataSandi = ["GARUDA", "BENTENG", "PRISAI", "MAHKOTA", "CAHAYA", "SAMUDRA", "SATRIA", "PUSAKA"];
+  const kata = kataSandi[h1 % kataSandi.length];
+  const sandiAngka = String(h2 % 9000 + 1000);
+  const sidikJari = (h1.toString(16).toUpperCase().padStart(8, "0")).slice(0, 6);
+  return {
+    phrase: `${kata}-${sandiAngka}`,
+    fingerprint: sidikJari,
+    originInfo: originInfo
+  };
+}
+
+function perbaruiAntiPhishingLogin(overrideEmail = null) {
+  const inp = document.getElementById('inputLoginEmail');
+  const rawVal = overrideEmail !== null ? overrideEmail : (inp ? inp.value : '');
+  const email = String(rawVal || '').trim().toLowerCase();
+  const box = document.getElementById('antiPhishingLoginBox');
+  const originBadge = document.getElementById('antiPhishingOriginBadge');
+  const phraseBadge = document.getElementById('antiPhishingPhraseBadge');
+  const metaText = document.getElementById('antiPhishingMetaText');
+  if (!box || !originBadge || !phraseBadge || !metaText) return;
+
+  const info = hitungKodeAntiPhishing(email || "guest@kasrt.local");
+  const isSuspicious = !info.originInfo.isSecureContext || info.originInfo.isIframe;
+  box.classList.toggle('antiphishing-alert', isSuspicious);
+
+  if (isSuspicious) {
+    originBadge.textContent = info.originInfo.isIframe ? "IFRAME WARNING" : "UNSECURE ORIGIN";
+    originBadge.style.color = "#C62828";
+  } else {
+    originBadge.textContent = "SECURE PRO";
+    originBadge.style.color = "#2E7D32";
+  }
+
+  if (!email || !email.includes('@')) {
+    phraseBadge.textContent = "Anti-Phishing: Masukkan Email Akun";
+    metaText.textContent = `Host: ${info.originInfo.hostLabel} • Sidik Jari: ${info.fingerprint}`;
+  } else {
+    phraseBadge.textContent = `Anti-Phishing: ${info.phrase} #${info.fingerprint}`;
+    metaText.textContent = `Akun: ${email} • Host: ${info.originInfo.hostLabel}`;
+  }
+
+  perbaruiAntiPhishingDashboard(email);
+}
+
+function perbaruiAntiPhishingDashboard(emailOverride = null) {
+  const activeEm = String(emailOverride || currentUserEmail || safeStorageGet('kas_rt_admin_email') || '').trim().toLowerCase();
+  const dashPhraseEl = document.getElementById('lblDashAntiPhishing');
+  const dashOriginEl = document.getElementById('lblDashOriginStatus');
+  if (!dashPhraseEl || !dashOriginEl) return;
+
+  if (!activeEm) {
+    dashPhraseEl.textContent = "Aktif";
+    return;
+  }
+  const info = hitungKodeAntiPhishing(activeEm);
+  dashPhraseEl.textContent = `${info.phrase} (#${info.fingerprint})`;
+  dashOriginEl.textContent = info.originInfo.isIframe ? "IFRAME ALERT" : "VERIFIED ORIGIN";
+  dashOriginEl.style.color = info.originInfo.isIframe ? "#C62828" : "#1565C0";
+}
+
+function getAttemptState() {
+  try {
+    const parsed = JSON.parse(safeStorageGet(SECURITY_ATTEMPT_KEY, '{"count":0,"lockUntil":0}'));
+    return {
+      count: Number(parsed && parsed.count) || 0,
+      lockUntil: Number(parsed && parsed.lockUntil) || 0
+    };
+  } catch (e) {
+    return { count: 0, lockUntil: 0 };
+  }
+}
+
+function setAttemptState(state) {
+  safeStorageSet(SECURITY_ATTEMPT_KEY, JSON.stringify({
+    count: Number(state.count) || 0,
+    lockUntil: Number(state.lockUntil) || 0
+  }));
 }
 
 function getAccountStorageKey(email) {
@@ -690,6 +823,8 @@ function autoPulihkanDariEmailTerdaftar(overrideEmail = null, silent = false) {
   const inpLogin = document.getElementById('inputLoginEmail');
   const rawEmail = overrideEmail !== null ? overrideEmail : (inpLogin ? inpLogin.value : '');
   const email = String(rawEmail || '').trim().toLowerCase();
+
+  perbaruiAntiPhishingLogin(email);
 
   if (!email || !email.includes('@')) {
     if (!silent) setRestoreStatusBanner('');
@@ -747,7 +882,7 @@ function autoPulihkanDariEmailTerdaftar(overrideEmail = null, silent = false) {
 
 function normalizeKelompokWarga(raw) {
   const s = String(raw || "").trim().toLowerCase().replace(/[\s-]+/g, "_");
-  if (s === "tidak_tetap" || s === "tidaktetap" || s === "kontrak" || s === "sementara" || s === "kost" || s === "kos") {
+  if (s === "tidak_tetap" || s === "tidaktetap" || s === "belum_tetap" || s === "belumtetap" || s === "kontrak" || s === "sementara" || s === "kost" || s === "kos") {
     return "tidak_tetap";
   }
   return "tetap";
@@ -784,13 +919,13 @@ function getKelompokWarga(wargaObj) {
 }
 
 function labelKelompokWarga(kelompok) {
-  return normalizeKelompokWarga(kelompok) === "tidak_tetap" ? "Warga Tidak Tetap" : "Warga Tetap";
+  return normalizeKelompokWarga(kelompok) === "tidak_tetap" ? "Warga Belum Tetap" : "Warga Tetap";
 }
 
 function badgeKelompokWargaHTML(kelompok) {
   const norm = normalizeKelompokWarga(kelompok);
   if (norm === "tidak_tetap") {
-    return `<span class="badge-warga-tidak-tetap">Warga Tidak Tetap</span>`;
+    return `<span class="badge-warga-tidak-tetap">Warga Belum Tetap</span>`;
   }
   return `<span class="badge-warga-tetap">Warga Tetap</span>`;
 }
@@ -1013,13 +1148,16 @@ function terapkanMasterVersionLock() {
   if (verEl) {
     verEl.textContent = "Versi " + MASTER_VERSION;
   }
+  perbaruiAntiPhishingLogin();
 }
 
 function buildApiUrl(funcName, param = null) {
+  const originInfo = cekKeamananOriginHalaman();
   return SCRIPT_URL
     + "?mode=api"
     + "&fn=" + encodeURIComponent(funcName)
     + "&v=" + encodeURIComponent(MASTER_VERSION)
+    + "&sec=" + encodeURIComponent(originInfo.hostLabel)
     + (param ? "&data=" + encodeURIComponent(JSON.stringify(param)) : "")
     + "&_t=" + Date.now();
 }
@@ -1063,6 +1201,7 @@ function klikNomorVersi() {
     if (savedEmail && inpEmail && !inpEmail.value) {
       inpEmail.value = savedEmail;
     }
+    perbaruiAntiPhishingLogin(inpEmail ? inpEmail.value : '');
     if (inpEmail && inpEmail.value.trim()) {
       autoPulihkanDariEmailTerdaftar(inpEmail.value.trim(), true);
     }
@@ -1185,6 +1324,7 @@ window.addEventListener('DOMContentLoaded', () => {
     currentUserEmail = savedAdminEmail;
     sessionStorage.setItem('kas_rt_admin_session_active', '1');
     document.getElementById('lblAkunAktif').innerText = escapeHTML(savedAdminEmail);
+    perbaruiAntiPhishingDashboard(savedAdminEmail);
     const snap = muatSnapshotAkunEmail(savedAdminEmail);
     if (snap) globalData = snap;
 
@@ -1477,25 +1617,44 @@ function callServer(funcName, param, callback, opts = {}) {
 }
 
 function prosesLogin() {
+  const attempt = getAttemptState();
+  const nowTs = Date.now();
+  if (attempt.lockUntil > nowTs) {
+    const sisaDetik = Math.ceil((attempt.lockUntil - nowTs) / 1000);
+    return tampilNotifikasi(`Proteksi Anti-Brute-Force aktif. Tunggu ${sisaDetik} detik sebelum mencoba masuk kembali.`, "Keamanan Akun");
+  }
+
+  const originInfo = cekKeamananOriginHalaman();
+  if (originInfo.isIframe) {
+    return tampilNotifikasi("Peringatan Anti-Phishing: Halaman login terdeteksi berjalan di dalam iframe. Buka langsung di browser resmi.", "Peringatan Keamanan");
+  }
+
   let email = document.getElementById('inputLoginEmail').value.trim();
   let pin = document.getElementById('inputLoginPin').value.trim();
   if(!email || !pin) return tampilNotifikasi("Email dan PIN wajib diisi!");
   if(!email.includes("@")) return tampilNotifikasi("Format email tidak valid!");
+
+  perbaruiAntiPhishingLogin(email);
 
   if (!navigator.onLine) {
     let savedEmail = safeStorageGet('kas_rt_admin_email');
     let savedPin = safeStorageGet('kas_rt_admin_pin');
     
     if (savedEmail && savedPin && email.toLowerCase() === savedEmail.toLowerCase() && pin === savedPin) {
+      setAttemptState({ count: 0, lockUntil: 0 });
       currentUserEmail = email;
       sessionStorage.setItem('kas_rt_admin_session_active', '1');
       openedLoginFromPublic = false;
       setModePublikUI(false);
       document.getElementById('lblAkunAktif').innerText = escapeHTML(email);
+      perbaruiAntiPhishingDashboard(email);
       const snap = muatSnapshotAkunEmail(email);
       if (snap) globalData = snap;
       gantiView('dashboard');
     } else {
+      const nextCount = attempt.count + 1;
+      const lockMs = nextCount >= 3 ? Math.min(nextCount * 10000, 60000) : 0;
+      setAttemptState({ count: nextCount, lockUntil: lockMs ? Date.now() + lockMs : 0 });
       tampilNotifikasi("Gagal Login Offline: Email/PIN tidak cocok atau belum pernah login online sebelumnya.");
     }
     return;
@@ -1505,6 +1664,7 @@ function prosesLogin() {
   callServer("cekLogin", {email: email, pin: pin}, function(res) {
     setButtonBusy('btnProsesLogin', false);
     if(res && res.success) {
+      setAttemptState({ count: 0, lockUntil: 0 });
       currentUserEmail = email;
       sessionStorage.setItem('kas_rt_admin_session_active', '1');
       openedLoginFromPublic = false;
@@ -1515,8 +1675,14 @@ function prosesLogin() {
       safeStorageSet('kas_rt_admin_pin', pin);
       setRestoreStatusBanner('');
       document.getElementById('lblAkunAktif').innerText = escapeHTML(email);
+      perbaruiAntiPhishingDashboard(email);
       loadAppData(email);
-    } else { tampilNotifikasi(res && res.msg ? res.msg : "Gagal: Email atau PIN salah!"); }
+    } else {
+      const nextCount = attempt.count + 1;
+      const lockMs = nextCount >= 3 ? Math.min(nextCount * 10000, 60000) : 0;
+      setAttemptState({ count: nextCount, lockUntil: lockMs ? Date.now() + lockMs : 0 });
+      tampilNotifikasi(res && res.msg ? res.msg : "Gagal: Email atau PIN salah!");
+    }
   }, {
     requireOnline: true,
     loaderText: "Memverifikasi & Memulihkan Data...",
@@ -1563,6 +1729,7 @@ function dapatkanDaftarKategoriUnik() {
 }
 
 function renderDashboard() {
+  perbaruiAntiPhishingDashboard();
   let inTotal = 0, outTotal = 0;
   if(globalData.riwayat && Array.isArray(globalData.riwayat)) {
     globalData.riwayat.forEach(r => {
@@ -1631,6 +1798,7 @@ function prosesGantiEmailPIN() {
       safeStorageSet('kas_rt_admin_pin', pn);
       simpanSnapshotAkunEmail(em, globalData);
       document.getElementById('lblAkunAktif').innerText = escapeHTML(em);
+      perbaruiAntiPhishingDashboard(em);
       document.getElementById('inputGantiEmail').value = "";
       document.getElementById('inputGantiPin').value = "";
       tampilNotifikasi("Akun diperbarui & data diikat ke email " + em + "!");
@@ -2222,8 +2390,12 @@ function bayarKasDariProfil() {
 
 function toggleKategori(id) {
   let el = document.getElementById(id);
-  if(el.style.display === 'none') el.style.display = 'block';
-  else el.style.display = 'none';
+  if (!el) return;
+  const isOpen = el.style.display !== 'none';
+  document.querySelectorAll('.kat-detail-box').forEach(box => {
+    if (box.id !== id) box.style.display = 'none';
+  });
+  el.style.display = isOpen ? 'none' : 'block';
 }
 
 function bukaFormEditTrx(id) {
@@ -2401,19 +2573,31 @@ function filterWargaLaporan() {
   resDiv.style.display = 'block';
 }
 
+function switchPublikTab(tabName) {
+  publikActiveTab = tabName === 'warga' ? 'warga' : 'kategori';
+  const secKat = document.getElementById('publikSectionKategori');
+  const secWarga = document.getElementById('publikSectionWarga');
+  const btnKat = document.getElementById('btnTabPublikKategori');
+  const btnWarga = document.getElementById('btnTabPublikWarga');
+
+  if (secKat) secKat.style.display = publikActiveTab === 'kategori' ? 'block' : 'none';
+  if (secWarga) secWarga.style.display = publikActiveTab === 'warga' ? 'block' : 'none';
+  if (btnKat) btnKat.classList.toggle('active', publikActiveTab === 'kategori');
+  if (btnWarga) btnWarga.classList.toggle('active', publikActiveTab === 'warga');
+}
+
 function renderDaftarWargaPublikHTML() {
   let listWarga = Array.isArray(globalData.warga) ? globalData.warga : [];
   let h = `<div class="warga-publik-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-      <h3 style="color:#1565C0; margin:0; font-size:15px;">Data Warga & History Pembayaran</h3>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+      <h3 style="color:#1565C0; margin:0; font-size:14px;">Warga & Riwayat Bayar</h3>
       <span style="font-size:11px; color:#555; font-weight:bold;">${listWarga.length} Warga</span>
     </div>
-    <div style="font-size:11px; color:#666; margin-bottom:10px;">Klik nama atau nomor rumah warga untuk melihat riwayat pembayaran.</div>
-    <input type="text" id="filterWargaPublikInput" placeholder="Cari nama atau no rumah warga..." onkeyup="filterDaftarWargaPublik()" style="font-size:13px; padding:9px 10px; margin-bottom:10px; border:1px solid #90CAF9; border-radius:8px; background:#F8FBFF;">
-    <div id="daftarWargaPublikList" style="max-height:300px; overflow-y:auto;">`;
+    <input type="text" id="filterWargaPublikInput" placeholder="Cari nama atau no rumah..." onkeyup="filterDaftarWargaPublik()" style="font-size:12px; padding:7px 9px; margin-bottom:8px; border:1px solid #90CAF9; border-radius:7px; background:#F8FBFF;">
+    <div id="daftarWargaPublikList" style="max-height:220px; overflow-y:auto;">`;
 
   if (listWarga.length === 0) {
-    h += `<div style="padding:12px; text-align:center; color:#888; font-size:12px;">Belum ada data warga.</div>`;
+    h += `<div style="padding:10px; text-align:center; color:#888; font-size:12px;">Belum ada data warga.</div>`;
   } else {
     listWarga.forEach(w => {
       const stBln = dapatkanStatusBulanIuranWarga(w.no);
@@ -2427,18 +2611,18 @@ function renderDaftarWargaPublikHTML() {
         });
       }
       let statusSingkat = listBulan.length > 0
-        ? `<span style="color:#2E7D32; font-weight:bold; font-size:11px;">✓ ${escapeHTML(listBulan[listBulan.length - 1])}</span>`
-        : `<span style="color:#C62828; font-weight:bold; font-size:11px;">Belum Bayar</span>`;
+        ? `<span style="color:#2E7D32; font-weight:bold; font-size:10px;">✓ ${escapeHTML(listBulan[listBulan.length - 1])}</span>`
+        : `<span style="color:#C62828; font-weight:bold; font-size:10px;">Belum Bayar</span>`;
       let klpBadge = badgeKelompokWargaHTML(getKelompokWarga(w));
 
       h += `<div class="warga-publik-row" data-search="${escapeHTML((w.no + ' ' + w.nama + ' ' + labelKelompokWarga(getKelompokWarga(w))).toLowerCase())}" onclick="tampilProfilWarga('${escapeHTML(w.no)}')">
         <div style="min-width:0; flex:1;">
-          <div style="font-size:13px; font-weight:bold; color:#222;">No. ${escapeHTML(w.no)} — ${escapeHTML(w.nama)}</div>
-          <div style="margin-top:2px;">${statusSingkat} ${klpBadge}</div>
+          <div style="font-size:12px; font-weight:bold; color:#222;">No. ${escapeHTML(w.no)} — ${escapeHTML(w.nama)}</div>
+          <div style="margin-top:1px;">${statusSingkat} ${klpBadge}</div>
         </div>
         <div style="text-align:right; flex-shrink:0;">
-          <div style="font-size:12px; font-weight:bold; color:#1565C0;">Rp ${totalBayarWarga.toLocaleString('id-ID')}</div>
-          <div style="font-size:10px; color:#00695C; font-weight:bold; margin-top:2px;">Lihat History ›</div>
+          <div style="font-size:11px; font-weight:bold; color:#1565C0;">Rp ${totalBayarWarga.toLocaleString('id-ID')}</div>
+          <div style="font-size:10px; color:#00695C; font-weight:bold;">Detail ›</div>
         </div>
       </div>`;
     });
@@ -2501,12 +2685,22 @@ function renderLaporan() {
   }
 
   let saldo = inTot - outTot;
+  const totalWargaCount = Array.isArray(globalData.warga) ? globalData.warga.length : 0;
 
-  let h = `<div class="card saldo-box" style="margin-bottom:15px;"><h3 style="color: #555; font-size: 14px;">Total Saldo Kas RT</h3><div class="saldo-text">Rp ${saldo.toLocaleString('id-ID')}</div></div>
-    <div class="flex-container card" style="padding: 10px; margin-bottom:15px;">
-      <div class="box masuk"><b>Total Masuk</b><br><span>Rp ${inTot.toLocaleString('id-ID')}</span></div>
-      <div class="box keluar"><b>Total Keluar</b><br><span>Rp ${outTot.toLocaleString('id-ID')}</span></div>
+  let h = `<div class="card saldo-box"><div style="font-size:12px; color:#555; font-weight:bold;">Total Saldo Kas RT</div><div class="saldo-text">Rp ${saldo.toLocaleString('id-ID')}</div></div>
+    <div class="flex-container card" style="padding: 8px; margin-bottom:10px;">
+      <div class="box masuk"><b>Masuk</b><br><span>Rp ${inTot.toLocaleString('id-ID')}</span></div>
+      <div class="box keluar"><b>Keluar</b><br><span>Rp ${outTot.toLocaleString('id-ID')}</span></div>
     </div>`;
+
+  if (isPublicMode) {
+    h += `<div class="publik-view-tabs">
+      <button type="button" id="btnTabPublikKategori" class="publik-tab-btn ${publikActiveTab === 'kategori' ? 'active' : ''}" onclick="switchPublikTab('kategori')">Kategori (${allKats.length})</button>
+      <button type="button" id="btnTabPublikWarga" class="publik-tab-btn ${publikActiveTab === 'warga' ? 'active' : ''}" onclick="switchPublikTab('warga')">Warga (${totalWargaCount})</button>
+    </div>`;
+  }
+
+  let katSectionHtml = `<div class="kat-grid">`;
 
   const colorPalette = [
     { bg: '#E8F5E9', border: '#C8E6C9', text: '#2E7D32' },
@@ -2519,8 +2713,6 @@ function renderLaporan() {
     { bg: '#EFEBE9', border: '#D7CCC8', text: '#4E342E' }
   ];
 
-  h += `<div class="kat-grid">`;
-
   allKats.forEach((k, idx) => {
     let items = katRiwayat[k] || [];
     let mNom = katMasuk[k] || 0;
@@ -2528,75 +2720,78 @@ function renderLaporan() {
     let catId = "det-kat-" + k.replace(/[^a-zA-Z0-9]+/g, '-');
     let col = colorPalette[idx % colorPalette.length];
     let kSafe = k.replace(/'/g, "\\'");
-    let btnEditKat = isPublicMode ? "" : `<button class="btn-aksi-sm btn-edit-sm" onclick="event.stopPropagation(); bukaModalEditKategori('${escapeHTML(kSafe)}')" style="padding:1px 5px; font-size:9px; margin-top:3px;">✏️ Edit</button>`;
+    let btnEditKat = isPublicMode ? "" : `<button class="btn-aksi-sm btn-edit-sm" onclick="event.stopPropagation(); bukaModalEditKategori('${escapeHTML(kSafe)}')" style="padding:1px 5px; font-size:9px; margin-top:2px;">✏️ Edit</button>`;
 
     let nominalRingkas = "";
     if (mNom > 0 && kNom > 0) {
       nominalRingkas = `
-        <div style="font-size:11px; font-weight:bold; color:#2E7D32; margin-top:4px;">Masuk: Rp ${mNom.toLocaleString('id-ID')}</div>
-        <div style="font-size:11px; font-weight:bold; color:#C62828; margin-top:2px;">Keluar: Rp ${kNom.toLocaleString('id-ID')}</div>`;
+        <div style="font-size:10px; font-weight:bold; color:#2E7D32; margin-top:2px;">M: Rp ${mNom.toLocaleString('id-ID')}</div>
+        <div style="font-size:10px; font-weight:bold; color:#C62828;">K: Rp ${kNom.toLocaleString('id-ID')}</div>`;
     } else if (kNom > 0) {
       nominalRingkas = `
-        <div style="font-weight:bold; font-size:14px; color:#C62828; margin-top:5px;">Rp ${kNom.toLocaleString('id-ID')}</div>
-        <div style="font-size:10px; color:#C62828; margin-top:2px;">Keluar</div>`;
+        <div style="font-weight:bold; font-size:13px; color:#C62828; margin-top:2px;">Rp ${kNom.toLocaleString('id-ID')}</div>
+        <div style="font-size:9px; color:#C62828;">Keluar</div>`;
     } else {
       nominalRingkas = `
-        <div style="font-weight:bold; font-size:14px; margin-top:5px;">Rp ${mNom.toLocaleString('id-ID')}</div>
-        <div style="font-size:10px; opacity:0.8; margin-top:2px;">Masuk</div>`;
+        <div style="font-weight:bold; font-size:13px; margin-top:2px;">Rp ${mNom.toLocaleString('id-ID')}</div>
+        <div style="font-size:9px; opacity:0.8;">Masuk</div>`;
     }
 
-    h += `<div class="kat-card" style="background:${col.bg}; border-color:${col.border}; color:${col.text};" onclick="toggleKategori('${catId}')">
-            <div style="font-weight:bold; font-size:13px; line-height:1.2;">${escapeHTML(k)}</div>
-            <div>${btnEditKat}</div>
+    katSectionHtml += `<div class="kat-card" style="background:${col.bg}; border-color:${col.border}; color:${col.text};" onclick="toggleKategori('${catId}')">
+            <div style="font-weight:bold; font-size:11px; line-height:1.15;">${escapeHTML(k)}</div>
+            ${btnEditKat ? `<div>${btnEditKat}</div>` : ''}
             ${nominalRingkas}
           </div>
           <div id="${catId}" class="kat-detail-box" style="display:none;">
-            <div style="font-weight:bold; color:${col.text}; margin-bottom:8px; border-bottom:1px solid #eee; padding-bottom:4px; font-size:13px;">Rincian Transaksi: ${escapeHTML(k)}</div>`;
+            <div style="font-weight:bold; color:${col.text}; margin-bottom:6px; border-bottom:1px solid #eee; padding-bottom:4px; font-size:12px;">Rincian: ${escapeHTML(k)}</div>`;
 
     if(k.toLowerCase().includes("iuran bulanan") || k.toLowerCase().includes("bulanan")) {
-      h += `<div style="margin-bottom:12px; background:#fff; padding:10px; border-radius:8px; border:1px solid #C8E6C9;">
+      katSectionHtml += `<div style="margin-bottom:8px; background:#fff; padding:8px; border-radius:7px; border:1px solid #C8E6C9;">
               <label style="margin-top:0; color:#2E7D32; font-size:11px;">🔍 Cari Status Bayar Per Warga:</label>
-              <input type="text" id="cariWargaLaporan" placeholder="Ketik nama atau no rumah..." onkeyup="filterWargaLaporan()" style="font-size:12px; padding:8px; margin-top:4px; border:1px solid #4CAF50; border-radius:6px; background:white;">
-              <div id="hasilCariWargaLaporan" style="max-height:160px; overflow-y:auto; margin-top:5px; border-top:1px dashed #ccc; display:none; background:#fafafa; border-radius:4px;"></div>
+              <input type="text" id="cariWargaLaporan" placeholder="Ketik nama atau no rumah..." onkeyup="filterWargaLaporan()" style="font-size:12px; padding:6px 8px; margin-top:3px; border:1px solid #4CAF50; border-radius:6px; background:white;">
+              <div id="hasilCariWargaLaporan" style="max-height:140px; overflow-y:auto; margin-top:4px; border-top:1px dashed #ccc; display:none; background:#fafafa; border-radius:4px;"></div>
             </div>`;
     }
 
     if(items.length === 0) {
-      h += `<div style="color:#888;">Belum ada riwayat transaksi.</div>`;
+      katSectionHtml += `<div style="color:#888; font-size:11px;">Belum ada riwayat transaksi.</div>`;
     } else {
       items.slice().reverse().forEach(r => { 
         let color = r.jenis === 'Keluar' ? '#C62828' : '#2E7D32';
         let labelJenis = r.jenis === 'Keluar' ? 'Keluar' : 'Masuk';
         let keyId = r.baris || r.id;
         let btnAdmin = isPublicMode ? "" : `
-          <div style="margin-top:6px; text-align:right;">
+          <div style="margin-top:4px; text-align:right;">
             <button class="btn-aksi-sm btn-edit-sm" onclick="bukaFormEditTrx('${escapeHTML(keyId)}')">Edit</button>
             <button class="btn-aksi-sm btn-del-sm" onclick="hapusTrx('${escapeHTML(keyId)}')">Hapus</button>
           </div>
         `;
-        h += `<div style="padding:8px 0; border-bottom:1px dashed #ddd; text-align:left;">
-                <div style="display:flex; justify-content:space-between; gap:8px;">
+        katSectionHtml += `<div style="padding:6px 0; border-bottom:1px dashed #ddd; text-align:left; font-size:11px;">
+                <div style="display:flex; justify-content:space-between; gap:6px;">
                   <span><b>${escapeHTML(r.tanggal)}</b> [${labelJenis}] ${r.warga ? `(${escapeHTML(r.warga)})` : ''}</span>
                   <span style="color:${color}; font-weight:bold; white-space:nowrap;">Rp ${(Math.abs(Number(r.nominalAsli))||0).toLocaleString('id-ID')}</span>
                 </div>
-                ${r.uraian ? `<div style="color:#666; margin-top:3px;">Ket: ${escapeHTML(r.uraian)}</div>` : ''}
+                ${r.uraian ? `<div style="color:#666; margin-top:2px;">Ket: ${escapeHTML(r.uraian)}</div>` : ''}
                 ${btnAdmin}
               </div>`; 
       });
     }
-    h += `</div>`;
+    katSectionHtml += `</div>`;
   });
 
-  h += `</div>`;
+  katSectionHtml += `</div>`;
 
   if (isPublicMode) {
-    h += renderDaftarWargaPublikHTML();
+    h += `<div id="publikSectionKategori" style="display:${publikActiveTab === 'kategori' ? 'block' : 'none'};">${katSectionHtml}</div>`;
+    h += `<div id="publikSectionWarga" style="display:${publikActiveTab === 'warga' ? 'block' : 'none'};">${renderDaftarWargaPublikHTML()}</div>`;
+  } else {
+    h += katSectionHtml;
   }
 
-  h += `<button class="btn-utama" style="background:#00796B; margin-top:10px;" onclick="downloadBackupGoogleSheet()">📊 Backup Database Kas (Format Google Sheet)</button>`;
+  h += `<button class="btn-utama" style="background:#00796B; margin-top:4px; padding:9px; font-size:12px;" onclick="downloadBackupGoogleSheet()">📊 Backup Database Kas (Format Google Sheet)</button>`;
 
   if(!isPublicMode) {
-    h += `<button class="btn-utama btn-whatsapp" onclick="shareLaporanWA()" style="margin-top:10px;">📱 Bagikan Laporan & Link Publik Ke WhatsApp</button>`;
+    h += `<button class="btn-utama btn-whatsapp" onclick="shareLaporanWA()" style="margin-top:4px;">📱 Bagikan Laporan & Link Publik Ke WhatsApp</button>`;
   }
 
   document.getElementById('laporanContainer').innerHTML = h;
@@ -2660,7 +2855,7 @@ function pilihKelompokWargaView(kelompok) {
   if (btnTidakTetap) btnTidakTetap.classList.toggle('active', activeWargaKelompok === 'tidak_tetap');
   if (btnTambah) {
     btnTambah.textContent = activeWargaKelompok === 'tidak_tetap'
-      ? '+ Tambah Warga Tidak Tetap'
+      ? '+ Tambah Warga Belum Tetap'
       : '+ Tambah Warga Tetap';
   }
   renderWarga();
@@ -2683,7 +2878,7 @@ function renderWarga() {
   if (btnTidakTetap) btnTidakTetap.classList.toggle('active', activeWargaKelompok === 'tidak_tetap');
   if (btnTambah) {
     btnTambah.textContent = activeWargaKelompok === 'tidak_tetap'
-      ? '+ Tambah Warga Tidak Tetap'
+      ? '+ Tambah Warga Belum Tetap'
       : '+ Tambah Warga Tetap';
   }
 
@@ -3070,11 +3265,13 @@ function verifikasiDanResetPIN() {
   }, r => {
     setButtonBusy('btnSimpanPINBaru', false);
     if(r && r.success) {
+      setAttemptState({ count: 0, lockUntil: 0 });
       currentUserEmail = email;
       safeStorageSet('kas_rt_admin_email', email);
       safeStorageSet('kas_rt_admin_pin', pinBaru);
       document.getElementById('inputLoginEmail').value = email;
       document.getElementById('inputLoginPin').value = "";
+      perbaruiAntiPhishingLogin(email);
       resetTargetEmail = "";
       loadAppData(email);
       tampilNotifikasi("PIN berhasil diganti dan database untuk " + email + " sudah dipulihkan!");
