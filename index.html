@@ -47,6 +47,7 @@ label { font-size: 13px; font-weight: bold; color: #555; display: block; margin-
 input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
 .auth-container { max-width: 300px; margin: 40px auto; text-align: center; }
 .link-lupa { font-size: 12px; color: #1565C0; cursor: pointer; text-decoration: underline; display: inline-block; margin-bottom: 15px; font-weight: bold; margin-top: 5px; }
+.restore-status-pill { font-size: 11px; color: #1565C0; background: #E3F2FD; border: 1px solid #BBDEFB; border-radius: 6px; padding: 6px 8px; margin-bottom: 10px; display: none; text-align: left; }
 #loaderOverlay { position: fixed; top:0; left:0; width:100%; height: 100%; background: rgba(255,255,255,0.9); z-index: 9999; display: none; justify-content: center; align-items: center; flex-direction: column; }
 .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #2E7D32; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
@@ -146,7 +147,6 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 .c-sub { font-size: 9px; color: #555; margin-top: 2px; }
 .c-batas { display: none; }
 
-/* Mode Thermal 58mm: QR proporsional (tidak full lebar kertas) & jarak antar QR rapat/presisi */
 .cetak-container.layout-thermal { display: flex; flex-direction: column; align-items: center; gap: 0; width: 48mm; max-width: 100%; margin: 0 auto; }
 .cetak-container.layout-thermal .cetak-card { width: 44mm; max-width: 100%; border: none; border-bottom: 1px dashed #000; border-radius: 0; padding: 2mm 0 2mm 0; }
 .cetak-container.layout-thermal .cetak-card:last-child { border-bottom: none; padding-bottom: 1mm; }
@@ -154,14 +154,11 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 .cetak-container.layout-thermal .c-nama { font-size: 10.5px; line-height: 1.15; }
 .cetak-container.layout-thermal .c-no { font-size: 9.5px; line-height: 1.15; margin-top: 0.5px; }
 .cetak-container.layout-thermal .c-sub { font-size: 8px; line-height: 1.1; margin-top: 1px; }
-.c-batas { display: none; }
 
-/* Mode A4 / PDF Grid (4 kolom rapi & hemat) */
 .cetak-container.layout-a4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .cetak-container.layout-a4 .cetak-card { border: 1px solid #CFD8DC; padding: 6px 4px; }
 .cetak-container.layout-a4 .cetak-card img { width: 78px; height: 78px; margin: 3px auto; }
 
-/* Mode Kompak / Hemat (banyak per baris) */
 .cetak-container.layout-hemat { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 5px; }
 .cetak-container.layout-hemat .cetak-card { padding: 5px 4px; border: 1px solid #CFD8DC; }
 .cetak-container.layout-hemat .cetak-card img { width: 68px; height: 68px; margin: 2px auto; }
@@ -336,27 +333,28 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 <div class="header no-print">
   <img src="./logokasrtqr4.jpg" alt="Logo Kas RT" class="app-logo" onerror="this.style.display='none'">
   <h2 id="judulApp" style="margin:0;">Kas RT Mobile</h2>
-  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.3.7</div>
+  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.3.8</div>
   <div id="brandingFooter" style="font-size: 11px; color: #777; font-weight: bold; margin-top: 3px; letter-spacing: 0.5px; cursor: pointer;" onclick="klikBrandingPublik()">Powered By Ari GPM</div>
 </div>
 
 <!-- VIEW 1: LOGIN -->
 <div id="viewLogin" class="app-view card auth-container no-print" style="display:block;">
   <h3 style="color: #555;">Sistem Pengurus RT</h3>
-  <label>Email Pengurus</label>
-  <input type="email" id="inputLoginEmail" placeholder="admin@rt.com" autocomplete="off">
+  <label>Email Terdaftar</label>
+  <input type="email" id="inputLoginEmail" placeholder="admin@rt.com" autocomplete="off" onchange="autoPulihkanDariEmailTerdaftar()" onblur="autoPulihkanDariEmailTerdaftar()">
+  <div id="restoreEmailStatus" class="restore-status-pill"></div>
   <label>PIN Rahasia</label>
   <input type="password" id="inputLoginPin" placeholder=". ." style="text-align: center; letter-spacing: 5px; font-size: 18px;" autocomplete="off">
   <div style="text-align: right;"><span class="link-lupa" onclick="gantiView('lupaPin')">Lupa PIN?</span></div>
-  <button class="btn-utama" id="btnProsesLogin" onclick="prosesLogin()">Masuk Ke Sistem</button>
+  <button class="btn-utama" id="btnProsesLogin" onclick="prosesLogin()">Masuk & Pulihkan Data</button>
   <button type="button" id="btnInstallAppLogin" class="btn-utama" style="display:none; background:#1565C0;" onclick="installPWA()">Install Aplikasi</button>
   <button type="button" class="btn-utama btn-kembali" id="btnBatalLoginPublik" style="display:none; background:#00695C;" onclick="kembaliKeLaporanPublik()">Kembali ke Laporan Publik</button>
 </div>
 
 <!-- VIEW 2: LUPA PIN -->
 <div id="viewLupaPin" class="app-view card auth-container no-print" style="display:none;">
-  <h3 style="color: #1565C0;">Pemulihan PIN</h3>
-  <input type="email" id="inputLupaEmail" placeholder="Contoh: admin@rt.com" style="margin-bottom: 15px;" autocomplete="off">
+  <h3 style="color: #1565C0;">Pemulihan PIN & Data</h3>
+  <input type="email" id="inputLupaEmail" placeholder="Contoh: admin@rt.com" style="margin-bottom: 15px;" autocomplete="off" onchange="autoPulihkanDariEmailTerdaftar(this.value)">
   <button class="btn-utama" id="btnKirimOTP" style="background: #1565C0;" onclick="kirimOTPLupaPin()">Kirim Kode OTP</button>
   <button class="btn-utama btn-kembali" onclick="gantiView('login')">Batal</button>
 </div>
@@ -369,7 +367,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
   <input type="text" inputmode="numeric" id="inputOTP" placeholder="...." style="text-align: center; letter-spacing: 5px; font-size: 18px; margin-bottom: 15px;" autocomplete="off">
   <label>Buat PIN Baru (min. 4 karakter)</label>
   <input type="password" id="inputPinBaru" placeholder=". ." style="text-align: center; letter-spacing: 5px; font-size: 18px; margin-bottom: 15px;" autocomplete="off">
-  <button class="btn-utama" id="btnSimpanPINBaru" style="background: #FF9800;" onclick="verifikasiDanResetPIN()">Simpan PIN Baru</button>
+  <button class="btn-utama" id="btnSimpanPINBaru" style="background: #FF9800;" onclick="verifikasiDanResetPIN()">Simpan PIN & Pulihkan Data</button>
   <button class="btn-utama btn-kembali" onclick="gantiView('login')">Batal</button>
 </div>
 
@@ -430,7 +428,6 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
         </div>
       </div>
       
-      <!-- MODE PENCARIAN WARGA / INPUT TEKS BEBAS -->
       <label>Warga Terkait (Cari / Teks Bebas)</label>
       <div id="boxSearchWargaContainer" style="position:relative;">
         <input type="text" id="inputWargaSearch" placeholder="Ketik nama, no rumah, atau teks bebas..." onkeyup="filterInputWargaTrx()" onfocus="filterInputWargaTrx()" autocomplete="off">
@@ -604,10 +601,11 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 </div>
 
 <script>
-const MASTER_VERSION = "1.3.7";
+const MASTER_VERSION = "1.3.8";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuLDvZXrAsP7GQ2gCW7cfafcWG0YElS140o2pZmuZl3VeV3QN-UhKAEUWd5pMT7ck5/exec";
 const PWA_INSTALLED_KEY = "kas_rt_pwa_installed";
 const WARGA_KELOMPOK_MAP_KEY = "kas_rt_warga_kelompok_map";
+const ACCOUNT_DATA_PREFIX = "kas_rt_data_account_";
 
 /* MODE KEAMANAN: ANTI-DOUBLE INPUT & ANTI-ERROR */
 let isSubmittingTrx = false;
@@ -617,6 +615,7 @@ let lastTrxFingerprintTime = 0;
 let isModalBusy = false;
 const inflightActions = new Set();
 let activeWargaKelompok = "tetap";
+let lastAutoRestoredEmail = "";
 
 function safeStorageGet(key, fallback = null) {
   try {
@@ -637,6 +636,113 @@ function safeStorageRemove(key) {
   try {
     localStorage.removeItem(key);
   } catch (e) {}
+}
+
+function getAccountStorageKey(email) {
+  const clean = String(email || "").trim().toLowerCase();
+  return clean ? ACCOUNT_DATA_PREFIX + clean : "";
+}
+
+function simpanSnapshotAkunEmail(email, dataObj) {
+  const accKey = getAccountStorageKey(email || currentUserEmail || safeStorageGet('kas_rt_admin_email'));
+  const serialized = JSON.stringify(dataObj);
+  safeStorageSet('kas_rt_data', serialized);
+  if (accKey) {
+    safeStorageSet(accKey, serialized);
+  }
+}
+
+function muatSnapshotAkunEmail(email) {
+  const accKey = getAccountStorageKey(email);
+  if (accKey) {
+    const rawAcc = safeStorageGet(accKey);
+    if (rawAcc) {
+      try {
+        return normalisasiDataServer(JSON.parse(rawAcc));
+      } catch (e) {}
+    }
+  }
+  const rawMain = safeStorageGet('kas_rt_data');
+  if (rawMain) {
+    try {
+      return normalisasiDataServer(JSON.parse(rawMain));
+    } catch (e) {}
+  }
+  return null;
+}
+
+function setRestoreStatusBanner(msg, isSuccess = false) {
+  const el = document.getElementById('restoreEmailStatus');
+  if (!el) return;
+  if (!msg) {
+    el.style.display = 'none';
+    el.textContent = '';
+    return;
+  }
+  el.style.display = 'block';
+  el.style.background = isSuccess ? '#E8F5E9' : '#E3F2FD';
+  el.style.borderColor = isSuccess ? '#A5D6A7' : '#BBDEFB';
+  el.style.color = isSuccess ? '#1B5E20' : '#1565C0';
+  el.textContent = msg;
+}
+
+function autoPulihkanDariEmailTerdaftar(overrideEmail = null, silent = false) {
+  const inpLogin = document.getElementById('inputLoginEmail');
+  const rawEmail = overrideEmail !== null ? overrideEmail : (inpLogin ? inpLogin.value : '');
+  const email = String(rawEmail || '').trim().toLowerCase();
+
+  if (!email || !email.includes('@')) {
+    if (!silent) setRestoreStatusBanner('');
+    return;
+  }
+
+  const localSnap = muatSnapshotAkunEmail(email);
+  if (localSnap && (localSnap.warga.length > 0 || localSnap.riwayat.length > 0)) {
+    globalData = localSnap;
+    safeStorageSet('kas_rt_data', JSON.stringify(globalData));
+    if (!silent) {
+      setRestoreStatusBanner(`Data lokal untuk ${email} siap (${globalData.warga.length} warga, ${globalData.riwayat.length} transaksi). Menyinkronkan server...`, true);
+    }
+  }
+
+  if (!navigator.onLine) {
+    if (!silent && (!localSnap || (localSnap.warga.length === 0 && localSnap.riwayat.length === 0))) {
+      setRestoreStatusBanner('Mode offline: hubungkan internet untuk memulihkan database dari server.');
+    }
+    return;
+  }
+
+  if (silent && lastAutoRestoredEmail === email) return;
+  lastAutoRestoredEmail = email;
+
+  if (!silent) {
+    setRestoreStatusBanner(`Memulihkan database untuk akun ${email}...`);
+  }
+
+  fetch(buildApiUrl("getAppData", { email: email }))
+    .then(res => res.json())
+    .then(data => {
+      if (data && typeof data === 'object' && !data.error) {
+        globalData = normalisasiDataServer(data);
+        simpanSnapshotAkunEmail(email, globalData);
+        if (globalData.setting && globalData.setting.iuran) {
+          const inpIuran = document.getElementById('settingNominalIuran');
+          if (inpIuran) inpIuran.value = globalData.setting.iuran;
+        }
+        if (!silent) {
+          setRestoreStatusBanner(`Database ${email} berhasil dipulihkan (${globalData.warga.length} warga, ${globalData.riwayat.length} transaksi).`, true);
+        }
+        const dashEl = document.getElementById('viewDashboard');
+        if (dashEl && dashEl.style.display !== 'none') {
+          renderDashboard();
+        }
+      }
+    })
+    .catch(() => {
+      if (!silent) {
+        setRestoreStatusBanner('Gagal sinkronisasi otomatis, menggunakan cache lokal jika tersedia.');
+      }
+    });
 }
 
 function normalizeKelompokWarga(raw) {
@@ -953,8 +1059,12 @@ function klikNomorVersi() {
     const btnBatalPub = document.getElementById('btnBatalLoginPublik');
     if (btnBatalPub) btnBatalPub.style.display = openedLoginFromPublic ? 'block' : 'none';
     const savedEmail = safeStorageGet('kas_rt_admin_email');
-    if (savedEmail && !document.getElementById('inputLoginEmail').value) {
-      document.getElementById('inputLoginEmail').value = savedEmail;
+    const inpEmail = document.getElementById('inputLoginEmail');
+    if (savedEmail && inpEmail && !inpEmail.value) {
+      inpEmail.value = savedEmail;
+    }
+    if (inpEmail && inpEmail.value.trim()) {
+      autoPulihkanDariEmailTerdaftar(inpEmail.value.trim(), true);
     }
     document.getElementById('inputLoginPin').value = "";
     gantiView('login');
@@ -985,6 +1095,8 @@ function bersihkanCacheLokalData() {
   safeStorageRemove('kas_rt_offline_queue');
   safeStorageRemove('kas_rt_last_view');
   safeStorageRemove(WARGA_KELOMPOK_MAP_KEY);
+  const accKey = getAccountStorageKey(currentUserEmail || safeStorageGet('kas_rt_admin_email'));
+  if (accKey) safeStorageRemove(accKey);
   globalData = getEmptyData();
 }
 
@@ -1032,7 +1144,7 @@ function sinkronkanPublikKeLaman() {
     .then(data => {
       if (data && typeof data === 'object' && !data.error) {
         globalData = normalisasiDataServer(data);
-        safeStorageSet('kas_rt_data', JSON.stringify(globalData));
+        simpanSnapshotAkunEmail(safeStorageGet('kas_rt_admin_email'), globalData);
         if (isPublicMode) {
           setModePublikUI(true);
           const lapEl = document.getElementById('viewLaporan');
@@ -1073,14 +1185,16 @@ window.addEventListener('DOMContentLoaded', () => {
     currentUserEmail = savedAdminEmail;
     sessionStorage.setItem('kas_rt_admin_session_active', '1');
     document.getElementById('lblAkunAktif').innerText = escapeHTML(savedAdminEmail);
+    const snap = muatSnapshotAkunEmail(savedAdminEmail);
+    if (snap) globalData = snap;
 
     if (!navigator.onLine) {
       gantiView(savedLastView && savedLastView !== 'login' ? savedLastView : 'dashboard');
     } else {
-      callServer("getAppData", null, function(data) {
+      callServer("getAppData", { email: savedAdminEmail }, function(data) {
         if (data && typeof data === 'object' && !data.error) {
           globalData = normalisasiDataServer(data);
-          safeStorageSet('kas_rt_data', JSON.stringify(globalData));
+          simpanSnapshotAkunEmail(savedAdminEmail, globalData);
           if (globalData.setting && globalData.setting.iuran) {
             document.getElementById('settingNominalIuran').value = globalData.setting.iuran;
           }
@@ -1100,16 +1214,18 @@ window.addEventListener('hashchange', () => {
   }
 });
 
-// SINKRONISASI SILUMAN SAAT KONEKSI TERSEDIA KEMBALI
 window.addEventListener('online', () => {
   if (isPublicMode || cekApakahLamanPublik()) {
     sinkronkanPublikKeLaman();
   } else {
+    const activeEmail = currentUserEmail || safeStorageGet('kas_rt_admin_email');
+    if (activeEmail) {
+      autoPulihkanDariEmailTerdaftar(activeEmail, true);
+    }
     sinkronkanDataOffline();
   }
 });
 
-// TUTUP POPUP PENCARIAN WARGA JIKA KLIK DI LUAR BOX
 document.addEventListener('click', function(e) {
   let container = document.getElementById('boxSearchWargaContainer');
   if(container && !container.contains(e.target)) {
@@ -1188,12 +1304,13 @@ function sinkronkanDataOffline() {
       if (latestQueue.length > 0) {
         sinkronkanDataOffline();
       } else {
-        fetch(buildApiUrl("getAppData"))
+        const activeEmail = currentUserEmail || safeStorageGet('kas_rt_admin_email');
+        fetch(buildApiUrl("getAppData", activeEmail ? { email: activeEmail } : null))
           .then(r => r.json())
           .then(d => {
             if(d && typeof d === 'object' && !d.error) {
               globalData = normalisasiDataServer(d);
-              safeStorageSet('kas_rt_data', JSON.stringify(globalData));
+              simpanSnapshotAkunEmail(activeEmail, globalData);
               renderDashboard();
             }
           }).catch(()=>{});
@@ -1339,7 +1456,7 @@ function callServer(funcName, param, callback, opts = {}) {
     if(data && typeof data === 'object' && !data.error) {
       if(funcName === "getAppData" || Array.isArray(data.warga)) {
         globalData = normalisasiDataServer(data);
-        safeStorageSet('kas_rt_data', JSON.stringify(globalData));
+        simpanSnapshotAkunEmail(currentUserEmail || safeStorageGet('kas_rt_admin_email'), globalData);
       }
     }
     if(callback) callback(data); 
@@ -1375,10 +1492,8 @@ function prosesLogin() {
       openedLoginFromPublic = false;
       setModePublikUI(false);
       document.getElementById('lblAkunAktif').innerText = escapeHTML(email);
-      let cached = safeStorageGet('kas_rt_data');
-      if (cached) {
-        try { globalData = normalisasiDataServer(JSON.parse(cached)); } catch (e) {}
-      }
+      const snap = muatSnapshotAkunEmail(email);
+      if (snap) globalData = snap;
       gantiView('dashboard');
     } else {
       tampilNotifikasi("Gagal Login Offline: Email/PIN tidak cocok atau belum pernah login online sebelumnya.");
@@ -1386,7 +1501,7 @@ function prosesLogin() {
     return;
   }
 
-  setButtonBusy('btnProsesLogin', true, "Memeriksa...");
+  setButtonBusy('btnProsesLogin', true, "Memulihkan...");
   callServer("cekLogin", {email: email, pin: pin}, function(res) {
     setButtonBusy('btnProsesLogin', false);
     if(res && res.success) {
@@ -1398,11 +1513,13 @@ function prosesLogin() {
       setModePublikUI(false);
       safeStorageSet('kas_rt_admin_email', email);
       safeStorageSet('kas_rt_admin_pin', pin);
+      setRestoreStatusBanner('');
       document.getElementById('lblAkunAktif').innerText = escapeHTML(email);
-      loadAppData();
+      loadAppData(email);
     } else { tampilNotifikasi(res && res.msg ? res.msg : "Gagal: Email atau PIN salah!"); }
   }, {
     requireOnline: true,
+    loaderText: "Memverifikasi & Memulihkan Data...",
     onError: () => {
       setButtonBusy('btnProsesLogin', false);
       tampilNotifikasi("Koneksi bermasalah saat login. Coba lagi.");
@@ -1418,15 +1535,16 @@ function prosesLogout() {
   location.reload();
 }
 
-function loadAppData() {
-  callServer("getAppData", null, function(data) {
+function loadAppData(targetEmail = null) {
+  const emailParam = targetEmail || currentUserEmail || safeStorageGet('kas_rt_admin_email');
+  callServer("getAppData", emailParam ? { email: emailParam } : null, function(data) {
     if(data && typeof data === 'object' && !data.error) {
       globalData = normalisasiDataServer(data);
-      safeStorageSet('kas_rt_data', JSON.stringify(globalData));
+      simpanSnapshotAkunEmail(emailParam, globalData);
       if(globalData.setting && globalData.setting.iuran) document.getElementById('settingNominalIuran').value = globalData.setting.iuran;
     }
     gantiView('dashboard');
-  });
+  }, { loaderText: "Memulihkan Database dari Akun..." });
 }
 
 function dapatkanDaftarKategoriUnik() {
@@ -1492,7 +1610,7 @@ function simpanSettingIuran() {
   setButtonBusy('btnSimpanIuran', true, "Menyimpan...");
   callServer("updateSettingIuran", {nominal: nom}, d => {
     setButtonBusy('btnSimpanIuran', false);
-    if(d && !d.error) { globalData = normalisasiDataServer(d); safeStorageSet('kas_rt_data', JSON.stringify(globalData)); }
+    if(d && !d.error) { globalData = normalisasiDataServer(d); simpanSnapshotAkunEmail(currentUserEmail, globalData); }
     tampilNotifikasi("Nominal Disimpan!");
   }, {
     onError: () => { setButtonBusy('btnSimpanIuran', false); }
@@ -1511,10 +1629,11 @@ function prosesGantiEmailPIN() {
       currentUserEmail = em;
       safeStorageSet('kas_rt_admin_email', em);
       safeStorageSet('kas_rt_admin_pin', pn);
+      simpanSnapshotAkunEmail(em, globalData);
       document.getElementById('lblAkunAktif').innerText = escapeHTML(em);
       document.getElementById('inputGantiEmail').value = "";
       document.getElementById('inputGantiPin').value = "";
-      tampilNotifikasi("Akun diperbarui!");
+      tampilNotifikasi("Akun diperbarui & data diikat ke email " + em + "!");
     } else {
       tampilNotifikasi(res && res.msg ? res.msg : "Gagal memperbarui akun pengurus.");
     }
@@ -1538,14 +1657,14 @@ function konfirmasiResetData() {
           if (res && typeof res === 'object' && Array.isArray(res.warga)) {
             globalData = normalisasiDataServer(res);
           }
-          safeStorageSet('kas_rt_data', JSON.stringify(globalData));
+          simpanSnapshotAkunEmail(currentUserEmail, globalData);
           renderDashboard();
-          fetch(buildApiUrl("getAppData"))
+          fetch(buildApiUrl("getAppData", currentUserEmail ? { email: currentUserEmail } : null))
             .then(r => r.json())
             .then(fresh => {
               if (fresh && typeof fresh === 'object' && !fresh.error) {
                 globalData = normalisasiDataServer(fresh);
-                safeStorageSet('kas_rt_data', JSON.stringify(globalData));
+                simpanSnapshotAkunEmail(currentUserEmail, globalData);
                 renderDashboard();
               }
             }).catch(()=>{});
@@ -1594,7 +1713,7 @@ function catatTransaksiKeSistem(trxPayload, actionName = 'simpanTransaksi') {
     );
     if (idx !== -1) globalData.riwayat[idx] = trxPayload;
   }
-  safeStorageSet('kas_rt_data', JSON.stringify(globalData));
+  simpanSnapshotAkunEmail(currentUserEmail, globalData);
 
   if (navigator.onLine) {
     fetch(buildApiUrl(actionName, trxPayload))
@@ -1602,7 +1721,7 @@ function catatTransaksiKeSistem(trxPayload, actionName = 'simpanTransaksi') {
       .then(data => {
         if (data && typeof data === 'object' && !data.error) {
           globalData = normalisasiDataServer(data);
-          safeStorageSet('kas_rt_data', JSON.stringify(globalData));
+          simpanSnapshotAkunEmail(currentUserEmail, globalData);
           renderDashboard();
           const profView = document.getElementById('viewProfilScan');
           if (profView && profView.style.display !== 'none' && currentProfilNo) {
@@ -1618,7 +1737,6 @@ function catatTransaksiKeSistem(trxPayload, actionName = 'simpanTransaksi') {
   }
 }
 
-/* PROSES SIMPAN INSTAN + KEAMANAN ANTI-DOUBLE INPUT & ANTI-ERROR */
 function submitTransaksi(e) {
   if (e && e.preventDefault) e.preventDefault();
 
@@ -2153,13 +2271,13 @@ function hapusTrx(id) {
       tutupNotifikasi();
       if (globalData.riwayat) {
         globalData.riwayat = globalData.riwayat.filter(x => (x.baris || x.id).toString() !== id.toString());
-        safeStorageSet('kas_rt_data', JSON.stringify(globalData));
+        simpanSnapshotAkunEmail(currentUserEmail, globalData);
         renderDashboard();
       }
       if (navigator.onLine) {
         fetch(buildApiUrl("hapusTransaksi", {id: id}))
           .then(res => res.json())
-          .then(d => { if(d && !d.error) { globalData = normalisasiDataServer(d); safeStorageSet('kas_rt_data', JSON.stringify(globalData)); renderDashboard(); } })
+          .then(d => { if(d && !d.error) { globalData = normalisasiDataServer(d); simpanSnapshotAkunEmail(currentUserEmail, globalData); renderDashboard(); } })
           .catch(()=>{});
       }
     }
@@ -2173,7 +2291,7 @@ function bukaModalEditKategori(oldName) {
       if(newName && newName.trim() !== "" && newName !== oldName) {
         tutupNotifikasi();
         callServer("updateNamaKategori", {oldName: oldName, newName: newName.trim()}, d => {
-          if(d && !d.error) { globalData = normalisasiDataServer(d); safeStorageSet('kas_rt_data', JSON.stringify(globalData)); }
+          if(d && !d.error) { globalData = normalisasiDataServer(d); simpanSnapshotAkunEmail(currentUserEmail, globalData); }
           renderLaporan();
           tampilNotifikasi("Nama kategori berhasil diperbarui!");
         });
@@ -2609,7 +2727,7 @@ function simpanKelompokLokalKeGlobalData(noRumah, namaWarga, kelompok) {
   } else if (namaWarga) {
     globalData.warga.push({ no: noRumah, nama: namaWarga, kelompok: normKlp });
   }
-  safeStorageSet('kas_rt_data', JSON.stringify(globalData));
+  simpanSnapshotAkunEmail(currentUserEmail, globalData);
 }
 
 function bukaModalTambahWarga() {
@@ -2686,7 +2804,7 @@ function konfirmasiHapusWarga(no) {
       delete map[String(no).trim()];
       safeStorageSet(WARGA_KELOMPOK_MAP_KEY, JSON.stringify(map));
       callServer("hapusWarga", {no:no}, d => {
-        if(d && !d.error) { globalData = normalisasiDataServer(d); safeStorageSet('kas_rt_data', JSON.stringify(globalData)); }
+        if(d && !d.error) { globalData = normalisasiDataServer(d); simpanSnapshotAkunEmail(currentUserEmail, globalData); }
         renderWarga();
       });
     }
@@ -2723,7 +2841,6 @@ function filterCariManual() {
   document.getElementById('hasilCariManual').innerHTML = h;
 }
 
-/* CETAK QR DINAMIS: PERSONIL / RENTANG / SEMUA + THERMAL 58MM / A4 / PDF / HEMAT */
 function initCetakQRView(presetTargetNo = null) {
   const listWarga = Array.isArray(globalData.warga) ? globalData.warga : [];
   const selPersonil = document.getElementById('qrSelectPersonil');
@@ -2916,6 +3033,7 @@ function kirimOTPLupaPin() {
   let email = document.getElementById('inputLupaEmail').value.trim();
   if (!email || !email.includes("@")) return tampilNotifikasi("Masukkan email pengurus yang valid!");
   resetTargetEmail = email;
+  autoPulihkanDariEmailTerdaftar(email, true);
   setButtonBusy('btnKirimOTP', true, "Mengirim...");
   callServer("kirimOTPReal", {email: email}, r => {
     setButtonBusy('btnKirimOTP', false);
@@ -2952,19 +3070,20 @@ function verifikasiDanResetPIN() {
   }, r => {
     setButtonBusy('btnSimpanPINBaru', false);
     if(r && r.success) {
+      currentUserEmail = email;
       safeStorageSet('kas_rt_admin_email', email);
       safeStorageSet('kas_rt_admin_pin', pinBaru);
       document.getElementById('inputLoginEmail').value = email;
       document.getElementById('inputLoginPin').value = "";
       resetTargetEmail = "";
-      gantiView('login');
-      tampilNotifikasi("PIN berhasil diganti! Silakan login menggunakan PIN baru.");
+      loadAppData(email);
+      tampilNotifikasi("PIN berhasil diganti dan database untuk " + email + " sudah dipulihkan!");
     } else {
       tampilNotifikasi(r && r.msg ? r.msg : "Gagal mengganti PIN. Periksa kembali kode OTP Anda.");
     }
   }, {
     requireOnline: true,
-    loaderText: "Memverifikasi OTP & Menyimpan PIN...",
+    loaderText: "Memverifikasi OTP & Memulihkan Data...",
     onError: () => { setButtonBusy('btnSimpanPINBaru', false); tampilNotifikasi("Gagal menyimpan PIN baru. Coba lagi."); }
   });
 }
