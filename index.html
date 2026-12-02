@@ -73,7 +73,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 .warga-toolbar input { flex: 1; min-width: 140px; font-size: 12px; padding: 7px 9px; margin: 0; border-radius: 7px; border: 1px solid #90CAF9; background: #F8FBFF; }
 .btn-chip-toggle { border: 1px solid #B0BEC5; background: #ECEFF1; color: #37474F; padding: 6px 9px; border-radius: 7px; font-size: 11px; font-weight: bold; cursor: pointer; white-space: nowrap; }
 .btn-chip-toggle.active { background: #1565C0; color: #fff; border-color: #1565C0; }
-.warga-scroll-box { max-height: 250px; overflow-y: auto; border: 1px solid #E0E7EC; border-radius: 8px; background: #fff; }
+.warga-scroll-box { max-height: 280px; overflow-y: auto; border: 1px solid #E0E7EC; border-radius: 8px; background: #fff; }
 .warga-scroll-box.expanded { max-height: none; overflow-y: visible; }
 .warga-compact-table th, .warga-compact-table td { padding: 5px 6px; font-size: 11px; }
 .btn-expand-warga { width: 100%; margin-top: 8px; background: #E3F2FD; color: #1565C0; border: 1px solid #90CAF9; padding: 7px 10px; border-radius: 7px; font-size: 11px; font-weight: bold; cursor: pointer; }
@@ -127,6 +127,11 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 
 /* DAFTAR WARGA PUBLIK */
 .warga-publik-card { background: white; padding: 12px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 10px; border: 1px solid #BBDEFB; }
+.warga-publik-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.warga-publik-stat { border-radius: 7px; padding: 6px 8px; text-align: center; font-size: 11px; border: 1px solid #E0E0E0; background: #F8FAFC; }
+.warga-publik-stat b { display: block; font-size: 13px; margin-top: 1px; }
+.warga-publik-stat.lunas { background: #E8F5E9; border-color: #C8E6C9; color: #2E7D32; }
+.warga-publik-stat.belum { background: #FFEBEE; border-color: #FFCDD2; color: #C62828; }
 .warga-publik-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 6px; border-bottom: 1px solid #eee; cursor: pointer; border-radius: 6px; transition: background-color 0.12s; }
 .warga-publik-row.compact { padding: 5px 6px; }
 .warga-publik-row:last-child { border-bottom: none; }
@@ -2886,6 +2891,15 @@ function renderDaftarWargaPublikHTML() {
   const existingInp = document.getElementById('filterWargaPublikInput');
   if (existingInp) inpVal = existingInp.value;
 
+  const curMonth = new Date().toISOString().slice(0, 7);
+  let lunasBulanIniCount = 0;
+  listWarga.forEach(w => {
+    const sudahBayar = Array.isArray(globalData.riwayat)
+      && globalData.riwayat.some(r => r.noRumah && String(r.noRumah) === String(w.no) && r.jenis === 'Masuk' && String(r.tanggal || '').startsWith(curMonth));
+    if (sudahBayar) lunasBulanIniCount += 1;
+  });
+  const belumBulanIniCount = Math.max(0, listWarga.length - lunasBulanIniCount);
+
   const q = inpVal.toLowerCase().trim();
   const filtered = q
     ? listWarga.filter(w => (String(w.no) + ' ' + String(w.nama) + ' ' + labelKelompokWarga(getKelompokWarga(w))).toLowerCase().includes(q))
@@ -2897,8 +2911,13 @@ function renderDaftarWargaPublikHTML() {
 
   let h = `<div class="warga-publik-card">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-      <h3 style="color:#1565C0; margin:0; font-size:14px;">Warga & Riwayat Bayar</h3>
+      <h3 style="color:#1565C0; margin:0; font-size:14px;">Laporan Data Warga & Iuran</h3>
       <span style="font-size:11px; color:#555; font-weight:bold;">${filtered.length}/${listWarga.length} Warga</span>
+    </div>
+    <div class="warga-publik-stats">
+      <div class="warga-publik-stat">Total Warga<b>${listWarga.length}</b></div>
+      <div class="warga-publik-stat lunas">Lunas Bln Ini<b>${lunasBulanIniCount}</b></div>
+      <div class="warga-publik-stat belum">Belum Bln Ini<b>${belumBulanIniCount}</b></div>
     </div>
     <div class="warga-toolbar">
       <input type="text" id="filterWargaPublikInput" value="${escapeHTML(inpVal)}" placeholder="Cari nama atau no rumah..." onkeyup="renderLaporan()">
@@ -3076,9 +3095,11 @@ function renderLaporan() {
 
   katSectionHtml += `</div>`;
 
+  const wargaPublikBlock = renderDaftarWargaPublikHTML();
+
   if (isPublicMode) {
-    h += `<div id="publikSectionKategori" style="display:${publikActiveTab === 'kategori' ? 'block' : 'none'};">${katSectionHtml}</div>`;
-    h += `<div id="publikSectionWarga" style="display:${publikActiveTab === 'warga' ? 'block' : 'none'};">${renderDaftarWargaPublikHTML()}</div>`;
+    h += `<div id="publikSectionKategori" style="display:${publikActiveTab === 'kategori' ? 'block' : 'none'};">${katSectionHtml}${wargaPublikBlock}</div>`;
+    h += `<div id="publikSectionWarga" style="display:${publikActiveTab === 'warga' ? 'block' : 'none'};">${wargaPublikBlock}</div>`;
   } else {
     h += katSectionHtml;
   }
