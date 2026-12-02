@@ -1447,10 +1447,13 @@ function cekApakahLamanPublik() {
   }
   const savedAdminEmail = safeStorageGet('kas_rt_admin_email');
   const lockedView = ambilKunciTampilanAktif();
-  if (savedAdminEmail && lockedView && lockedView !== 'login' && lockedView !== 'laporan') {
+  if (savedAdminEmail && lockedView !== 'laporan') {
     return false;
   }
-  if (isStandalonePWA() && sessionStorage.getItem('kas_rt_admin_session_active') !== '1') {
+  if (lockedView && lockedView !== 'laporan' && lockedView !== 'login') {
+    return false;
+  }
+  if (isStandalonePWA() && sessionStorage.getItem('kas_rt_admin_session_active') !== '1' && !savedAdminEmail) {
     return true;
   }
   return false;
@@ -1513,15 +1516,17 @@ window.addEventListener('DOMContentLoaded', () => {
   const savedAdminEmail = safeStorageGet('kas_rt_admin_email');
   const savedLastView = ambilKunciTampilanAktif();
 
-  if (savedAdminEmail && (!isStandalonePWA() || (savedLastView && savedLastView !== 'login'))) {
+  if (savedAdminEmail) {
     currentUserEmail = savedAdminEmail;
-    sessionStorage.setItem('kas_rt_admin_session_active', '1');
-    document.getElementById('lblAkunAktif').innerText = escapeHTML(savedAdminEmail);
+    try { sessionStorage.setItem('kas_rt_admin_session_active', '1'); } catch (e) {}
+    setModePublikUI(false);
+    const lblAkun = document.getElementById('lblAkunAktif');
+    if (lblAkun) lblAkun.innerText = escapeHTML(savedAdminEmail);
     const snap = muatSnapshotAkunEmail(savedAdminEmail);
     if (snap) globalData = snap;
     sinkronkanInputSettingIuran();
 
-    const targetStartView = savedLastView && savedLastView !== 'login' ? savedLastView : 'dashboard';
+    const targetStartView = savedLastView && savedLastView !== 'laporan' ? savedLastView : 'dashboard';
     if (targetStartView === 'profilScan') {
       let savedNo = "";
       try { savedNo = sessionStorage.getItem(ACTIVE_PROFIL_NO_KEY) || ""; } catch (e) {}
@@ -1552,7 +1557,13 @@ window.addEventListener('DOMContentLoaded', () => {
         .catch(() => {});
     }
   } else {
-    inisialisasiLamanPublikSegera();
+    setModePublikUI(false);
+    const inpLogin = document.getElementById('inputLoginEmail');
+    if (inpLogin && inpLogin.value.trim()) {
+      autoPulihkanDariEmailTerdaftar(inpLogin.value.trim(), true);
+    }
+    const targetAuthView = (savedLastView === 'lupaPin' || savedLastView === 'verifikasiOTP') ? savedLastView : 'login';
+    gantiView(targetAuthView);
   }
 });
 
