@@ -60,6 +60,12 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 .badge-warga-tetap { display: inline-block; background: #E3F2FD; color: #1565C0; border: 1px solid #BBDEFB; font-size: 10px; font-weight: bold; padding: 1px 6px; border-radius: 999px; margin-top: 3px; }
 .badge-warga-tidak-tetap { display: inline-block; background: #FFF3E0; color: #E65100; border: 1px solid #FFE0B2; font-size: 10px; font-weight: bold; padding: 1px 6px; border-radius: 999px; margin-top: 3px; }
 
+/* BADGE & NOTIVE BULAN BELUM BAYAR */
+.badge-bulan-lunas { display: inline-block; background: #E8F5E9; color: #2E7D32; border: 1px solid #A5D6A7; padding: 3px 7px; border-radius: 5px; margin: 2px; font-weight: bold; font-size: 11px; }
+.badge-bulan-belum { display: inline-block; background: #FFEBEE; color: #C62828; border: 1px solid #EF9A9A; padding: 3px 7px; border-radius: 5px; margin: 2px; font-weight: bold; font-size: 11px; }
+.notive-belum-bayar { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: #FFEBEE; border-left: 4px solid #C62828; color: #B71C1C; font-size: 11px; line-height: 1.4; font-weight: 500; }
+.notive-lunas-semua { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: #E8F5E9; border-left: 4px solid #2E7D32; color: #1B5E20; font-size: 11px; line-height: 1.4; font-weight: 500; }
+
 /* BANNER INSTALL APLIKASI PWA */
 .pwa-install-banner { position: fixed; bottom: 14px; left: 14px; right: 14px; max-width: 460px; margin: 0 auto; background: #ffffff; border: 2px solid #2E7D32; border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.22); z-index: 9998; display: none; align-items: center; justify-content: space-between; gap: 10px; animation: slideUpBanner 0.25s ease-out; }
 @keyframes slideUpBanner { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -320,7 +326,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 <div class="header no-print">
   <img src="./logokasrtqr4.jpg" alt="Logo Kas RT" class="app-logo" onerror="this.style.display='none'">
   <h2 id="judulApp" style="margin:0;">Kas RT Mobile</h2>
-  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.3.5</div>
+  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.3.6</div>
   <div id="brandingFooter" style="font-size: 11px; color: #777; font-weight: bold; margin-top: 3px; letter-spacing: 0.5px; cursor: pointer;" onclick="klikBrandingPublik()">Powered By Ari GPM</div>
 </div>
 
@@ -517,9 +523,14 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
         <div class="qr-title">Status Kas Bulan Ini</div>
         <div class="qr-status" id="profStatus">LUNAS</div>
      </div>
-     <div style="background:#f9f9f9; padding:10px; border-radius:8px; margin-bottom:15px; text-align:left; border:1px solid #ddd;">
-        <b style="color:#1565C0; font-size:13px;">📌 Daftar Bulan Iuran Terbayar:</b>
-        <div id="profDaftarBulan" style="font-size:12px; margin-top:5px; color:#333;">-</div>
+     <div style="background:#f9f9f9; padding:10px; border-radius:8px; margin-bottom:12px; text-align:left; border:1px solid #ddd;">
+        <b style="color:#2E7D32; font-size:13px;">📌 Daftar Bulan Iuran Terbayar:</b>
+        <div id="profDaftarBulan" style="font-size:12px; margin-top:6px; color:#333;">-</div>
+     </div>
+     <div style="background:#FFF8F8; padding:10px; border-radius:8px; margin-bottom:15px; text-align:left; border:1px solid #FFCDD2;">
+        <b style="color:#C62828; font-size:13px;">⚠️ Daftar Bulan Iuran Belum Bayar:</b>
+        <div id="profDaftarBulanBelum" style="font-size:12px; margin-top:6px; color:#333;">-</div>
+        <div id="profNotiveBelumBayar"></div>
      </div>
      <button class="btn-utama id-admin-only" onclick="bayarKasDariProfil()">+ Input Transaksi Kas Warga Ini</button>
   </div>
@@ -582,7 +593,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 </div>
 
 <script>
-const MASTER_VERSION = "1.3.5";
+const MASTER_VERSION = "1.3.6";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuLDvZXrAsP7GQ2gCW7cfafcWG0YElS140o2pZmuZl3VeV3QN-UhKAEUWd5pMT7ck5/exec";
 const PWA_INSTALLED_KEY = "kas_rt_pwa_installed";
 const WARGA_KELOMPOK_MAP_KEY = "kas_rt_warga_kelompok_map";
@@ -1684,14 +1695,123 @@ function prosesHasilScanQR(noRumahRaw) {
   if(w) tampilProfilWarga(w.no); else tampilNotifikasi("Nomor Rumah '" + noRumah + "' tidak ditemukan!");
 }
 
+function parseBulanKeyWarga(rawTgl) {
+  if (!rawTgl) return null;
+  const s = String(rawTgl).trim();
+  const ymMatch = s.match(/^(\d{4})-(\d{1,2})/);
+  if (ymMatch) {
+    const y = parseInt(ymMatch[1], 10);
+    const m = parseInt(ymMatch[2], 10);
+    if (m >= 1 && m <= 12) {
+      return {
+        key: y + "-" + String(m).padStart(2, "0"),
+        year: y,
+        month: m,
+        label: new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+      };
+    }
+  }
+  const tgl = new Date(s);
+  if (!isNaN(tgl.getTime())) {
+    const y = tgl.getFullYear();
+    const m = tgl.getMonth() + 1;
+    return {
+      key: y + "-" + String(m).padStart(2, "0"),
+      year: y,
+      month: m,
+      label: tgl.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+    };
+  }
+  return null;
+}
+
 function dapatkanDaftarBulanIuran(no) {
   if(!globalData.riwayat) return [];
   let bulanMap = [];
   globalData.riwayat.filter(r => r.noRumah.toString() === no.toString() && r.jenis === 'Masuk').forEach(r => {
-      let tgl = new Date(r.tanggal);
-      if(!isNaN(tgl.getTime())) { let blnStr = tgl.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }); if(!bulanMap.includes(blnStr)) bulanMap.push(blnStr); }
+    const parsed = parseBulanKeyWarga(r.tanggal);
+    if (parsed && !bulanMap.includes(parsed.label)) {
+      bulanMap.push(parsed.label);
+    }
   });
   return bulanMap;
+}
+
+function dapatkanStatusBulanIuranWarga(no) {
+  const paidKeys = new Set();
+  const paidLabels = [];
+
+  if (Array.isArray(globalData.riwayat)) {
+    globalData.riwayat
+      .filter(r => r.noRumah && r.noRumah.toString() === no.toString() && r.jenis === 'Masuk')
+      .forEach(r => {
+        const parsed = parseBulanKeyWarga(r.tanggal);
+        if (parsed) {
+          paidKeys.add(parsed.key);
+          if (!paidLabels.includes(parsed.label)) {
+            paidLabels.push(parsed.label);
+          }
+        }
+      });
+  }
+
+  const now = new Date();
+  const curYear = now.getFullYear();
+  const curMonth = now.getMonth() + 1;
+  const curKey = curYear + "-" + String(curMonth).padStart(2, "0");
+
+  let startYear = curYear;
+  let startMonth = 1;
+
+  const sortedPaidKeys = Array.from(paidKeys).sort();
+  if (sortedPaidKeys.length > 0) {
+    const firstParts = sortedPaidKeys[0].split("-");
+    const fYear = parseInt(firstParts[0], 10);
+    const fMonth = parseInt(firstParts[1], 10);
+    if (fYear === curYear) {
+      startYear = curYear;
+      startMonth = Math.min(fMonth, curMonth);
+    } else if (fYear < curYear) {
+      startYear = curYear;
+      startMonth = 1;
+    } else {
+      startYear = fYear;
+      startMonth = fMonth;
+    }
+  }
+
+  const endYear = sortedPaidKeys.length > 0 && sortedPaidKeys[sortedPaidKeys.length - 1] > curKey
+    ? parseInt(sortedPaidKeys[sortedPaidKeys.length - 1].split("-")[0], 10)
+    : curYear;
+  const endMonth = sortedPaidKeys.length > 0 && sortedPaidKeys[sortedPaidKeys.length - 1] > curKey
+    ? parseInt(sortedPaidKeys[sortedPaidKeys.length - 1].split("-")[1], 10)
+    : curMonth;
+
+  const unpaidMonths = [];
+  let y = startYear;
+  let m = startMonth;
+  let guard = 0;
+
+  while (guard < 48 && (y < endYear || (y === endYear && m <= endMonth))) {
+    const k = y + "-" + String(m).padStart(2, "0");
+    if (!paidKeys.has(k)) {
+      unpaidMonths.push({
+        key: k,
+        label: new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+      });
+    }
+    m += 1;
+    if (m > 12) {
+      m = 1;
+      y += 1;
+    }
+    guard += 1;
+  }
+
+  return {
+    paidLabels: paidLabels,
+    unpaidMonths: unpaidMonths
+  };
 }
 
 function tampilProfilWarga(no) {
@@ -1702,8 +1822,38 @@ function tampilProfilWarga(no) {
   if (klpBadgeWrap) klpBadgeWrap.innerHTML = badgeKelompokWargaHTML(getKelompokWarga(w));
   document.getElementById('profQrImg').src = "https://quickchart.io/qr?text=" + encodeURIComponent(w.no) + "&size=150";
 
-  let listBulan = dapatkanDaftarBulanIuran(no);
-  document.getElementById('profDaftarBulan').innerHTML = listBulan.length > 0 ? listBulan.map(b => `<span style="display:inline-block; background:#E8F5E9; color:#2E7D32; padding:3px 6px; border-radius:4px; margin:2px; font-weight:bold;">✓ ${escapeHTML(b)}</span>`).join(' ') : "<span style='color:#C62828;'>Belum bayar iuran sama sekali.</span>";
+  const statusBulan = dapatkanStatusBulanIuranWarga(no);
+  let listBulan = statusBulan.paidLabels;
+  document.getElementById('profDaftarBulan').innerHTML = listBulan.length > 0
+    ? listBulan.map(b => `<span class="badge-bulan-lunas">✓ ${escapeHTML(b)}</span>`).join(' ')
+    : "<span style='color:#C62828; font-weight:bold;'>Belum bayar iuran sama sekali.</span>";
+
+  const belumEl = document.getElementById('profDaftarBulanBelum');
+  const notiveEl = document.getElementById('profNotiveBelumBayar');
+  const unpaidList = statusBulan.unpaidMonths;
+
+  if (belumEl) {
+    if (unpaidList.length > 0) {
+      belumEl.innerHTML = unpaidList
+        .map(item => `<span class="badge-bulan-belum">✕ ${escapeHTML(item.label)}</span>`)
+        .join(' ');
+    } else {
+      belumEl.innerHTML = `<span style="color:#2E7D32; font-weight:bold;">Tidak ada tunggakan bulan terdeteksi.</span>`;
+    }
+  }
+
+  if (notiveEl) {
+    if (unpaidList.length > 0) {
+      const daftarTeksMerah = unpaidList.map(u => u.label).join(", ");
+      notiveEl.innerHTML = `<div class="notive-belum-bayar">
+        <b>Notive Iuran:</b> Warga tercatat <b>belum melakukan pembayaran iuran bulanan</b> pada bulan: <b>${escapeHTML(daftarTeksMerah)}</b> (${unpaidList.length} bulan). Silakan hubungi pengurus RT untuk konfirmasi atau pelunasan.
+      </div>`;
+    } else {
+      notiveEl.innerHTML = `<div class="notive-lunas-semua">
+        <b>Notive Iuran:</b> Seluruh bulan tagihan iuran warga hingga saat ini sudah terbayar. Terima kasih atas partisipasinya.
+      </div>`;
+    }
+  }
 
   let curMonth = new Date().toISOString().slice(0,7);
   let isPaid = globalData.riwayat ? globalData.riwayat.some(r => r.noRumah.toString() === no.toString() && r.tanggal.startsWith(curMonth)) : false;
@@ -1899,12 +2049,14 @@ function downloadBackupGoogleSheet() {
   csvContent += "\n";
 
   csvContent += "=== DATABASE DATA WARGA ===\n";
-  csvContent += "No Rumah,Nama Warga,Kelompok Warga,Bulan Terbayar\n";
+  csvContent += "No Rumah,Nama Warga,Kelompok Warga,Bulan Terbayar,Bulan Belum Bayar\n";
   if (globalData.warga && globalData.warga.length > 0) {
     globalData.warga.forEach(w => {
-      let blnList = dapatkanDaftarBulanIuran(w.no).join("; ");
+      const stBln = dapatkanStatusBulanIuranWarga(w.no);
+      let blnList = stBln.paidLabels.join("; ");
+      let blnBelumList = stBln.unpaidMonths.map(x => x.label).join("; ");
       let klpLabel = labelKelompokWarga(getKelompokWarga(w));
-      csvContent += `"${w.no}","${(w.nama || "").replace(/"/g, '""')}","${klpLabel}","${blnList || 'Belum Ada'}"\n`;
+      csvContent += `"${w.no}","${(w.nama || "").replace(/"/g, '""')}","${klpLabel}","${blnList || 'Belum Ada'}","${blnBelumList || '-'}"\n`;
     });
   } else {
     csvContent += "Tidak ada data warga\n";
@@ -1957,7 +2109,8 @@ function renderDaftarWargaPublikHTML() {
     h += `<div style="padding:12px; text-align:center; color:#888; font-size:12px;">Belum ada data warga.</div>`;
   } else {
     listWarga.forEach(w => {
-      let listBulan = dapatkanDaftarBulanIuran(w.no);
+      const stBln = dapatkanStatusBulanIuranWarga(w.no);
+      let listBulan = stBln.paidLabels;
       let totalBayarWarga = 0;
       if (Array.isArray(globalData.riwayat)) {
         globalData.riwayat.forEach(r => {
