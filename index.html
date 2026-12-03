@@ -373,7 +373,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 <div class="header no-print">
   <img src="./logokasrtqr4.jpg" alt="Logo Kas RT" class="app-logo" onerror="this.style.display='none'">
   <h2 id="judulApp" style="margin:0; font-size:20px;">Kas RT Mobile</h2>
-  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.4.5</div>
+  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.4.6</div>
   <div id="brandingFooter" class="header-brand" onclick="klikBrandingPublik()">Powered By Ari GPM</div>
   <div id="secureProHeaderBadge" class="secure-pro-sub" onclick="infoSecurePro()" title="Status keamanan aplikasi">🛡️ Secure Pro</div>
 </div>
@@ -657,7 +657,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 </div>
 
 <script>
-const MASTER_VERSION = "1.4.5";
+const MASTER_VERSION = "1.4.6";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuLDvZXrAsP7GQ2gCW7cfafcWG0YElS140o2pZmuZl3VeV3QN-UhKAEUWd5pMT7ck5/exec";
 const PWA_INSTALLED_KEY = "kas_rt_pwa_installed";
 const WARGA_KELOMPOK_MAP_KEY = "kas_rt_warga_kelompok_map";
@@ -710,6 +710,11 @@ function formatLabelKategoriBaku(rawKat) {
   return cleaned;
 }
 
+function isKategoriIuranBulanan(rawKat) {
+  const k = normalizeKategoriKey(rawKat);
+  return k === "iuran bulanan" || k.includes("iuran bulanan") || k.includes("bulanan");
+}
+
 function safeStorageGet(key, fallback = null) {
   try {
     const val = localStorage.getItem(key);
@@ -739,6 +744,15 @@ function sinkronkanVersiSaatUpdate() {
       try {
         navigator.serviceWorker.controller.postMessage({ type: 'VERSION_UPDATED', version: MASTER_VERSION });
       } catch (e) {}
+    }
+    if (typeof caches !== 'undefined' && caches.keys) {
+      caches.keys().then(keys => {
+        keys.forEach(k => {
+          if (!k.includes(MASTER_VERSION)) {
+            caches.delete(k).catch(() => {});
+          }
+        });
+      }).catch(() => {});
     }
   }
   safeStorageSet(LAST_SEEN_VERSION_KEY, MASTER_VERSION);
@@ -2371,27 +2385,35 @@ function parseBulanKeyWarga(rawTgl) {
 function dapatkanDaftarBulanIuran(no) {
   if(!globalData.riwayat) return [];
   let bulanMap = [];
-  globalData.riwayat.filter(r => r.noRumah.toString() === no.toString() && r.jenis === 'Masuk').forEach(r => {
-    const parsed = parseBulanKeyWarga(r.tanggal);
-    if (parsed && !bulanMap.includes(parsed.label)) {
-      bulanMap.push(parsed.label);
-    }
-  });
+  globalData.riwayat
+    .filter(r => r.noRumah && r.noRumah.toString() === no.toString() && r.jenis === 'Masuk' && isKategoriIuranBulanan(r.kategori))
+    .forEach(r => {
+      const parsed = parseBulanKeyWarga(r.tanggal);
+      if (parsed && !bulanMap.includes(parsed.label)) {
+        bulanMap.push(parsed.label);
+      }
+    });
   return bulanMap;
 }
 
 function dapatkanStatusBulanIuranWarga(no) {
-  const paidKeys = new Set();
+  const paidByMonth = new Map();
   const paidLabels = [];
   const paidYears = [];
 
+  const wObj = Array.isArray(globalData.warga)
+    ? globalData.warga.find(item => item && String(item.no) === String(no))
+    : null;
+  const tarifBulanIni = wObj ? getNominalIuranWarga(wObj) : getNominalIuranKelompok('tetap');
+
   if (Array.isArray(globalData.riwayat)) {
     globalData.riwayat
-      .filter(r => r.noRumah && r.noRumah.toString() === no.toString() && r.jenis === 'Masuk')
+      .filter(r => r.noRumah && r.noRumah.toString() === no.toString() && r.jenis === 'Masuk' && isKategoriIuranBulanan(r.kategori))
       .forEach(r => {
         const parsed = parseBulanKeyWarga(r.tanggal);
         if (parsed) {
-          paidKeys.add(parsed.key);
+          const prevNom = paidByMonth.get(parsed.key) || 0;
+          paidByMonth.set(parsed.key, prevNom + Math.abs(Number(r.nominalAsli) || 0));
           if (!paidLabels.includes(parsed.label)) {
             paidLabels.push(parsed.label);
           }
@@ -2407,18 +2429,15 @@ function dapatkanStatusBulanIuranWarga(no) {
   const curMonth = now.getMonth() + 1;
   const curKey = curYear + "-" + String(curMonth).padStart(2, "0");
 
-  /* TENTUKAN AWAL PERIODE CEK TUNGGAKAN (MENDUKUNG GANTI TAHUN / PERIODE LAMA) */
   let startYear = curYear;
   let startMonth = 1;
 
   const minPaidYear = paidYears.length > 0 ? Math.min(...paidYears) : curYear;
   if (minPaidYear < curYear) {
-    // Jika warga terakhir membayar di tahun lama (misal 2025), cek mulai awal tahun terakhir bayar
-    // dan lanjutkan sampai bulan berjalan tahun aktif (misal 2026) agar tunggakan lintas tahun terdeteksi.
     startYear = minPaidYear;
     startMonth = 1;
   } else {
-    const sortedPaidKeys = Array.from(paidKeys).sort();
+    const sortedPaidKeys = Array.from(paidByMonth.keys()).sort();
     if (sortedPaidKeys.length > 0) {
       const firstParts = sortedPaidKeys[0].split("-");
       const fYear = parseInt(firstParts[0], 10);
@@ -2433,7 +2452,7 @@ function dapatkanStatusBulanIuranWarga(no) {
     }
   }
 
-  const sortedAllPaid = Array.from(paidKeys).sort();
+  const sortedAllPaid = Array.from(paidByMonth.keys()).sort();
   const lastPaidKey = sortedAllPaid.length > 0 ? sortedAllPaid[sortedAllPaid.length - 1] : curKey;
   const endYear = lastPaidKey > curKey ? parseInt(lastPaidKey.split("-")[0], 10) : curYear;
   const endMonth = lastPaidKey > curKey ? parseInt(lastPaidKey.split("-")[1], 10) : curMonth;
@@ -2443,19 +2462,24 @@ function dapatkanStatusBulanIuranWarga(no) {
   let m = startMonth;
   let guard = 0;
 
-  while (guard < 60 && (y < endYear || (y === endYear && m <= endMonth))) {
+  while (guard < 120 && (y < endYear || (y === endYear && m <= endMonth))) {
     const k = y + "-" + String(m).padStart(2, "0");
-    if (!paidKeys.has(k)) {
+    const sudahBayarNom = paidByMonth.get(k) || 0;
+    const isLunasBulan = sudahBayarNom >= tarifBulanIni;
+    if (!isLunasBulan) {
       const isOldYear = y < curYear;
+      const sisaTagihan = Math.max(1, tarifBulanIni - sudahBayarNom);
       const baseLabel = new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      const partialTag = sudahBayarNom > 0 ? ` (Kurang Rp ${sisaTagihan.toLocaleString('id-ID')})` : "";
       unpaidMonths.push({
         key: k,
         year: y,
         month: m,
         isOldYear: isOldYear,
+        sisaTagihan: sisaTagihan,
         dateStr: k + "-01",
-        label: baseLabel,
-        badgeText: isOldYear ? `${baseLabel} • Thn Lalu` : baseLabel
+        label: baseLabel + partialTag,
+        badgeText: isOldYear ? `${baseLabel} • Thn Lalu${partialTag}` : `${baseLabel}${partialTag}`
       });
     }
     m += 1;
@@ -2517,15 +2541,16 @@ function renderPanelPelunasanCepat(w, unpaidList) {
   const klpWarga = getKelompokWarga(w);
   const klpLabel = labelKelompokWarga(klpWarga);
   const tarif = getNominalIuranWarga(w);
-  const totalSemua = tarif * unpaidList.length;
+  const totalSemua = unpaidList.reduce((acc, item) => acc + (Number(item.sisaTagihan) > 0 ? Number(item.sisaTagihan) : tarif), 0);
 
   let chipsHtml = "";
   let optionsHtml = "";
   unpaidList.forEach(item => {
     const lockId = `${w.no}_${item.key}`;
     const isLocked = quickPayLockedKeys.has(lockId);
+    const nomBulanIni = Number(item.sisaTagihan) > 0 ? Number(item.sisaTagihan) : tarif;
     const oldTag = item.isOldYear ? " [Thn Lama]" : "";
-    optionsHtml += `<option value="${escapeHTML(item.key)}" data-label="${escapeHTML(item.label)}">${escapeHTML(item.label)}${escapeHTML(oldTag)} (Auto Rp ${tarif.toLocaleString('id-ID')})</option>`;
+    optionsHtml += `<option value="${escapeHTML(item.key)}" data-label="${escapeHTML(item.label)}">${escapeHTML(item.label)}${escapeHTML(oldTag)} (Auto Rp ${nomBulanIni.toLocaleString('id-ID')})</option>`;
     chipsHtml += `<button type="button" class="badge-bulan-belum ${item.isOldYear ? 'old-year' : ''} ${isLocked ? 'locked' : ''}" onclick="konfirmasiKlikBulanLunas('${escapeHTML(item.key)}')">${isLocked ? '✓ ' : '✕ '}${escapeHTML(item.badgeText || item.label)}</button>`;
   });
 
@@ -2535,7 +2560,7 @@ function renderPanelPelunasanCepat(w, unpaidList) {
       <span class="quick-pay-tarif-pill ${klpWarga === 'tidak_tetap' ? 'tidak-tetap' : ''}">${escapeHTML(klpLabel)}: Rp ${tarif.toLocaleString('id-ID')}/bln</span>
     </div>
     <div class="quick-pay-hint">
-      <b>🛡️ Notive Pengaman & Lintas Tahun:</b> Mendukung pelunasan tunggakan periode tahun lama maupun tahun berjalan. Nominal otomatis terisi <b>Rp ${tarif.toLocaleString('id-ID')}</b> khusus <b>${escapeHTML(klpLabel)}</b> sebelum dicatat <b>LUNAS</b>.
+      <b>🛡️ Notive Pengaman & Lintas Tahun:</b> Mendukung pelunasan tunggakan periode tahun lama maupun tahun berjalan. Nominal otomatis terisi sesuai tarif <b>${escapeHTML(klpLabel)}</b> sebelum dicatat <b>LUNAS</b>.
     </div>
     <div class="quick-pay-chips">${chipsHtml}</div>
     <div class="quick-pay-row">
@@ -2571,8 +2596,8 @@ function eksekusiPelunasanBulanLangsung(w, targetMonth, nomVal, ketText) {
     if (currentActiveViewName === 'dashboard') renderDashboard();
     tampilProfilWarga(w.no);
     tampilNotifikasi(
-      `Bulan ${targetMonth.label}${periodeTag} untuk ${w.nama} (No. ${w.no}) kini berstatus LUNAS (Rp ${nomVal.toLocaleString('id-ID')}) dan tercatat pada kategori Iuran Bulanan.`,
-      "✅ Lunas Tercatat"
+      `Pembayaran ${targetMonth.label}${periodeTag} untuk ${w.nama} (No. ${w.no}) sebesar Rp ${nomVal.toLocaleString('id-ID')} berhasil dicatat pada kategori Iuran Bulanan.`,
+      "✅ Pembayaran Tercatat"
     );
   } finally {
     isSubmittingTrx = false;
@@ -2602,16 +2627,16 @@ function konfirmasiKlikBulanLunas(presetKey = null) {
   }
 
   const klpLabel = labelKelompokWarga(getKelompokWarga(w));
-  const tarif = getNominalIuranWarga(w);
+  const tarif = Number(targetMonth.sisaTagihan) > 0 ? Number(targetMonth.sisaTagihan) : getNominalIuranWarga(w);
   const statusPeriode = targetMonth.isOldYear ? `Periode Tahun Lama (${targetMonth.year})` : `Periode Tahun Berjalan (${targetMonth.year})`;
   const pengamanHtml = `<b>🛡️ NOTIVE PENGAMAN PELUNASAN (AUTO ${escapeHTML(klpLabel.toUpperCase())}):</b><br>`
     + `• Warga: <b>${escapeHTML(w.nama)}</b> (No. ${escapeHTML(String(w.no))}) — <b>${escapeHTML(klpLabel)}</b><br>`
     + `• Tagihan Bulan: <b>${escapeHTML(targetMonth.label)}</b> (${escapeHTML(statusPeriode)})<br>`
-    + `• Tarif Auto Kelompok: <b>Rp ${tarif.toLocaleString('id-ID')}</b> | Kategori: <b>Iuran Bulanan</b><br>`
+    + `• Nominal Auto Kelompok: <b>Rp ${tarif.toLocaleString('id-ID')}</b> | Kategori: <b>Iuran Bulanan</b><br>`
     + `Pastikan uang sudah diterima dan nominal sesuai sebelum menekan tombol <b>Ya, Lunas</b>.`;
 
   tampilNotifikasi(
-    "Konfirmasi perubahan status menjadi LUNAS untuk bulan berikut:",
+    "Konfirmasi pembayaran untuk bulan berikut:",
     "🛡️ Konfirmasi Lunas Iuran",
     {
       isPengaman: true,
@@ -2653,7 +2678,7 @@ function lunasiSemuaBulanTunggakan() {
 
   const klpLabel = labelKelompokWarga(getKelompokWarga(w));
   const tarif = getNominalIuranWarga(w);
-  const totalOtomatis = tarif * unpaidList.length;
+  const totalOtomatis = unpaidList.reduce((acc, item) => acc + (Number(item.sisaTagihan) > 0 ? Number(item.sisaTagihan) : tarif), 0);
   const daftarNamaBulan = unpaidList.map(u => u.label).join(", ");
   const oldCount = statusBulan.oldYearUnpaid ? statusBulan.oldYearUnpaid.length : 0;
   const ringkasPeriode = oldCount > 0
@@ -2662,10 +2687,10 @@ function lunasiSemuaBulanTunggakan() {
 
   const pengamanHtml = `<b>🛡️ NOTIVE PENGAMAN LUNAS SEKALIGUS (AUTO ${escapeHTML(klpLabel.toUpperCase())}):</b><br>`
     + `• Warga: <b>${escapeHTML(w.nama)}</b> (No. ${escapeHTML(String(w.no))}) — <b>${escapeHTML(klpLabel)}</b><br>`
-    + `• Cakupan: <b>${escapeHTML(ringkasPeriode)}</b> × Rp ${tarif.toLocaleString('id-ID')}<br>`
+    + `• Cakupan: <b>${escapeHTML(ringkasPeriode)}</b><br>`
     + `• Daftar Bulan: ${escapeHTML(daftarNamaBulan)}<br>`
     + `• Kategori Kas: <b>Iuran Bulanan</b><br>`
-    + `Seluruh bulan tersebut akan ditandai <b>LUNAS</b> sekaligus setelah dikonfirmasi.`;
+    + `Seluruh bulan tersebut akan dicatat setelah dikonfirmasi.`;
 
   tampilNotifikasi(
     `Lunasi sekaligus ${unpaidList.length} bulan untuk ${w.nama}?`,
@@ -2713,7 +2738,7 @@ function lunasiSemuaBulanTunggakan() {
 
         if (currentActiveViewName === 'dashboard') renderDashboard();
         tampilProfilWarga(w.no);
-        tampilNotifikasi(`Berhasil melunasi ${unpaidList.length} bulan (${daftarNamaBulan}) untuk ${w.nama}!`, "✅ Lunas Semua Tercatat");
+        tampilNotifikasi(`Berhasil mencatat ${unpaidList.length} bulan (${daftarNamaBulan}) untuk ${w.nama}!`, "✅ Lunas Semua Tercatat");
       }
     }
   );
@@ -2770,23 +2795,30 @@ function tampilProfilWarga(no) {
         ? " Ketuk bulan merah/oranye di atas untuk memunculkan notive pengaman sebelum dicatat LUNAS."
         : "";
       notiveEl.innerHTML = `<div class="notive-belum-bayar">
-        <b>Notive Iuran:</b> Warga tercatat <b>belum melakukan pembayaran iuran bulanan</b> pada bulan: <b>${escapeHTML(daftarTeksMerah)}</b> (${unpaidList.length} bulan).${infoLintasTahun} Silakan hubungi pengurus RT untuk konfirmasi atau pelunasan.${escapeHTML(hintAdmin)}
+        <b>Notive Iuran:</b> Warga tercatat <b>belum melunasi iuran bulanan</b> pada bulan: <b>${escapeHTML(daftarTeksMerah)}</b> (${unpaidList.length} bulan).${infoLintasTahun} Silakan hubungi pengurus RT untuk konfirmasi atau pelunasan.${escapeHTML(hintAdmin)}
       </div>`;
     } else {
       notiveEl.innerHTML = `<div class="notive-lunas-semua">
-        <b>Notive Iuran:</b> Seluruh bulan tagihan iuran warga hingga saat ini sudah terbayar. Terima kasih atas partisipasinya.
+        <b>Notive Iuran:</b> Seluruh bulan tagihan iuran warga hingga saat ini sudah lunas. Terima kasih atas partisipasinya.
       </div>`;
     }
   }
 
   renderPanelPelunasanCepat(w, unpaidList);
 
-  let curMonth = new Date().toISOString().slice(0,7);
-  let isPaid = globalData.riwayat ? globalData.riwayat.some(r => r.noRumah.toString() === no.toString() && r.tanggal.startsWith(curMonth)) : false;
+  const now = new Date();
+  const curMonth = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+  const tarifWarga = getNominalIuranWarga(w);
+  const totalIuranBulanIni = Array.isArray(globalData.riwayat)
+    ? globalData.riwayat
+        .filter(r => r.noRumah && r.noRumah.toString() === no.toString() && r.jenis === 'Masuk' && isKategoriIuranBulanan(r.kategori) && String(r.tanggal || "").startsWith(curMonth))
+        .reduce((sum, r) => sum + Math.abs(Number(r.nominalAsli) || 0), 0)
+    : 0;
+  const isPaid = totalIuranBulanIni >= tarifWarga;
 
   let box = document.getElementById('profStatusBox'); let statusText = document.getElementById('profStatus');
   if(isPaid) { box.className = "qr-iuran-box"; statusText.className = "qr-status lunas-text"; statusText.innerText = "SUDAH LUNAS BULAN INI"; } 
-  else { box.className = "qr-iuran-box belum"; statusText.className = "qr-status belum-text"; statusText.innerText = "BELUM BAYAR BULAN INI"; }
+  else { box.className = "qr-iuran-box belum"; statusText.className = "qr-status belum-text"; statusText.innerText = totalIuranBulanIni > 0 ? "BELUM LUNAS BULAN INI" : "BELUM BAYAR BULAN INI"; }
 
   let histHtml = "";
   if(globalData.riwayat) {
@@ -3014,6 +3046,7 @@ function downloadBackupGoogleSheet() {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
   
   tampilNotifikasi("File backup database Kas RT berhasil diunduh! File CSV ini siap langsung dibuka di Google Sheets atau Excel.", "Backup Berhasil");
 }
@@ -3077,12 +3110,17 @@ function renderDaftarWargaPublikHTML() {
   const existingInp = document.getElementById('filterWargaPublikInput');
   if (existingInp) inpVal = existingInp.value;
 
-  const curMonth = new Date().toISOString().slice(0, 7);
+  const now = new Date();
+  const curMonth = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
   let lunasBulanIniCount = 0;
   listWarga.forEach(w => {
-    const sudahBayar = Array.isArray(globalData.riwayat)
-      && globalData.riwayat.some(r => r.noRumah && String(r.noRumah) === String(w.no) && r.jenis === 'Masuk' && String(r.tanggal || '').startsWith(curMonth));
-    if (sudahBayar) lunasBulanIniCount += 1;
+    const tarifW = getNominalIuranWarga(w);
+    const totalBulanIni = Array.isArray(globalData.riwayat)
+      ? globalData.riwayat
+          .filter(r => r.noRumah && String(r.noRumah) === String(w.no) && r.jenis === 'Masuk' && isKategoriIuranBulanan(r.kategori) && String(r.tanggal || '').startsWith(curMonth))
+          .reduce((sum, r) => sum + Math.abs(Number(r.nominalAsli) || 0), 0)
+      : 0;
+    if (totalBulanIni >= tarifW) lunasBulanIniCount += 1;
   });
   const belumBulanIniCount = Math.max(0, listWarga.length - lunasBulanIniCount);
 
@@ -3354,7 +3392,8 @@ function shareLaporanWA() {
   let pubUrl = window.location.origin + window.location.pathname + "?mode=publik";
   text += `\n🔎 *CEK TRANSPARANSI*\n*RINCIAN KAS:*\n${pubUrl}`;
 
-  window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(text), '_blank');
+  const waWin = window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+  if (waWin) waWin.opener = null;
 }
 
 function pilihKelompokWargaView(kelompok) {
