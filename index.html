@@ -53,6 +53,15 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 .link-lupa { font-size: 12px; color: #1565C0; cursor: pointer; text-decoration: underline; display: inline-block; margin-bottom: 15px; font-weight: bold; margin-top: 5px; }
 .restore-status-pill { font-size: 11px; color: #1565C0; background: #E3F2FD; border: 1px solid #BBDEFB; border-radius: 6px; padding: 6px 8px; margin-bottom: 10px; display: none; text-align: left; }
 
+/* KOLOM TRANSFER LAMAN PUBLIK */
+.transfer-publik-box { background: linear-gradient(135deg, #F1F8E9 0%, #E3F2FD 100%); border: 1px solid #A5D6A7; border-radius: 10px; padding: 11px 12px; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+.transfer-publik-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.transfer-publik-title { font-size: 12px; font-weight: bold; color: #1B5E20; }
+.transfer-publik-rek { font-size: 14px; font-weight: 800; color: #0D47A1; letter-spacing: 0.4px; }
+.transfer-publik-note { font-size: 11px; color: #455A64; margin-top: 4px; line-height: 1.35; }
+.btn-salin-rek { background: #2E7D32; color: #ffffff; border: none; border-radius: 6px; padding: 5px 10px; font-size: 11px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+.btn-salin-rek:active { transform: scale(0.96); }
+
 #loaderOverlay { position: fixed; top:0; left:0; width:100%; height: 100%; background: rgba(255,255,255,0.9); z-index: 9999; display: none; justify-content: center; align-items: center; flex-direction: column; }
 .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #2E7D32; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
@@ -371,7 +380,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 <div class="header no-print">
   <img src="./logokasrtqr4.jpg" alt="Logo Kas RT" class="app-logo" onerror="this.style.display='none'">
   <h2 id="judulApp" style="margin:0; font-size:20px;">Kas RT Mobile</h2>
-  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.4.6</div>
+  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.4.7</div>
   <div id="brandingFooter" class="header-brand" onclick="klikBrandingPublik()">Powered By Ari GPM</div>
   <div id="secureProHeaderBadge" class="secure-pro-sub" onclick="infoSecurePro()" title="Status keamanan aplikasi">🛡️ Secure Pro</div>
 </div>
@@ -655,7 +664,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 </div>
 
 <script>
-const MASTER_VERSION = "1.4.6";
+const MASTER_VERSION = "1.4.7";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuLDvZXrAsP7GQ2gCW7cfafcWG0YElS140o2pZmuZl3VeV3QN-UhKAEUWd5pMT7ck5/exec";
 const PWA_INSTALLED_KEY = "kas_rt_pwa_installed";
 const WARGA_KELOMPOK_MAP_KEY = "kas_rt_warga_kelompok_map";
@@ -1327,6 +1336,37 @@ function escapeHTML(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
+}
+
+function salinRekeningPublik() {
+  const rekInfo = "Rec.Bca 2465583655 ( yudi ariyanto )";
+  const btn = document.getElementById('btnSalinRekPublik');
+  const setTersalin = () => {
+    if (btn) {
+      const asal = btn.textContent;
+      btn.textContent = "Tersalin ✓";
+      setTimeout(() => { btn.textContent = asal; }, 1600);
+    }
+    tampilNotifikasi("Nomor rekening berhasil disalin: Rec.Bca 2465583655 ( yudi ariyanto )", "Salin Rekening");
+  };
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(rekInfo).then(setTersalin).catch(() => {
+      salinRekeningFallback(rekInfo, setTersalin);
+    });
+  } else {
+    salinRekeningFallback(rekInfo, setTersalin);
+  }
+}
+
+function salinRekeningFallback(teks, onDone) {
+  const tempInp = document.createElement("input");
+  tempInp.value = teks;
+  document.body.appendChild(tempInp);
+  tempInp.select();
+  document.execCommand("copy");
+  document.body.removeChild(tempInp);
+  if (typeof onDone === "function") onDone();
 }
 
 function bersihkanCacheLokalData() {
@@ -3079,6 +3119,15 @@ function renderLaporan() {
     </div>`;
 
   if (isPublicMode) {
+    h += `<div class="transfer-publik-box">
+      <div class="transfer-publik-top">
+        <span class="transfer-publik-title">💳 Transfer Kas RT</span>
+        <button type="button" id="btnSalinRekPublik" class="btn-salin-rek" onclick="salinRekeningPublik()">Salin</button>
+      </div>
+      <div class="transfer-publik-rek">Rec.Bca 2465583655 ( yudi ariyanto )</div>
+      <div class="transfer-publik-note">Silakan transfer sesuai nominal iuran/kas lalu konfirmasikan bukti transfer ke pengurus RT.</div>
+    </div>`;
+
     h += `<div class="publik-view-tabs">
       <button type="button" id="btnTabPublikKategori" class="publik-tab-btn ${publikActiveTab === 'kategori' ? 'active' : ''}" onclick="switchPublikTab('kategori')">Kategori (${allKats.length})</button>
       <button type="button" id="btnTabPublikWarga" class="publik-tab-btn ${publikActiveTab === 'warga' ? 'active' : ''}" onclick="switchPublikTab('warga')">Warga (${totalWargaCount})</button>
@@ -3232,7 +3281,7 @@ function shareLaporanWA() {
   if (hasKeluar) text += keluarText;
 
   let pubUrl = window.location.origin + window.location.pathname + "?mode=publik";
-  text += `\n🔎 *CEK TRANSPARANSI*\n*RINCIAN KAS:*\n${pubUrl}`;
+  text += `\n💳 *TRANSFER KAS:* Rec.Bca 2465583655 ( yudi ariyanto )\n🔎 *CEK TRANSPARANSI*\n*RINCIAN KAS:*\n${pubUrl}`;
 
   window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(text), '_blank');
 }
