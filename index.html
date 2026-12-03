@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0d6efd" />
+  <meta name="theme-color" content="#198754" />
   <title>Kas RT Mobile v1.4.6</title>
   <link rel="manifest" href="./manifest.json" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <style>
     :root {
-      --primary: #0d6efd;
-      --bg-app: #f4f6f9;
+      --rt-green: #198754;
+      --rt-green-dark: #146c43;
+      --rt-bg: #f3f5f8;
     }
     * {
       box-sizing: border-box;
@@ -19,78 +20,164 @@
     }
     body {
       margin: 0;
-      background: var(--bg-app);
+      background: var(--rt-bg);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      padding-bottom: 84px;
       color: #1f2937;
+      padding-bottom: 86px;
     }
     input, select, textarea, button {
       font-size: 16px !important;
     }
-    .app-header {
-      background: linear-gradient(135deg, #0d6efd, #0a58ca);
+
+    /* Header v1.4.6 */
+    .app-topbar {
+      background: linear-gradient(135deg, #198754, #146c43);
       color: #fff;
-      padding: 16px;
-      border-bottom-left-radius: 18px;
-      border-bottom-right-radius: 18px;
-      box-shadow: 0 4px 14px rgba(13, 110, 253, 0.22);
+      padding: 14px 16px 18px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 4px 14px rgba(25, 135, 84, 0.25);
     }
-    .version-badge {
+    .ver-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       background: rgba(255, 255, 255, 0.18);
       border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 4px 10px;
+      color: #fff;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 12px !important;
-      font-weight: 600;
-      user-select: none;
+      font-weight: 700;
       cursor: pointer;
+      user-select: none;
     }
-    .stat-card {
-      background: #fff;
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-      border: 1px solid #eef0f4;
+
+    /* Badge Kelompok */
+    .badge-klp-belum-tetap {
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      font-weight: 700;
+      font-size: 13px !important;
+      padding: 4px 14px;
+      border-radius: 999px;
     }
-    .warga-card {
+    .badge-klp-tetap {
+      display: inline-block;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      font-weight: 700;
+      font-size: 13px !important;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    /* Card Status Kas Bulan Ini (UI v1.4.6) */
+    .status-banner-unpaid {
+      background: #fef2f2;
+      border: 2px dashed #f87171;
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+    }
+    .status-banner-paid {
+      background: #f0fdf4;
+      border: 2px dashed #4ade80;
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+    }
+
+    /* Section Cards v1.4.6 */
+    .ui-card-box {
       background: #fff;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
       border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 14px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
     }
-    .month-chip {
+    .ui-card-unpaid-box {
+      background: #fff7f7;
+      border: 1px solid #fecaca;
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .ui-card-fastpay-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    /* Chips Bulan v1.4.6 */
+    .chip-paid-v146 {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 13px !important;
-      font-weight: 600;
-      margin: 0 6px 6px 0;
-      border: 1px solid transparent;
+      gap: 5px;
+      background: #ecfdf5;
+      color: #15803d;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 14px !important;
+      font-weight: 700;
+      margin: 0 6px 8px 0;
     }
-    .chip-paid {
-      background: #dcfce7;
-      color: #166534;
-      border-color: #86efac;
+    .chip-unpaid-v146 {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff;
+      color: #b91c1c;
+      border: 1.5px solid #f87171;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 14px !important;
+      font-weight: 700;
+      margin: 0 6px 8px 0;
+      cursor: pointer;
     }
-    .chip-unpaid {
+    .chip-oldyear-v146 {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff7ed;
+      color: #c2410c;
+      border: 1.5px solid #fb923c;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 14px !important;
+      font-weight: 700;
+      margin: 0 6px 8px 0;
+      cursor: pointer;
+    }
+
+    /* Notive Boxes v1.4.6 */
+    .notive-danger-box {
       background: #fee2e2;
-      color: #991b1b;
-      border-color: #fca5a5;
-      cursor: pointer;
+      border-left: 4px solid #dc2626;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #7f1d1d;
+      font-size: 13.5px !important;
+      line-height: 1.45;
+      margin-top: 8px;
     }
-    .chip-old {
-      background: #ffedd5;
-      color: #9a3412;
-      border-color: #fdba74;
-      cursor: pointer;
+    .notive-safe-box {
+      background: #dcfce7;
+      border-left: 4px solid #16a34a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #14532d;
+      font-size: 13.5px !important;
+      line-height: 1.45;
+      margin-bottom: 10px;
     }
+
+    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -102,9 +189,9 @@
       justify-content: space-around;
       padding: 8px 4px;
       z-index: 1030;
-      box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
     }
-    .nav-item-btn {
+    .nav-btn {
       border: none;
       background: transparent;
       color: #6b7280;
@@ -113,116 +200,91 @@
       align-items: center;
       gap: 2px;
       font-size: 12px !important;
-      font-weight: 600;
-      padding: 4px 10px;
+      font-weight: 700;
+      padding: 4px 12px;
       border-radius: 10px;
     }
-    .nav-item-btn.active {
-      color: var(--primary);
-      background: #eff6ff;
+    .nav-btn.active {
+      color: var(--rt-green);
+      background: #ecfdf5;
     }
     .footer-brand {
       text-align: center;
       font-size: 12px;
       color: #6b7280;
-      margin-top: 20px;
-      padding-bottom: 12px;
+      margin-top: 18px;
     }
   </style>
 </head>
 <body>
 
-  <!-- HEADER -->
-  <header class="app-header">
+  <!-- TOP HEADER -->
+  <header class="app-topbar">
     <div class="d-flex justify-content-between align-items-start gap-2">
       <div>
-        <h1 class="h5 mb-1 fw-bold">Kas RT Mobile</h1>
+        <h1 class="h5 fw-bold mb-1">Kas RT Mobile</h1>
         <div class="d-flex align-items-center gap-2 flex-wrap">
-          <span id="headerVersionInfo" class="version-badge" onclick="handleVersionTap()" title="Ketuk 5x untuk akses admin">
-            Versi 1.4.6
-          </span>
-          <span class="badge bg-light text-primary rounded-pill">🛡️ Secure Pro v1.4.6</span>
+          <span id="headerVersionInfo" class="ver-pill" onclick="handleVersionTap()">Versi 1.4.6</span>
+          <span class="badge bg-light text-success rounded-pill">🛡️ Secure Pro v1.4.6</span>
         </div>
       </div>
       <div class="text-end">
-        <div class="small opacity-75">Saldo Kas</div>
+        <div class="small opacity-75">Saldo Kas RT</div>
         <div id="headerSaldo" class="fw-bold fs-6">Rp 0</div>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CONTAINER -->
   <main class="container py-3">
 
-    <!-- TAB 1: WARGA & IURAN -->
-    <section id="page-warga">
-      <div class="row g-2 mb-3">
-        <div class="col-6">
-          <div class="stat-card">
-            <div class="small text-muted">Total Warga</div>
-            <div id="statTotalWarga" class="fs-5 fw-bold">0</div>
-          </div>
+    <!-- PAGE 1: CEK & BAYAR IURAN WARGA (UI v1.4.6) -->
+    <section id="page-cek">
+      <div class="ui-card-box mb-3">
+        <div class="d-flex gap-2 mb-2">
+          <select id="selectWargaAktif" class="form-select fw-semibold" onchange="pilihWargaAktif(this.value)"></select>
+          <button class="btn btn-success fw-semibold px-3" data-bs-toggle="modal" data-bs-target="#modalTambahWarga" title="Tambah Warga Baru">
+            <i class="bi bi-person-plus-fill"></i>
+          </button>
         </div>
-        <div class="col-6">
-          <div class="stat-card">
-            <div class="small text-muted">Belum Bayar Bln Ini</div>
-            <div id="statBelumBayar" class="fs-5 fw-bold text-danger">0</div>
-          </div>
+        <div class="btn-group w-100" role="group">
+          <button type="button" id="btnFilter-semua" class="btn btn-sm btn-success" onclick="setFilterWarga('semua')">Semua</button>
+          <button type="button" id="btnFilter-tetap" class="btn btn-sm btn-outline-success" onclick="setFilterWarga('tetap')">Warga Tetap</button>
+          <button type="button" id="btnFilter-tidak_tetap" class="btn btn-sm btn-outline-success" onclick="setFilterWarga('tidak_tetap')">Warga Belum Tetap</button>
         </div>
       </div>
 
-      <div class="d-flex gap-2 mb-3">
-        <button class="btn btn-primary flex-grow-1 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalTambahWarga">
-          <i class="bi bi-person-plus-fill me-1"></i> Tambah Warga
-        </button>
-        <button class="btn btn-outline-secondary" onclick="exportJsonBackup()" title="Backup JSON">
-          <i class="bi bi-download"></i>
-        </button>
-      </div>
-
-      <!-- Filter Kelompok -->
-      <div class="btn-group w-100 mb-3" role="group">
-        <button type="button" id="filter-semua" class="btn btn-sm btn-primary" onclick="setFilterKelompok('semua')">Semua</button>
-        <button type="button" id="filter-tetap" class="btn btn-sm btn-outline-primary" onclick="setFilterKelompok('tetap')">Warga Tetap</button>
-        <button type="button" id="filter-tidak_tetap" class="btn btn-sm btn-outline-primary" onclick="setFilterKelompok('tidak_tetap')">Warga Belum Tetap</button>
-      </div>
-
-      <div class="mb-3">
-        <input id="searchWargaInput" type="search" class="form-control" placeholder="Cari no. rumah atau nama warga..." oninput="renderWargaList()" />
-      </div>
-
-      <div id="wargaListContainer"></div>
+      <!-- KARTU DETAIL STATUS WARGA (PERSIS UI v1.4.6) -->
+      <div id="panelDetailWarga"></div>
     </section>
 
-    <!-- TAB 2: RIWAYAT KAS -->
+    <!-- PAGE 2: RIWAYAT -->
     <section id="page-riwayat" class="d-none">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h6 mb-0 fw-bold">Riwayat Transaksi Kas</h2>
-        <button class="btn btn-sm btn-outline-danger" onclick="bukaModalResetData()">Reset Data</button>
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 fw-bold mb-0">Riwayat Pembayaran Iuran</h2>
+        <button class="btn btn-sm btn-outline-secondary" onclick="exportJsonBackup()">Backup JSON</button>
       </div>
-      <div id="riwayatListContainer"></div>
+      <div id="listRiwayatContainer"></div>
     </section>
 
-    <!-- TAB 3: PENGATURAN -->
+    <!-- PAGE 3: PENGATURAN -->
     <section id="page-pengaturan" class="d-none">
-      <div class="stat-card mb-3">
-        <h2 class="h6 fw-bold mb-3">Tarif Iuran Bulanan</h2>
+      <div class="ui-card-box mb-3">
+        <h2 class="h6 fw-bold mb-3">Pengaturan Tarif Iuran Bulanan</h2>
         <div class="mb-3">
-          <label class="form-label small fw-semibold">Tarif Warga Tetap (Rp/bulan)</label>
-          <input id="tarifTetapInput" type="number" class="form-control" min="0" step="1000" />
+          <label class="form-label small fw-semibold">Tarif Warga Tetap (Rp/bln)</label>
+          <input id="inputTarifTetap" type="number" class="form-control" min="0" step="1000" />
         </div>
         <div class="mb-3">
-          <label class="form-label small fw-semibold">Tarif Warga Belum Tetap (Rp/bulan)</label>
-          <input id="tarifTidakTetapInput" type="number" class="form-control" min="0" step="1000" />
+          <label class="form-label small fw-semibold">Tarif Warga Belum Tetap (Rp/bln)</label>
+          <input id="inputTarifTidakTetap" type="number" class="form-control" min="0" step="1000" />
         </div>
-        <button class="btn btn-primary w-100 fw-semibold" onclick="simpanTarif()">Simpan Tarif</button>
+        <button class="btn btn-success w-100 fw-semibold" onclick="simpanTarifBaru()">Simpan Tarif</button>
       </div>
 
-      <div class="stat-card">
-        <h2 class="h6 fw-bold mb-2">Backup & Restore JSON</h2>
-        <p class="small text-muted mb-3">Simpan cadangan data lokal atau pulihkan dari berkas JSON.</p>
+      <div class="ui-card-box">
+        <h2 class="h6 fw-bold mb-2">Backup & Restore Data JSON</h2>
         <div class="d-flex gap-2">
-          <button class="btn btn-outline-primary flex-grow-1" onclick="exportJsonBackup()">Export JSON</button>
+          <button class="btn btn-outline-success flex-grow-1" onclick="exportJsonBackup()">Export JSON</button>
           <label class="btn btn-outline-secondary flex-grow-1 mb-0">
             Import JSON
             <input type="file" accept=".json,application/json" class="d-none" onchange="importJsonBackup(event)" />
@@ -236,104 +298,127 @@
 
   <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
-    <button id="nav-warga" class="nav-item-btn active" onclick="switchTab('warga')">
-      <i class="bi bi-people-fill fs-5"></i>
-      <span>Warga</span>
+    <button id="tab-cek" class="nav-btn active" onclick="switchTab('cek')">
+      <i class="bi bi-card-checklist fs-5"></i>
+      <span>Iuran Warga</span>
     </button>
-    <button id="nav-riwayat" class="nav-item-btn" onclick="switchTab('riwayat')">
-      <i class="bi bi-receipt fs-5"></i>
+    <button id="tab-riwayat" class="nav-btn" onclick="switchTab('riwayat')">
+      <i class="bi bi-clock-history fs-5"></i>
       <span>Riwayat</span>
     </button>
-    <button id="nav-pengaturan" class="nav-item-btn" onclick="switchTab('pengaturan')">
+    <button id="tab-pengaturan" class="nav-btn" onclick="switchTab('pengaturan')">
       <i class="bi bi-gear-fill fs-5"></i>
       <span>Pengaturan</span>
     </button>
   </nav>
 
-  <!-- MODAL TAMBAH WARGA -->
+  <!-- MODAL TAMBAH WARGA BARU -->
   <div class="modal fade" id="modalTambahWarga" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content rounded-4">
         <div class="modal-header">
-          <h5 class="modal-title fw-bold">Tambah Warga Baru</h5>
+          <h5 class="modal-title fw-bold">Daftar Warga Baru</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
-        <form onsubmit="handleTambahWarga(event)">
+        <form onsubmit="handleSimpanWargaBaru(event)">
           <div class="modal-body">
             <div class="mb-3">
               <label class="form-label small fw-semibold">No. Rumah / Blok</label>
-              <input id="inputNoRumah" type="text" class="form-control" placeholder="Contoh: A-12" required />
+              <input id="formNoRumah" type="text" class="form-control" placeholder="Contoh: B-04" required />
             </div>
             <div class="mb-3">
-              <label class="form-label small fw-semibold">Nama Kepala Keluarga / Warga</label>
-              <input id="inputNamaWarga" type="text" class="form-control" placeholder="Contoh: Budi Santoso" required />
+              <label class="form-label small fw-semibold">Nama Warga / KK</label>
+              <input id="formNamaWarga" type="text" class="form-control" placeholder="Contoh: Andi Wijaya" required />
             </div>
             <div class="mb-3">
-              <label class="form-label small fw-semibold">Kelompok Warga</label>
-              <select id="inputKelompokWarga" class="form-select" onchange="toggleMulaiBulanField()">
+              <label class="form-label small fw-semibold">Status Kelompok Warga</label>
+              <select id="formKelompokWarga" class="form-select">
                 <option value="tetap">Warga Tetap</option>
                 <option value="tidak_tetap">Warga Belum Tetap</option>
               </select>
             </div>
             <div class="mb-2">
-              <label class="form-label small fw-semibold">Mulai Hitung Iuran (Bulan Aktif)</label>
-              <input id="inputMulaiBulan" type="month" class="form-control" required />
-              <div class="form-text">Otomatis terisi bulan aktif saat mendaftar agar warga baru tidak terkena tagihan sebelum masuk.</div>
+              <label class="form-label small fw-semibold">Mulai Bulan Iuran Aktif</label>
+              <input id="formMulaiBulan" type="month" class="form-control" required />
+              <div class="form-text">Otomatis diisi bulan berjalan saat warga didaftarkan agar bulan sebelum masuk tidak dihitung tunggakan.</div>
             </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-            <button type="submit" class="btn btn-primary fw-semibold">Simpan Warga</button>
+            <button type="submit" class="btn btn-success fw-semibold">Simpan Warga</button>
           </div>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- MODAL BAYAR IURAN -->
-  <div class="modal fade" id="modalBayarIuran" tabindex="-1" aria-hidden="true">
+  <!-- MODAL NOTIVE PENGAMAN KONFIRMASI PELUNASAN -->
+  <div class="modal fade" id="modalKonfirmasiLunas" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content rounded-4">
-        <div class="modal-header">
-          <h5 class="modal-title fw-bold">Catat Pembayaran Iuran</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <div class="modal-header bg-success text-white rounded-top-4">
+          <h5 class="modal-title fw-bold">🛡️ Notive Pengaman Pelunasan</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <form onsubmit="handleSimpanBayar(event)">
+        <form onsubmit="handleKonfirmasiBayar(event)">
           <div class="modal-body">
-            <input type="hidden" id="bayarNoRumah" />
-            <input type="hidden" id="bayarBulanKey" />
-            <div class="mb-2">
-              <div class="small text-muted">Warga</div>
-              <div id="bayarInfoWarga" class="fw-bold"></div>
+            <input type="hidden" id="payNoRumah" />
+            <input type="hidden" id="payMonthKey" />
+            <div class="p-2 rounded-3 bg-light border mb-3">
+              <div class="small text-muted">Data Warga & Periode</div>
+              <div id="paySummaryWarga" class="fw-bold"></div>
+              <div id="paySummaryBulan" class="text-success fw-semibold small"></div>
             </div>
             <div class="mb-3">
-              <label class="form-label small fw-semibold">Periode Bulan</label>
-              <input id="bayarTanggalInput" type="date" class="form-control" required />
+              <label class="form-label small fw-semibold">Tanggal Catat Lunas</label>
+              <input id="payTanggalInput" type="date" class="form-control" required />
             </div>
             <div class="mb-2">
-              <label class="form-label small fw-semibold">Nominal (Rp)</label>
-              <input id="bayarNominalInput" type="number" class="form-control" min="0" required />
+              <label class="form-label small fw-semibold">Nominal Iuran (Rp)</label>
+              <input id="payNominalInput" type="number" class="form-control fw-bold" min="1" required />
             </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-            <button type="submit" class="btn btn-success fw-semibold">Catat Lunas</button>
+            <button type="submit" class="btn btn-success fw-bold">Catat LUNAS</button>
           </div>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- MODAL NOTIFIKASI / KONFIRMASI -->
-  <div class="modal fade" id="modalInfoApp" tabindex="-1" aria-hidden="true">
+  <!-- MODAL EDIT MULAI BULAN WARGA -->
+  <div class="modal fade" id="modalEditMulaiBulan" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content rounded-4">
+        <div class="modal-header">
+          <h6 class="modal-title fw-bold">Atur Bulan Mulai Iuran</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form onsubmit="handleSimpanEditMulaiBulan(event)">
+          <div class="modal-body">
+            <input type="hidden" id="editMulaiNoRumah" />
+            <div id="editMulaiNamaInfo" class="small fw-bold mb-2"></div>
+            <label class="form-label small">Mulai Terhitung Bulan:</label>
+            <input id="editMulaiBulanInput" type="month" class="form-control" required />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-success btn-sm fw-semibold">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL INFO RINGKAS -->
+  <div class="modal fade" id="modalAppNotice" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
       <div class="modal-content rounded-4">
         <div class="modal-body text-center py-4">
-          <h6 id="modalInfoTitle" class="fw-bold mb-2">Info</h6>
-          <p id="modalInfoMessage" class="small text-muted mb-3"></p>
-          <div id="modalInfoActions" class="d-flex justify-content-center gap-2">
-            <button type="button" class="btn btn-primary btn-sm px-4" data-bs-dismiss="modal">OK</button>
-          </div>
+          <h6 id="noticeTitle" class="fw-bold mb-2">Info</h6>
+          <p id="noticeText" class="small text-muted mb-3"></p>
+          <button type="button" class="btn btn-success btn-sm px-4" data-bs-dismiss="modal">OK</button>
         </div>
       </div>
     </div>
@@ -342,13 +427,14 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const MASTER_VERSION = "1.4.6";
-    const STORAGE_KEY = "KAS_RT_MOBILE_DATA_V146";
+    const STORAGE_KEY = "KAS_RT_MOBILE_V146_DATA";
     const LAST_SEEN_VERSION_KEY = "KAS_RT_LAST_SEEN_VERSION";
 
-    let filterKelompok = "semua";
-    let versionTapCount = 0;
+    let filterKelompokAktif = "semua";
+    let selectedNoRumah = "";
+    let tapVersionCounter = 0;
 
-    const defaultData = {
+    const initialData = {
       tarif: {
         tetap: 20000,
         tidak_tetap: 10000
@@ -357,20 +443,14 @@
       riwayat: []
     };
 
-    let globalData = loadData();
+    let globalData = muatDataLokal();
 
-    function safeStorageGet(key) {
-      try {
-        return localStorage.getItem(key);
-      } catch (_) {
-        return null;
-      }
+    function safeStorageGet(k) {
+      try { return localStorage.getItem(k); } catch (_) { return null; }
     }
 
-    function safeStorageSet(key, val) {
-      try {
-        localStorage.setItem(key, val);
-      } catch (_) {}
+    function safeStorageSet(k, v) {
+      try { localStorage.setItem(k, v); } catch (_) {}
     }
 
     function getBulanSekarangKey() {
@@ -378,20 +458,25 @@
       return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
     }
 
+    function getTanggalHariIniStr() {
+      const now = new Date();
+      return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    }
+
     function normalisasiMulaiBulan(rawVal, fallbackKey = null) {
       const s = String(rawVal || "").trim();
-      const match = s.match(/^(\d{4})-(\d{1,2})/);
-      if (match) {
-        const y = parseInt(match[1], 10);
-        const m = parseInt(match[2], 10);
-        if (y >= 2000 && y <= 2100 && m >= 1 && m <= 12) {
-          return y + "-" + String(m).padStart(2, "0");
+      const m = s.match(/^(\d{4})-(\d{1,2})/);
+      if (m) {
+        const y = parseInt(m[1], 10);
+        const mo = parseInt(m[2], 10);
+        if (y >= 2000 && y <= 2100 && mo >= 1 && mo <= 12) {
+          return y + "-" + String(mo).padStart(2, "0");
         }
       }
       return fallbackKey || getBulanSekarangKey();
     }
 
-    function formatMonthKeyLabel(keyStr) {
+    function formatLabelBulanKey(keyStr) {
       const parts = String(keyStr || "").split("-");
       if (parts.length !== 2) return keyStr;
       const y = parseInt(parts[0], 10);
@@ -416,29 +501,28 @@
     }
 
     function isKategoriIuranBulanan(kat) {
-      const k = String(kat || "").toLowerCase();
-      return k.includes("iuran") || k.includes("bulanan") || k === "";
+      const s = String(kat || "").toLowerCase();
+      return s.includes("iuran") || s.includes("bulanan") || s === "";
     }
 
     function getKelompokWarga(w) {
       return w && w.kelompok === "tidak_tetap" ? "tidak_tetap" : "tetap";
     }
 
-    function getNominalIuranKelompok(kelompok) {
-      if (kelompok === "tidak_tetap") {
-        return Number(globalData.tarif?.tidak_tetap) || 10000;
-      }
-      return Number(globalData.tarif?.tetap) || 20000;
+    function getNominalIuranKelompok(klp) {
+      return klp === "tidak_tetap"
+        ? (Number(globalData.tarif?.tidak_tetap) || 10000)
+        : (Number(globalData.tarif?.tetap) || 20000);
     }
 
     function getNominalIuranWarga(w) {
       return getNominalIuranKelompok(getKelompokWarga(w));
     }
 
-    function loadData() {
+    function muatDataLokal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultData);
+        if (!raw) return structuredClone(initialData);
         const parsed = JSON.parse(raw);
         return {
           tarif: {
@@ -449,36 +533,18 @@
           riwayat: Array.isArray(parsed?.riwayat) ? parsed.riwayat : []
         };
       } catch (_) {
-        return structuredClone(defaultData);
+        return structuredClone(initialData);
       }
     }
 
-    function saveData() {
+    function simpanDataLokal() {
       safeStorageSet(STORAGE_KEY, JSON.stringify(globalData));
     }
 
-    function showModalInfo(title, message, onConfirm = null) {
-      document.getElementById("modalInfoTitle").textContent = title;
-      document.getElementById("modalInfoMessage").textContent = message;
-      const actions = document.getElementById("modalInfoActions");
-      if (typeof onConfirm === "function") {
-        actions.innerHTML = `
-          <button type="button" class="btn btn-light btn-sm px-3" data-bs-dismiss="modal">Batal</button>
-          <button type="button" id="btnConfirmModalAction" class="btn btn-danger btn-sm px-3">Ya, Lanjutkan</button>
-        `;
-        setTimeout(() => {
-          const btn = document.getElementById("btnConfirmModalAction");
-          if (btn) {
-            btn.onclick = () => {
-              bootstrap.Modal.getInstance(document.getElementById("modalInfoApp"))?.hide();
-              onConfirm();
-            };
-          }
-        }, 0);
-      } else {
-        actions.innerHTML = `<button type="button" class="btn btn-primary btn-sm px-4" data-bs-dismiss="modal">OK</button>`;
-      }
-      new bootstrap.Modal(document.getElementById("modalInfoApp")).show();
+    function tampilkanNotice(title, text) {
+      document.getElementById("noticeTitle").textContent = title;
+      document.getElementById("noticeText").textContent = text;
+      new bootstrap.Modal(document.getElementById("modalAppNotice")).show();
     }
 
     function sinkronkanVersiSaatUpdate() {
@@ -506,16 +572,17 @@
     }
 
     function handleVersionTap() {
-      versionTapCount += 1;
-      if (versionTapCount >= 5) {
-        versionTapCount = 0;
-        showModalInfo("Info Sistem", `Kas RT Mobile Versi ${MASTER_VERSION} aktif & sinkron.`);
+      tapVersionCounter += 1;
+      if (tapVersionCounter >= 5) {
+        tapVersionCounter = 0;
+        tampilkanNotice("Versi Sistem", `Kas RT Mobile v${MASTER_VERSION} aktif.`);
       }
     }
 
+    /* LOGIKA INTI: Perhitungan Bulan Terbayar & Belum Bayar Warga (Tetap & Belum Tetap) */
     function dapatkanStatusBulanIuranWarga(no) {
       const paidByMonth = new Map();
-      const paidLabels = [];
+      const paidItems = [];
       const paidYears = [];
 
       const wObj = Array.isArray(globalData.warga)
@@ -523,24 +590,6 @@
         : null;
       const klpWarga = getKelompokWarga(wObj);
       const tarifBulanIni = wObj ? getNominalIuranWarga(wObj) : getNominalIuranKelompok("tetap");
-
-      if (Array.isArray(globalData.riwayat)) {
-        globalData.riwayat
-          .filter(r => r.noRumah && String(r.noRumah) === String(no) && r.jenis === "Masuk" && isKategoriIuranBulanan(r.kategori))
-          .forEach(r => {
-            const parsed = parseBulanKeyWarga(r.tanggal);
-            if (parsed) {
-              const prevNom = paidByMonth.get(parsed.key) || 0;
-              paidByMonth.set(parsed.key, prevNom + Math.abs(Number(r.nominalAsli) || 0));
-              if (!paidLabels.includes(parsed.label)) {
-                paidLabels.push(parsed.label);
-              }
-              if (!paidYears.includes(parsed.year)) {
-                paidYears.push(parsed.year);
-              }
-            }
-          });
-      }
 
       const now = new Date();
       const curYear = now.getFullYear();
@@ -551,6 +600,27 @@
       const mulaiKey = rawMulai
         ? normalisasiMulaiBulan(rawMulai, curKey)
         : (klpWarga === "tidak_tetap" ? curKey : null);
+
+      if (Array.isArray(globalData.riwayat)) {
+        globalData.riwayat
+          .filter(r => r.noRumah && String(r.noRumah) === String(no) && r.jenis === "Masuk" && isKategoriIuranBulanan(r.kategori))
+          .forEach(r => {
+            const parsed = parseBulanKeyWarga(r.tanggal);
+            if (parsed) {
+              if (mulaiKey && parsed.key < mulaiKey) return;
+              const prevNom = paidByMonth.get(parsed.key) || 0;
+              paidByMonth.set(parsed.key, prevNom + Math.abs(Number(r.nominalAsli) || 0));
+              if (!paidItems.some(p => p.key === parsed.key)) {
+                paidItems.push({ key: parsed.key, label: parsed.label });
+              }
+              if (!paidYears.includes(parsed.year)) {
+                paidYears.push(parsed.year);
+              }
+            }
+          });
+      }
+
+      paidItems.sort((a, b) => a.key.localeCompare(b.key));
 
       let startYear = curYear;
       let startMonth = klpWarga === "tidak_tetap" ? curMonth : 1;
@@ -619,67 +689,239 @@
         guard += 1;
       }
 
+      const isBulanIniLunas = !unpaidMonths.some(u => u.key === curKey);
+
       return {
-        paidLabels,
+        mulaiKey: mulaiKey || `${startYear}-${String(startMonth).padStart(2, "0")}`,
+        isBulanIniLunas,
+        paidLabels: paidItems.map(p => p.label),
         unpaidMonths,
         oldYearUnpaid: unpaidMonths.filter(u => u.isOldYear),
         curYearUnpaid: unpaidMonths.filter(u => !u.isOldYear)
       };
     }
 
-    function toggleMulaiBulanField() {
-      const inputMulai = document.getElementById("inputMulaiBulan");
-      if (inputMulai && !inputMulai.value) {
-        inputMulai.value = getBulanSekarangKey();
-      }
+    function setFilterWarga(klp) {
+      filterKelompokAktif = klp;
+      ["semua", "tetap", "tidak_tetap"].forEach(id => {
+        const btn = document.getElementById(`btnFilter-${id}`);
+        if (btn) {
+          btn.className = id === klp ? "btn btn-sm btn-success" : "btn btn-sm btn-outline-success";
+        }
+      });
+      renderDropdownWarga();
+      renderDetailWargaUI146();
     }
 
-    function handleTambahWarga(e) {
+    function pilihWargaAktif(no) {
+      selectedNoRumah = no;
+      renderDetailWargaUI146();
+    }
+
+    function renderDropdownWarga() {
+      const sel = document.getElementById("selectWargaAktif");
+      const list = globalData.warga.filter(w => {
+        if (filterKelompokAktif === "semua") return true;
+        return getKelompokWarga(w) === filterKelompokAktif;
+      });
+
+      if (list.length === 0) {
+        sel.innerHTML = `<option value="">-- Belum ada warga terdaftar --</option>`;
+        selectedNoRumah = "";
+        return;
+      }
+
+      if (!list.some(w => String(w.no) === String(selectedNoRumah))) {
+        selectedNoRumah = String(list[0].no);
+      }
+
+      sel.innerHTML = list.map(w => {
+        const klpTag = getKelompokWarga(w) === "tidak_tetap" ? "Belum Tetap" : "Tetap";
+        return `<option value="${w.no}" ${String(w.no) === String(selectedNoRumah) ? "selected" : ""}>${w.no} - ${w.nama} (${klpTag})</option>`;
+      }).join("");
+    }
+
+    /* RENDER KARTU UTAMA PERSIS UI v1.4.6 */
+    function renderDetailWargaUI146() {
+      const container = document.getElementById("panelDetailWarga");
+      const w = globalData.warga.find(item => String(item.no) === String(selectedNoRumah));
+
+      if (!w) {
+        container.innerHTML = `
+          <div class="ui-card-box text-center py-4">
+            <p class="text-muted mb-2">Belum ada data warga pada kategori ini.</p>
+            <button class="btn btn-success btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#modalTambahWarga">
+              + Daftar Warga Baru
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const klp = getKelompokWarga(w);
+      const isBelumTetap = klp === "tidak_tetap";
+      const tarif = getNominalIuranWarga(w);
+      const st = dapatkanStatusBulanIuranWarga(w.no);
+      const mulaiLabel = formatLabelBulanKey(st.mulaiKey);
+
+      const klpPillHtml = isBelumTetap
+        ? `<span class="badge-klp-belum-tetap">Warga Belum Tetap</span>`
+        : `<span class="badge-klp-tetap">Warga Tetap</span>`;
+
+      const statusBannerHtml = st.isBulanIniLunas
+        ? `
+          <div class="status-banner-paid mb-3">
+            <div class="small fw-semibold text-muted mb-1">Status Kas Bulan Ini</div>
+            <div class="h4 fw-bold text-success mb-0">SUDAH BAYAR BULAN INI</div>
+          </div>
+        `
+        : `
+          <div class="status-banner-unpaid mb-3">
+            <div class="small fw-semibold text-muted mb-1">Status Kas Bulan Ini</div>
+            <div class="h4 fw-bold text-danger mb-0">BELUM BAYAR BULAN INI</div>
+          </div>
+        `;
+
+      const paidChipsHtml = st.paidLabels.length > 0
+        ? st.paidLabels.map(lbl => `<span class="chip-paid-v146">✓ ${lbl}</span>`).join("")
+        : `<div class="small text-muted">Belum ada bulan iuran terbayar sejak ${mulaiLabel}.</div>`;
+
+      const unpaidChipsHtml = st.unpaidMonths.length > 0
+        ? st.unpaidMonths.map(u => `
+            <button type="button" class="${u.isOldYear ? "chip-oldyear-v146" : "chip-unpaid-v146"}"
+              onclick="bukaModalKonfirmasiLunas('${w.no.replace(/'/g, "\\'")}', '${u.key}', ${u.sisaTagihan})">
+              ✕ ${u.badgeText}
+            </button>
+          `).join("")
+        : `<div class="small text-success fw-semibold">✓ Tidak ada tunggakan bulan iuran.</div>`;
+
+      const daftarBulanUnpaidText = st.unpaidMonths.map(u => u.label).join(", ");
+      const notiveUnpaidHtml = st.unpaidMonths.length > 0
+        ? `
+          <div class="notive-danger-box">
+            <strong>Notive Iuran:</strong> Warga tercatat belum melunasi iuran bulanan pada bulan:
+            <strong>${daftarBulanUnpaidText} (${st.unpaidMonths.length} bulan)</strong>.
+            Silakan hubungi pengurus RT untuk konfirmasi atau pelunasan. Ketuk bulan merah/oranye di atas untuk memunculkan notive pengaman sebelum dicatat LUNAS.
+          </div>
+        `
+        : "";
+
+      const fastPayChipsHtml = st.unpaidMonths.length > 0
+        ? st.unpaidMonths.map(u => `
+            <button type="button" class="${u.isOldYear ? "chip-oldyear-v146" : "chip-unpaid-v146"}"
+              onclick="bukaModalKonfirmasiLunas('${w.no.replace(/'/g, "\\'")}', '${u.key}', ${u.sisaTagihan})">
+              ✕ ${u.badgeText}
+            </button>
+          `).join("")
+        : `<div class="small text-success fw-semibold">Semua bulan aktif sudah lunas.</div>`;
+
+      container.innerHTML = `
+        <div class="text-center mb-2">
+          <div class="fw-bold fs-6 mb-1">${w.no} — ${w.nama}</div>
+          <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+            ${klpPillHtml}
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2"
+              onclick="bukaModalEditMulaiBulan('${w.no.replace(/'/g, "\\'")}')">
+              Mulai: ${mulaiLabel} ✎
+            </button>
+          </div>
+        </div>
+
+        ${statusBannerHtml}
+
+        <!-- 📌 Daftar Bulan Iuran Terbayar -->
+        <div class="ui-card-box mb-3">
+          <div class="fw-bold text-success mb-2">📌 Daftar Bulan Iuran Terbayar:</div>
+          <div>${paidChipsHtml}</div>
+        </div>
+
+        <!-- ⚠️ Daftar Bulan Iuran Belum Bayar (Termasuk Tahun Lalu) -->
+        <div class="ui-card-unpaid-box mb-3">
+          <div class="fw-bold text-danger mb-2">⚠️ Daftar Bulan Iuran Belum Bayar (Termasuk Tahun Lalu):</div>
+          <div>${unpaidChipsHtml}</div>
+          ${notiveUnpaidHtml}
+        </div>
+
+        <!-- ⚡ Bayar Iuran Bulanan Mode Cepat -->
+        <div class="ui-card-fastpay-box">
+          <div class="fw-bold text-success mb-1">⚡ Bayar Iuran Bulanan Mode Cepat</div>
+          <div class="mb-2">
+            <span class="${isBelumTetap ? "badge-klp-belum-tetap" : "badge-klp-tetap"}">
+              ${isBelumTetap ? "Warga Belum Tetap" : "Warga Tetap"}: Rp ${tarif.toLocaleString("id-ID")}/bln
+            </span>
+          </div>
+          <div class="notive-safe-box">
+            🛡️ <strong>Notive Pengaman & Lintas Tahun:</strong> Mendukung pelunasan tunggakan periode tahun lama maupun tahun berjalan. Nominal otomatis terisi sesuai tarif <strong>${isBelumTetap ? "Warga Belum Tetap" : "Warga Tetap"}</strong> sebelum dicatat LUNAS.
+          </div>
+          <div>${fastPayChipsHtml}</div>
+        </div>
+      `;
+    }
+
+    function handleSimpanWargaBaru(e) {
       e.preventDefault();
-      const no = document.getElementById("inputNoRumah").value.trim();
-      const nama = document.getElementById("inputNamaWarga").value.trim();
-      const kelompok = document.getElementById("inputKelompokWarga").value;
-      const mulaiBulan = normalisasiMulaiBulan(document.getElementById("inputMulaiBulan").value, getBulanSekarangKey());
+      const no = document.getElementById("formNoRumah").value.trim();
+      const nama = document.getElementById("formNamaWarga").value.trim();
+      const kelompok = document.getElementById("formKelompokWarga").value;
+      const mulaiBulan = normalisasiMulaiBulan(document.getElementById("formMulaiBulan").value, getBulanSekarangKey());
 
       if (!no || !nama) return;
 
-      const existingIdx = globalData.warga.findIndex(w => String(w.no).toLowerCase() === no.toLowerCase());
-      const wargaObj = {
-        no,
-        nama,
-        kelompok,
-        mulaiBulan
-      };
-
-      if (existingIdx >= 0) {
-        globalData.warga[existingIdx] = { ...globalData.warga[existingIdx], ...wargaObj };
+      const idx = globalData.warga.findIndex(w => String(w.no).toLowerCase() === no.toLowerCase());
+      const obj = { no, nama, kelompok, mulaiBulan };
+      if (idx >= 0) {
+        globalData.warga[idx] = { ...globalData.warga[idx], ...obj };
       } else {
-        globalData.warga.push(wargaObj);
+        globalData.warga.push(obj);
       }
 
-      saveData();
-      renderAll();
+      selectedNoRumah = no;
+      simpanDataLokal();
+      renderSemua();
       e.target.reset();
-      document.getElementById("inputMulaiBulan").value = getBulanSekarangKey();
+      document.getElementById("formMulaiBulan").value = getBulanSekarangKey();
       bootstrap.Modal.getInstance(document.getElementById("modalTambahWarga"))?.hide();
     }
 
-    function bukaModalBayar(noRumah, monthKey, sisaTagihan) {
-      const w = globalData.warga.find(item => String(item.no) === String(noRumah));
+    function bukaModalEditMulaiBulan(no) {
+      const w = globalData.warga.find(item => String(item.no) === String(no));
       if (!w) return;
-      document.getElementById("bayarNoRumah").value = w.no;
-      document.getElementById("bayarBulanKey").value = monthKey;
-      document.getElementById("bayarInfoWarga").textContent = `${w.no} - ${w.nama} (${formatMonthKeyLabel(monthKey)})`;
-      document.getElementById("bayarTanggalInput").value = `${monthKey}-05`;
-      document.getElementById("bayarNominalInput").value = sisaTagihan || getNominalIuranWarga(w);
-      new bootstrap.Modal(document.getElementById("modalBayarIuran")).show();
+      document.getElementById("editMulaiNoRumah").value = w.no;
+      document.getElementById("editMulaiNamaInfo").textContent = `${w.no} — ${w.nama}`;
+      document.getElementById("editMulaiBulanInput").value = normalisasiMulaiBulan(w.mulaiBulan, getBulanSekarangKey());
+      new bootstrap.Modal(document.getElementById("modalEditMulaiBulan")).show();
     }
 
-    function handleSimpanBayar(e) {
+    function handleSimpanEditMulaiBulan(e) {
       e.preventDefault();
-      const noRumah = document.getElementById("bayarNoRumah").value;
-      const tanggal = document.getElementById("bayarTanggalInput").value;
-      const nominal = Math.abs(Number(document.getElementById("bayarNominalInput").value) || 0);
+      const no = document.getElementById("editMulaiNoRumah").value;
+      const baru = normalisasiMulaiBulan(document.getElementById("editMulaiBulanInput").value, getBulanSekarangKey());
+      const w = globalData.warga.find(item => String(item.no) === String(no));
+      if (!w) return;
+      w.mulaiBulan = baru;
+      simpanDataLokal();
+      renderSemua();
+      bootstrap.Modal.getInstance(document.getElementById("modalEditMulaiBulan"))?.hide();
+    }
+
+    function bukaModalKonfirmasiLunas(noRumah, monthKey, sisaTagihan) {
+      const w = globalData.warga.find(item => String(item.no) === String(noRumah));
+      if (!w) return;
+      const isBelumTetap = getKelompokWarga(w) === "tidak_tetap";
+      document.getElementById("payNoRumah").value = w.no;
+      document.getElementById("payMonthKey").value = monthKey;
+      document.getElementById("paySummaryWarga").textContent = `${w.no} — ${w.nama} (${isBelumTetap ? "Warga Belum Tetap" : "Warga Tetap"})`;
+      document.getElementById("paySummaryBulan").textContent = `Periode Iuran: ${formatLabelBulanKey(monthKey)}`;
+      document.getElementById("payTanggalInput").value = `${monthKey}-01`;
+      document.getElementById("payNominalInput").value = sisaTagihan || getNominalIuranWarga(w);
+      new bootstrap.Modal(document.getElementById("modalKonfirmasiLunas")).show();
+    }
+
+    function handleKonfirmasiBayar(e) {
+      e.preventDefault();
+      const noRumah = document.getElementById("payNoRumah").value;
+      const tanggal = document.getElementById("payTanggalInput").value;
+      const nominal = Math.abs(Number(document.getElementById("payNominalInput").value) || 0);
       const w = globalData.warga.find(item => String(item.no) === String(noRumah));
 
       if (!w || !tanggal || nominal <= 0) return;
@@ -694,40 +936,29 @@
         nominalAsli: nominal
       });
 
-      saveData();
-      renderAll();
-      bootstrap.Modal.getInstance(document.getElementById("modalBayarIuran"))?.hide();
-    }
-
-    function setFilterKelompok(klp) {
-      filterKelompok = klp;
-      ["semua", "tetap", "tidak_tetap"].forEach(id => {
-        const btn = document.getElementById(`filter-${id}`);
-        if (btn) {
-          btn.className = id === klp ? "btn btn-sm btn-primary" : "btn btn-sm btn-outline-primary";
-        }
-      });
-      renderWargaList();
+      simpanDataLokal();
+      renderSemua();
+      bootstrap.Modal.getInstance(document.getElementById("modalKonfirmasiLunas"))?.hide();
     }
 
     function switchTab(tab) {
-      ["warga", "riwayat", "pengaturan"].forEach(t => {
+      ["cek", "riwayat", "pengaturan"].forEach(t => {
         document.getElementById(`page-${t}`).classList.toggle("d-none", t !== tab);
-        document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
       });
       if (tab === "pengaturan") {
-        document.getElementById("tarifTetapInput").value = getNominalIuranKelompok("tetap");
-        document.getElementById("tarifTidakTetapInput").value = getNominalIuranKelompok("tidak_tetap");
+        document.getElementById("inputTarifTetap").value = getNominalIuranKelompok("tetap");
+        document.getElementById("inputTarifTidakTetap").value = getNominalIuranKelompok("tidak_tetap");
       }
     }
 
-    function simpanTarif() {
-      const tetap = Math.max(0, Number(document.getElementById("tarifTetapInput").value) || 0);
-      const tidakTetap = Math.max(0, Number(document.getElementById("tarifTidakTetapInput").value) || 0);
+    function simpanTarifBaru() {
+      const tetap = Math.max(0, Number(document.getElementById("inputTarifTetap").value) || 0);
+      const tidakTetap = Math.max(0, Number(document.getElementById("inputTarifTidakTetap").value) || 0);
       globalData.tarif = { tetap, tidak_tetap: tidakTetap };
-      saveData();
-      renderAll();
-      showModalInfo("Tersimpan", "Tarif iuran bulanan berhasil diperbarui.");
+      simpanDataLokal();
+      renderSemua();
+      tampilkanNotice("Tersimpan", "Tarif iuran bulanan berhasil diperbarui.");
     }
 
     function exportJsonBackup() {
@@ -755,126 +986,48 @@
             warga: Array.isArray(parsed?.warga) ? parsed.warga : [],
             riwayat: Array.isArray(parsed?.riwayat) ? parsed.riwayat : []
           };
-          saveData();
-          renderAll();
-          showModalInfo("Berhasil", "Data JSON berhasil dipulihkan.");
+          simpanDataLokal();
+          renderSemua();
+          tampilkanNotice("Berhasil", "Backup JSON berhasil dipulihkan.");
         } catch (_) {
-          showModalInfo("Gagal", "Berkas JSON tidak valid.");
+          tampilkanNotice("Gagal", "File JSON tidak valid.");
         }
       };
       reader.readAsText(file);
       event.target.value = "";
     }
 
-    function bukaModalResetData() {
-      showModalInfo("Reset Semua Data?", "Seluruh data warga dan riwayat kas di perangkat ini akan dihapus.", () => {
-        globalData = structuredClone(defaultData);
-        saveData();
-        renderAll();
-      });
-    }
-
-    function renderWargaList() {
-      const container = document.getElementById("wargaListContainer");
-      const q = (document.getElementById("searchWargaInput").value || "").toLowerCase().trim();
-      const curKey = getBulanSekarangKey();
-
-      const filtered = globalData.warga.filter(w => {
-        const klp = getKelompokWarga(w);
-        if (filterKelompok !== "semua" && klp !== filterKelompok) return false;
-        if (!q) return true;
-        return String(w.no).toLowerCase().includes(q) || String(w.nama).toLowerCase().includes(q);
-      });
-
-      let belumBayarBulanIniCount = 0;
-      globalData.warga.forEach(w => {
-        const st = dapatkanStatusBulanIuranWarga(w.no);
-        if (st.unpaidMonths.some(u => u.key === curKey)) {
-          belumBayarBulanIniCount += 1;
-        }
-      });
-
-      document.getElementById("statTotalWarga").textContent = String(globalData.warga.length);
-      document.getElementById("statBelumBayar").textContent = String(belumBayarBulanIniCount);
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="stat-card text-center text-muted py-4">Belum ada data warga sesuai filter.</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(w => {
-        const klp = getKelompokWarga(w);
-        const klpBadge = klp === "tidak_tetap"
-          ? `<span class="badge bg-warning text-dark">Warga Belum Tetap</span>`
-          : `<span class="badge bg-primary-subtle text-primary">Warga Tetap</span>`;
-        const mulaiLabel = formatMonthKeyLabel(normalisasiMulaiBulan(w.mulaiBulan, curKey));
-        const st = dapatkanStatusBulanIuranWarga(w.no);
-
-        const paidHtml = st.paidLabels.length > 0
-          ? st.paidLabels.map(lbl => `<span class="month-chip chip-paid">✓ ${lbl}</span>`).join("")
-          : `<span class="small text-muted">Belum ada bulan iuran terbayar</span>`;
-
-        const unpaidHtml = st.unpaidMonths.length > 0
-          ? st.unpaidMonths.map(u => `
-              <button type="button" class="month-chip ${u.isOldYear ? "chip-old" : "chip-unpaid"}"
-                onclick="bukaModalBayar('${w.no.replace(/'/g, "\\'")}', '${u.key}', ${u.sisaTagihan})">
-                ✕ ${u.badgeText}
-              </button>
-            `).join("")
-          : `<span class="badge bg-success-subtle text-success">Semua bulan aktif lunas</span>`;
-
-        return `
-          <div class="warga-card">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-              <div>
-                <div class="fw-bold">${w.no} — ${w.nama}</div>
-                <div class="small text-muted">Mulai aktif: ${mulaiLabel} • Tarif: Rp ${getNominalIuranWarga(w).toLocaleString("id-ID")}/bln</div>
-              </div>
-              ${klpBadge}
-            </div>
-            <div class="mb-2">
-              <div class="small fw-semibold text-success mb-1">Terbayar:</div>
-              <div>${paidHtml}</div>
-            </div>
-            <div>
-              <div class="small fw-semibold text-danger mb-1">Belum Bayar (ketuk bulan untuk bayar):</div>
-              <div>${unpaidHtml}</div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderRiwayatList() {
-      const container = document.getElementById("riwayatListContainer");
+    function renderRiwayat() {
+      const container = document.getElementById("listRiwayatContainer");
       if (!globalData.riwayat.length) {
-        container.innerHTML = `<div class="stat-card text-center text-muted py-4">Belum ada transaksi kas.</div>`;
+        container.innerHTML = `<div class="ui-card-box text-center text-muted py-4">Belum ada riwayat pembayaran.</div>`;
         return;
       }
       container.innerHTML = globalData.riwayat.map(r => `
-        <div class="warga-card d-flex justify-content-between align-items-center">
+        <div class="ui-card-box mb-2 d-flex justify-content-between align-items-center">
           <div>
-            <div class="fw-bold">${r.noRumah || "-"} — ${r.namaWarga || r.kategori}</div>
-            <div class="small text-muted">${r.tanggal} • ${r.kategori}</div>
+            <div class="fw-bold">${r.noRumah} — ${r.namaWarga}</div>
+            <div class="small text-muted">Periode: ${formatLabelBulanKey(r.tanggal.slice(0, 7))}</div>
           </div>
           <div class="fw-bold text-success">+Rp ${Number(r.nominalAsli || 0).toLocaleString("id-ID")}</div>
         </div>
       `).join("");
     }
 
-    function renderAll() {
-      const totalMasuk = globalData.riwayat
+    function renderSemua() {
+      const saldo = globalData.riwayat
         .filter(r => r.jenis === "Masuk")
-        .reduce((acc, r) => acc + (Number(r.nominalAsli) || 0), 0);
-      document.getElementById("headerSaldo").textContent = `Rp ${totalMasuk.toLocaleString("id-ID")}`;
-      renderWargaList();
-      renderRiwayatList();
+        .reduce((sum, r) => sum + (Number(r.nominalAsli) || 0), 0);
+      document.getElementById("headerSaldo").textContent = `Rp ${saldo.toLocaleString("id-ID")}`;
+      renderDropdownWarga();
+      renderDetailWargaUI146();
+      renderRiwayat();
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("inputMulaiBulan").value = getBulanSekarangKey();
+      document.getElementById("formMulaiBulan").value = getBulanSekarangKey();
       sinkronkanVersiSaatUpdate();
-      renderAll();
+      renderSemua();
 
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
