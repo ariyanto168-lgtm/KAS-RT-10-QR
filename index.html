@@ -395,7 +395,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 <div class="header no-print">
   <img src="./logokasrtqr4.jpg" alt="Logo Kas RT" class="app-logo" onerror="this.style.display='none'">
   <h2 id="judulApp" style="margin:0; font-size:20px;">Kas RT Mobile</h2>
-  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.4.7</div>
+  <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.4.8</div>
   <div id="brandingFooter" class="header-brand" onclick="klikBrandingPublik()">Powered By Ari GPM</div>
   <div id="secureProHeaderBadge" class="secure-pro-sub" onclick="infoSecurePro()" title="Status keamanan aplikasi">🛡️ Secure Pro</div>
 </div>
@@ -679,7 +679,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 </div>
 
 <script>
-const MASTER_VERSION = "1.4.7";
+const MASTER_VERSION = "1.4.8";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuLDvZXrAsP7GQ2gCW7cfafcWG0YElS140o2pZmuZl3VeV3QN-UhKAEUWd5pMT7ck5/exec";
 const PWA_INSTALLED_KEY = "kas_rt_pwa_installed";
 const WARGA_KELOMPOK_MAP_KEY = "kas_rt_warga_kelompok_map";
@@ -2893,6 +2893,9 @@ function bukaModalEditKategori(oldName) {
 }
 
 function downloadBackupGoogleSheet() {
+  if (isPublicMode) {
+    return tampilNotifikasi("Fitur backup database hanya tersedia untuk mode pengurus.", "🛡️ Akses Terbatas");
+  }
   if (!globalData) return tampilNotifikasi("Data database belum dimuat penuh.");
   
   let now = new Date();
@@ -3325,11 +3328,7 @@ function renderLaporan() {
     h += renderRekapRiwayatPublikHTML();
   } else {
     h += katSectionHtml;
-  }
-
-  h += `<button class="btn-utama" style="background:#00796B; margin-top:4px; padding:9px; font-size:12px;" onclick="downloadBackupGoogleSheet()">📊 Backup Database Kas (Format Google Sheet)</button>`;
-
-  if(!isPublicMode) {
+    h += `<button class="btn-utama" style="background:#00796B; margin-top:4px; padding:9px; font-size:12px;" onclick="downloadBackupGoogleSheet()">📊 Backup Database Kas (Format Google Sheet)</button>`;
     h += `<button class="btn-utama btn-whatsapp" onclick="shareLaporanWA()" style="margin-top:4px;">📱 Bagikan Laporan & Link Publik Ke WhatsApp</button>`;
   }
 
