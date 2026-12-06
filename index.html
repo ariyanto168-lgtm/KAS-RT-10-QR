@@ -141,6 +141,21 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 .warga-publik-row:last-child { border-bottom: none; }
 .warga-publik-row:active { background-color: #E3F2FD; }
 
+/* REKAP KESELURUHAN RIWAYAT LAMAN PUBLIK (RINGKAS) */
+.rekap-publik-card { background: white; padding: 12px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 10px; border: 1px solid #C8E6C9; }
+.rekap-publik-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
+.rekap-publik-title { font-size: 13px; font-weight: 800; color: #1B5E20; margin: 0; }
+.rekap-publik-meta { font-size: 11px; color: #546E7A; font-weight: bold; }
+.rekap-publik-body { margin-top: 8px; border-top: 1px dashed #CFD8DC; padding-top: 8px; }
+.rekap-filter-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+.rekap-chip-filter { border: 1px solid #B0BEC5; background: #F5F7F8; color: #37474F; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: bold; cursor: pointer; }
+.rekap-chip-filter.active { background: #2E7D32; color: #fff; border-color: #2E7D32; }
+.rekap-publik-list { max-height: 220px; overflow-y: auto; border: 1px solid #ECEFF1; border-radius: 8px; padding: 0 8px; background: #FAFCFA; }
+.rekap-publik-list.expanded { max-height: none; overflow-y: visible; }
+.rekap-trx-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #E0E0E0; font-size: 11px; }
+.rekap-trx-row:last-child { border-bottom: none; }
+.btn-rekap-toggle { width: 100%; margin-top: 7px; background: #E8F5E9; color: #1B5E20; border: 1px solid #A5D6A7; padding: 6px 10px; border-radius: 7px; font-size: 11px; font-weight: bold; cursor: pointer; }
+
 /* CUSTOM MODAL POP-UP MODERN & NOTIVE PENGAMAN */
 #customModalOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.55); z-index: 10000; display: none; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
 .custom-modal-box { background: white; width: 100%; max-width: 350px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); overflow: hidden; animation: scaleIn 0.2s ease-out; }
@@ -684,6 +699,12 @@ const quickPayLockedKeys = new Set();
 let activeWargaKelompok = "tetap";
 let lastAutoRestoredEmail = "";
 let publikActiveTab = "kategori";
+
+/* STATE REKAP KESELURUHAN PUBLIK RINGKAS */
+const REKAP_PUBLIK_PREVIEW_LIMIT = 5;
+let rekapPublikTerbuka = false;
+let rekapPublikExpanded = false;
+let rekapPublikFilterJenis = "semua";
 
 /* PENGATURAN TAMPILAN DINAMIS WARGA */
 const WARGA_PREVIEW_LIMIT = 6;
@@ -3011,6 +3032,88 @@ function toggleExpandWarga(target) {
   }
 }
 
+function togglePanelRekapPublik() {
+  rekapPublikTerbuka = !rekapPublikTerbuka;
+  renderLaporan();
+}
+
+function setFilterRekapPublik(jenis) {
+  rekapPublikFilterJenis = jenis || "semua";
+  rekapPublikTerbuka = true;
+  renderLaporan();
+}
+
+function toggleExpandRekapPublik() {
+  rekapPublikExpanded = !rekapPublikExpanded;
+  rekapPublikTerbuka = true;
+  renderLaporan();
+}
+
+function renderRekapRiwayatPublikHTML() {
+  const semuaTrx = Array.isArray(globalData.riwayat) ? globalData.riwayat.slice().reverse() : [];
+  const filteredTrx = rekapPublikFilterJenis === "semua"
+    ? semuaTrx
+    : semuaTrx.filter(r => (r.jenis || "Masuk") === rekapPublikFilterJenis);
+
+  const shownTrx = rekapPublikExpanded ? filteredTrx : filteredTrx.slice(0, REKAP_PUBLIK_PREVIEW_LIMIT);
+  const sisaCount = Math.max(0, filteredTrx.length - shownTrx.length);
+
+  let rowsHtml = "";
+  if (shownTrx.length === 0) {
+    rowsHtml = `<div style="padding:12px 4px; text-align:center; color:#888; font-size:11px;">Belum ada riwayat transaksi untuk filter ini.</div>`;
+  } else {
+    shownTrx.forEach(r => {
+      const isKeluar = r.jenis === "Keluar";
+      const warnaNom = isKeluar ? "#C62828" : "#2E7D32";
+      const labelJenis = isKeluar ? "Keluar" : "Masuk";
+      const katLabel = formatLabelKategoriBaku(r.kategori || "Lainnya");
+      const pihak = r.warga ? `${r.noRumah ? "No." + r.noRumah + " - " : ""}${r.warga}` : (r.noRumah ? "No." + r.noRumah : "Kas RT");
+      const nomFmt = (Math.abs(Number(r.nominalAsli)) || 0).toLocaleString("id-ID");
+
+      rowsHtml += `<div class="rekap-trx-row">
+        <div style="min-width:0; flex:1;">
+          <div style="font-weight:bold; color:#263238;">${escapeHTML(r.tanggal || "-")} • <span style="color:#1565C0;">${escapeHTML(katLabel)}</span></div>
+          <div style="color:#546E7A; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(pihak)}${r.uraian ? " — " + escapeHTML(r.uraian) : ""}</div>
+        </div>
+        <div style="text-align:right; flex-shrink:0;">
+          <div style="font-weight:800; color:${warnaNom};">Rp ${nomFmt}</div>
+          <div style="font-size:10px; color:${warnaNom};">${labelJenis}</div>
+        </div>
+      </div>`;
+    });
+  }
+
+  let bodyHtml = "";
+  if (rekapPublikTerbuka) {
+    bodyHtml = `<div class="rekap-publik-body">
+      <div class="rekap-filter-row">
+        <button type="button" class="rekap-chip-filter ${rekapPublikFilterJenis === 'semua' ? 'active' : ''}" onclick="setFilterRekapPublik('semua')">Semua (${semuaTrx.length})</button>
+        <button type="button" class="rekap-chip-filter ${rekapPublikFilterJenis === 'Masuk' ? 'active' : ''}" onclick="setFilterRekapPublik('Masuk')">Masuk</button>
+        <button type="button" class="rekap-chip-filter ${rekapPublikFilterJenis === 'Keluar' ? 'active' : ''}" onclick="setFilterRekapPublik('Keluar')">Keluar</button>
+      </div>
+      <div class="rekap-publik-list ${rekapPublikExpanded ? 'expanded' : ''}">
+        ${rowsHtml}
+      </div>
+      ${filteredTrx.length > REKAP_PUBLIK_PREVIEW_LIMIT
+        ? `<button type="button" class="btn-rekap-toggle" onclick="toggleExpandRekapPublik()">${rekapPublikExpanded ? 'Ringkas (Tampil 5 Teratas)' : `Lihat Semua (${sisaCount} Transaksi Lainnya)`}</button>`
+        : ''}
+    </div>`;
+  }
+
+  return `<div class="rekap-publik-card">
+    <div class="rekap-publik-header" onclick="togglePanelRekapPublik()">
+      <div>
+        <div class="rekap-publik-title">🧾 Rekap Keseluruhan Riwayat</div>
+        <div class="rekap-publik-meta">${semuaTrx.length} transaksi tercatat</div>
+      </div>
+      <span style="font-size:11px; font-weight:bold; color:#2E7D32; background:#E8F5E9; padding:4px 9px; border-radius:999px;">
+        ${rekapPublikTerbuka ? 'Tutup ▲' : 'Buka ▼'}
+      </span>
+    </div>
+    ${bodyHtml}
+  </div>`;
+}
+
 function renderDaftarWargaPublikHTML() {
   let listWarga = Array.isArray(globalData.warga) ? globalData.warga : [];
   let inpVal = "";
@@ -3219,6 +3322,7 @@ function renderLaporan() {
   if (isPublicMode) {
     h += `<div id="publikSectionKategori" style="display:${publikActiveTab === 'kategori' ? 'block' : 'none'};">${katSectionHtml}</div>`;
     h += `<div id="publikSectionWarga" style="display:${publikActiveTab === 'warga' ? 'block' : 'none'};">${renderDaftarWargaPublikHTML()}</div>`;
+    h += renderRekapRiwayatPublikHTML();
   } else {
     h += katSectionHtml;
   }
