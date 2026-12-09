@@ -14,7 +14,8 @@
 body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 12px; }
 .header { text-align: center; color: #2E7D32; margin-bottom: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .app-logo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; margin-bottom: 6px; box-shadow: 0 3px 10px rgba(46,125,50,0.22); border: 2.5px solid #2E7D32; }
-.header-version { font-size: 11px; color: #666; font-weight: bold; margin-top: 2px; letter-spacing: 1px; cursor: pointer; user-select: none; padding: 2px 8px; border-radius: 999px; transition: background-color 0.15s, color 0.15s; }
+.header-address { font-size: 11px; color: #2E7D32; font-weight: 600; margin-top: 3px; max-width: 420px; line-height: 1.35; padding: 2px 10px; border-radius: 999px; background: #E8F5E9; border: 1px solid #C8E6C9; }
+.header-version { font-size: 11px; color: #666; font-weight: bold; margin-top: 3px; letter-spacing: 1px; cursor: pointer; user-select: none; padding: 2px 8px; border-radius: 999px; transition: background-color 0.15s, color 0.15s; }
 .header-version:active { background-color: #E8F5E9; color: #2E7D32; }
 .header-brand { font-size: 10px; color: #777; font-weight: bold; margin-top: 2px; letter-spacing: 0.5px; cursor: pointer; }
 .secure-pro-sub { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 2px 9px; border-radius: 999px; background: #E8F5E9; border: 1px solid #C8E6C9; color: #1B5E20; font-size: 10px; font-weight: bold; letter-spacing: 0.4px; cursor: pointer; }
@@ -395,6 +396,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
 <div class="header no-print">
   <img src="./logokasrtqr4.jpg" alt="Logo Kas RT" class="app-logo" onerror="this.style.display='none'">
   <h2 id="judulApp" style="margin:0; font-size:20px;">Kas RT Mobile</h2>
+  <div id="headerAlamatText" class="header-address">📍 Lingkungan RT / RW</div>
   <div id="headerVersionInfo" class="header-version" onclick="klikNomorVersi()" title="Klik untuk login pengurus">Versi 1.4.8</div>
   <div id="brandingFooter" class="header-brand" onclick="klikBrandingPublik()">Powered By Ari GPM</div>
   <div id="secureProHeaderBadge" class="secure-pro-sub" onclick="infoSecurePro()" title="Status keamanan aplikasi">🛡️ Secure Pro</div>
@@ -459,6 +461,13 @@ input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radiu
       <span id="ikonToggleSetting" style="font-size: 18px; font-weight: bold;">+</span>
     </h3>
     <div id="panelSettingIuran" style="display: none; margin-top: 15px; border-top: 1px solid #ddd; padding-top: 10px;">
+      <div style="margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px dashed #ccc;">
+        <h4 style="color: #2E7D32; margin: 0 0 6px 0; font-size: 13px;">📍 Teks Alamat Header (Dinamis)</h4>
+        <label style="margin-top:0;">Alamat RT / RW / Wilayah</label>
+        <input type="text" id="settingAlamatHeader" placeholder="Contoh: Perum Griya Asri RT 02 / RW 05, Kel. Sambiroto" oninput="pratinjauAlamatHeader(this.value)" style="margin-bottom: 8px;">
+        <button class="btn-utama" id="btnSimpanAlamatHeader" onclick="simpanAlamatHeader()" style="margin-bottom: 0; background: #2E7D32; padding: 9px 14px; font-size: 13px;">Simpan Alamat Header</button>
+      </div>
+
       <div class="setting-tarif-hint">
         <b>⚡ Auto Tarif Kelompok:</b> Nominal di bawah ini otomatis dipakai saat klik <b>Auto / Lunasi Cepat</b> sesuai status warga (Tetap vs Belum Tetap).
       </div>
@@ -687,6 +696,8 @@ const WARGA_MULAI_BULAN_MAP_KEY = "kas_rt_warga_mulai_bulan_map";
 const ACCOUNT_DATA_PREFIX = "kas_rt_data_account_";
 const SECURITY_ATTEMPT_KEY = "kas_rt_secure_pro_attempts";
 const TARIF_CUSTOM_KEY = "kas_rt_tarif_iuran_custom";
+const HEADER_ALAMAT_KEY = "kas_rt_header_alamat";
+const DEFAULT_HEADER_ALAMAT = "Lingkungan RT / RW";
 
 /* MODE KEAMANAN: ANTI-DOUBLE INPUT, SECURE PRO & ANTI-ERROR */
 let isSubmittingTrx = false;
@@ -758,6 +769,82 @@ function safeStorageRemove(key) {
   try {
     localStorage.removeItem(key);
   } catch (e) {}
+}
+
+function getHeaderAlamat() {
+  const fromSetting = globalData && globalData.setting
+    ? (globalData.setting.alamatHeader || globalData.setting.alamat || "")
+    : "";
+  const fromStorage = safeStorageGet(HEADER_ALAMAT_KEY, "");
+  const chosen = String(fromSetting || fromStorage || DEFAULT_HEADER_ALAMAT).trim();
+  return chosen || DEFAULT_HEADER_ALAMAT;
+}
+
+function perbaruiHeaderAlamatUI(overrideAlamat = null) {
+  const el = document.getElementById('headerAlamatText');
+  const teks = String(overrideAlamat !== null ? overrideAlamat : getHeaderAlamat()).trim() || DEFAULT_HEADER_ALAMAT;
+  if (el) {
+    el.textContent = "📍 " + teks;
+  }
+}
+
+function pratinjauAlamatHeader(val) {
+  perbaruiHeaderAlamatUI(val);
+}
+
+function simpanAlamatHeader() {
+  const inp = document.getElementById('settingAlamatHeader');
+  const rawVal = inp ? inp.value.trim() : "";
+  const finalAlamat = rawVal || DEFAULT_HEADER_ALAMAT;
+
+  safeStorageSet(HEADER_ALAMAT_KEY, finalAlamat);
+  if (!globalData.setting) globalData.setting = getEmptyData().setting;
+  globalData.setting.alamatHeader = finalAlamat;
+  globalData.setting.alamat = finalAlamat;
+  if (inp) inp.value = finalAlamat;
+  perbaruiHeaderAlamatUI(finalAlamat);
+  simpanSnapshotAkunEmail(currentUserEmail, globalData);
+
+  const payloadAlamat = {
+    alamatHeader: finalAlamat,
+    alamat: finalAlamat
+  };
+
+  if (!navigator.onLine) {
+    enqueueOfflineActionSafe("updateSettingAlamat", payloadAlamat);
+    tampilNotifikasi(
+      `Teks alamat header diperbarui ke:\n"${finalAlamat}"\n\nTersimpan di perangkat & akan disinkronkan saat online.`,
+      "✅ Alamat Header Tersimpan"
+    );
+    return;
+  }
+
+  setButtonBusy('btnSimpanAlamatHeader', true, "Menyimpan...");
+  callServer("updateSettingAlamat", payloadAlamat, d => {
+    setButtonBusy('btnSimpanAlamatHeader', false);
+    if (d && typeof d === 'object' && !d.error && Array.isArray(d.warga)) {
+      globalData = normalisasiDataServer(d);
+    }
+    safeStorageSet(HEADER_ALAMAT_KEY, finalAlamat);
+    if (!globalData.setting) globalData.setting = getEmptyData().setting;
+    globalData.setting.alamatHeader = finalAlamat;
+    globalData.setting.alamat = finalAlamat;
+    perbaruiHeaderAlamatUI(finalAlamat);
+    simpanSnapshotAkunEmail(currentUserEmail, globalData);
+    tampilNotifikasi(
+      `Teks alamat header berhasil diperbarui ke:\n"${finalAlamat}"`,
+      "✅ Alamat Header Tersimpan"
+    );
+  }, {
+    onError: () => {
+      setButtonBusy('btnSimpanAlamatHeader', false);
+      enqueueOfflineActionSafe("updateSettingAlamat", payloadAlamat);
+      tampilNotifikasi(
+        `Teks alamat header tersimpan di perangkat:\n"${finalAlamat}"\n\nSinkronisasi server akan dicoba saat koneksi tersedia.`,
+        "✅ Alamat Header Tersimpan"
+      );
+    }
+  });
 }
 
 function getBulanSekarangKey() {
@@ -922,6 +1009,12 @@ function sinkronkanInputSettingIuran() {
   const s = (globalData && globalData.setting) ? globalData.setting : {};
   const tarifTetap = getNominalIuranKelompok('tetap');
   const tarifTidakTetap = getNominalIuranKelompok('tidak_tetap');
+  const alamatAktif = getHeaderAlamat();
+
+  const inpAlamat = document.getElementById('settingAlamatHeader');
+  if (inpAlamat && document.activeElement !== inpAlamat) inpAlamat.value = alamatAktif;
+  perbaruiHeaderAlamatUI(alamatAktif);
+
   const inpTetap = document.getElementById('settingNominalIuranTetap');
   const inpTidakTetap = document.getElementById('settingNominalIuranTidakTetap');
   if (inpTetap && document.activeElement !== inpTetap) inpTetap.value = tarifTetap;
@@ -930,6 +1023,8 @@ function sinkronkanInputSettingIuran() {
     s.iuran = tarifTetap;
     s.iuranTetap = tarifTetap;
     s.iuranTidakTetap = tarifTidakTetap;
+    s.alamatHeader = alamatAktif;
+    s.alamat = alamatAktif;
   }
 }
 
@@ -962,6 +1057,7 @@ function autoPulihkanDariEmailTerdaftar(overrideEmail = null, silent = false) {
   if (localSnap && (localSnap.warga.length > 0 || localSnap.riwayat.length > 0)) {
     globalData = localSnap;
     safeStorageSet('kas_rt_data', JSON.stringify(globalData));
+    sinkronkanInputSettingIuran();
     if (!silent) {
       setRestoreStatusBanner(`Data lokal untuk ${email} siap (${globalData.warga.length} warga, ${globalData.riwayat.length} transaksi). Menyinkronkan server...`, true);
     }
@@ -1255,6 +1351,7 @@ function getEmptyData() {
   const customTarif = getSavedTarifCustom();
   const defTetap = (customTarif && customTarif.iuranTetap) ? customTarif.iuranTetap : 50000;
   const defTidakTetap = (customTarif && customTarif.iuranTidakTetap) ? customTarif.iuranTidakTetap : 30000;
+  const savedAlamat = safeStorageGet(HEADER_ALAMAT_KEY, DEFAULT_HEADER_ALAMAT) || DEFAULT_HEADER_ALAMAT;
   return {
     warga: [],
     riwayat: [],
@@ -1262,6 +1359,8 @@ function getEmptyData() {
       iuran: defTetap,
       iuranTetap: defTetap,
       iuranTidakTetap: defTidakTetap,
+      alamatHeader: savedAlamat,
+      alamat: savedAlamat,
       kategori: ["Iuran Bulanan", "Sosial", "Kematian", "Kerja Bakti", "Iuran Darurat", "Jimpitan", "Pindah Saldo"]
     }
   };
@@ -1284,6 +1383,7 @@ function terapkanMasterVersionLock() {
   if (verEl) {
     verEl.textContent = "Versi " + MASTER_VERSION;
   }
+  perbaruiHeaderAlamatUI();
   perbaruiBadgeSecurePro();
 }
 
@@ -1401,9 +1501,11 @@ function bersihkanCacheLokalData() {
   safeStorageRemove('kas_rt_last_view');
   safeStorageRemove(WARGA_KELOMPOK_MAP_KEY);
   safeStorageRemove(WARGA_MULAI_BULAN_MAP_KEY);
+  safeStorageRemove(HEADER_ALAMAT_KEY);
   const accKey = getAccountStorageKey(currentUserEmail || safeStorageGet('kas_rt_admin_email'));
   if (accKey) safeStorageRemove(accKey);
   globalData = getEmptyData();
+  perbaruiHeaderAlamatUI(DEFAULT_HEADER_ALAMAT);
 }
 
 function normalisasiDataServer(data) {
@@ -1433,6 +1535,7 @@ function normalisasiDataServer(data) {
   const sRaw = data.setting || {};
   const savedCustom = getSavedTarifCustom();
   const hasPendingQueue = getOfflineQueueSafe().some(q => q && q.fn === 'updateSettingIuran');
+  const hasPendingAlamat = getOfflineQueueSafe().some(q => q && q.fn === 'updateSettingAlamat');
 
   const srvTetap = Number(sRaw.iuranTetap) > 0
     ? Number(sRaw.iuranTetap)
@@ -1460,6 +1563,13 @@ function normalisasiDataServer(data) {
     saveTarifCustom(srvTetap, srvTidakTetap);
   }
 
+  const localAlamat = safeStorageGet(HEADER_ALAMAT_KEY, "");
+  const srvAlamat = String(sRaw.alamatHeader || sRaw.alamat || "").trim();
+  const resolvedAlamat = (hasPendingAlamat && localAlamat)
+    ? localAlamat
+    : (srvAlamat || localAlamat || DEFAULT_HEADER_ALAMAT);
+  safeStorageSet(HEADER_ALAMAT_KEY, resolvedAlamat);
+
   const normalized = {
     warga: Array.isArray(data.warga) ? data.warga : [],
     riwayat: normalizedRiwayat,
@@ -1467,6 +1577,8 @@ function normalisasiDataServer(data) {
       iuran: resolvedTetap,
       iuranTetap: resolvedTetap,
       iuranTidakTetap: resolvedTidakTetap,
+      alamatHeader: resolvedAlamat,
+      alamat: resolvedAlamat,
       kategori: dedupKategori.length > 0 ? dedupKategori : base.setting.kategori
     }
   };
@@ -1502,6 +1614,7 @@ function sinkronkanPublikKeLaman() {
       if (data && typeof data === 'object' && !data.error) {
         globalData = normalisasiDataServer(data);
         simpanSnapshotAkunEmail(safeStorageGet('kas_rt_admin_email'), globalData);
+        sinkronkanInputSettingIuran();
         if (isPublicMode) {
           setModePublikUI(true);
           const lapEl = document.getElementById('viewLaporan');
@@ -2035,6 +2148,7 @@ function toggleSettingIuran() {
     p.style.display = 'block';
     i.innerText = '-';
   } else {
+    perbaruiHeaderAlamatUI();
     p.style.display = 'none';
     i.innerText = '+';
   }
@@ -2936,6 +3050,7 @@ function downloadBackupGoogleSheet() {
   
   csvContent += "=== BACKUP DATABASE KAS RT MOBILE ===\n";
   csvContent += `Waktu Backup,${now.toLocaleString('id-ID')}\n`;
+  csvContent += `Alamat Header,"${getHeaderAlamat().replace(/"/g, '""')}"\n`;
   csvContent += `Tarif Iuran Warga Tetap,Rp ${getNominalIuranKelompok('tetap')}\n`;
   csvContent += `Tarif Iuran Warga Belum Tetap,Rp ${getNominalIuranKelompok('tidak_tetap')}\n`;
   csvContent += `Total Saldo Kas,Rp ${saldo}\n`;
@@ -3200,6 +3315,7 @@ function renderDaftarWargaPublikHTML() {
 }
 
 function renderLaporan() {
+  perbaruiHeaderAlamatUI();
   let inTot = 0, outTot = 0;
   let katMasuk = {}; let katKeluar = {}; let katRiwayat = {};
 
@@ -3374,7 +3490,7 @@ function shareLaporanWA() {
   }
 
   let saldo = inTot - outTot;
-  let text = `*📊 LAPORAN KAS RT*\nPer: _${new Date().toLocaleDateString('id-ID')}_\n=================\n💰 *SALDO:* Rp ${saldo.toLocaleString('id-ID')}\n📥 *Masuk:* Rp ${inTot.toLocaleString('id-ID')}\n📤 *Keluar:* Rp ${outTot.toLocaleString('id-ID')}\n\n*Rincian Masuk:*\n`;
+  let text = `*📊 LAPORAN KAS RT*\n📍 *${getHeaderAlamat()}*\nPer: _${new Date().toLocaleDateString('id-ID')}_\n=================\n💰 *SALDO:* Rp ${saldo.toLocaleString('id-ID')}\n📥 *Masuk:* Rp ${inTot.toLocaleString('id-ID')}\n📤 *Keluar:* Rp ${outTot.toLocaleString('id-ID')}\n\n*Rincian Masuk:*\n`;
 
   let hasMasuk = false;
   allKats.forEach(k => {
