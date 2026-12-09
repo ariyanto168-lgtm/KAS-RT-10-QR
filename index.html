@@ -720,11 +720,16 @@ function normalizeKategoriKey(rawKat) {
     .replace(/\s+/g, " ");
 }
 
+function isKategoriIuranBulanan(rawKat) {
+  const key = normalizeKategoriKey(rawKat);
+  return key === "iuran bulanan" || key.includes("iuran bulanan") || key === "kas bulanan";
+}
+
 function formatLabelKategoriBaku(rawKat) {
   const cleaned = String(rawKat || "Lainnya").trim().replace(/\s+/g, " ");
   const key = normalizeKategoriKey(cleaned);
   if (!key) return "Lainnya";
-  if (key === "iuran bulanan") return "Iuran Bulanan";
+  if (key === "iuran bulanan" || key === "kas bulanan") return "Iuran Bulanan";
   if (key === "sosial") return "Sosial";
   if (key === "kematian" || key === "lelayu") return cleaned.toLowerCase() === "lelayu" ? "Lelayu" : "Kematian";
   if (key === "kerja bakti") return "Kerja Bakti";
@@ -2359,15 +2364,17 @@ function dapatkanDaftarBulanIuran(no) {
   const wObj = Array.isArray(globalData.warga) ? globalData.warga.find(item => item && item.no.toString() === no.toString()) : null;
   const mulaiKey = wObj ? getMulaiBulanWarga(wObj) : null;
   let bulanMap = [];
-  globalData.riwayat.filter(r => r.noRumah.toString() === no.toString() && r.jenis === 'Masuk').forEach(r => {
-    const parsed = parseBulanKeyWarga(r.tanggal);
-    if (parsed) {
-      if (mulaiKey && parsed.key < mulaiKey) return;
-      if (!bulanMap.includes(parsed.label)) {
-        bulanMap.push(parsed.label);
+  globalData.riwayat
+    .filter(r => r.noRumah && r.noRumah.toString() === no.toString() && r.jenis === 'Masuk' && isKategoriIuranBulanan(r.kategori))
+    .forEach(r => {
+      const parsed = parseBulanKeyWarga(r.tanggal);
+      if (parsed) {
+        if (mulaiKey && parsed.key < mulaiKey) return;
+        if (!bulanMap.includes(parsed.label)) {
+          bulanMap.push(parsed.label);
+        }
       }
-    }
-  });
+    });
   return bulanMap;
 }
 
@@ -2388,7 +2395,7 @@ function dapatkanStatusBulanIuranWarga(no) {
 
   if (Array.isArray(globalData.riwayat)) {
     globalData.riwayat
-      .filter(r => r.noRumah && r.noRumah.toString() === no.toString() && r.jenis === 'Masuk')
+      .filter(r => r.noRumah && r.noRumah.toString() === no.toString() && r.jenis === 'Masuk' && isKategoriIuranBulanan(r.kategori))
       .forEach(r => {
         const parsed = parseBulanKeyWarga(r.tanggal);
         if (parsed) {
@@ -2746,7 +2753,14 @@ function tampilProfilWarga(no) {
   renderPanelPelunasanCepat(w, unpaidList);
 
   let curMonth = new Date().toISOString().slice(0,7);
-  let isPaid = globalData.riwayat ? globalData.riwayat.some(r => r.noRumah.toString() === no.toString() && r.tanggal.startsWith(curMonth)) : false;
+  let isPaid = globalData.riwayat
+    ? globalData.riwayat.some(r =>
+        r.noRumah && r.noRumah.toString() === no.toString() &&
+        r.jenis === 'Masuk' &&
+        isKategoriIuranBulanan(r.kategori) &&
+        String(r.tanggal || "").startsWith(curMonth)
+      )
+    : false;
 
   let box = document.getElementById('profStatusBox'); let statusText = document.getElementById('profStatus');
   if(isPaid) { box.className = "qr-iuran-box"; statusText.className = "qr-status lunas-text"; statusText.innerText = "SUDAH LUNAS BULAN INI"; } 
